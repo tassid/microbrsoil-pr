@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiquetas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 <style>
   @page { size: A4; margin: 0; }
   .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; }
@@ -98,7 +98,7 @@
   <div id="folhas"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=5"></script>
 <script>
 // Dimensões em mm. Medidas comuns de folhas de etiqueta A4.
 const LAYOUTS = {
@@ -127,7 +127,7 @@ function qrSVG(texto) {
     (!loteInicial || loteInicial === id ? ' checked' : '') + '> ' + id + ' · ' + MBS.esc(lotes[id].cidade) + ' · ' + MBS.dataBR(lotes[id].data) + '</label>').join('');
   $('f-prot').innerHTML = cfg.protocolos.map(p => '<label style="opacity:' + (p.ativo ? 1 : .6) + '"><input type="checkbox" class="f-p" value="' + p.id + '"' + (p.ativo ? ' checked' : '') + '> ' +
     '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(p.destino + ' · ' + p.analise) +
-    ' × <input type="number" class="f-cop" data-p="' + p.id + '" value="1" min="1" max="5" style="width:44px" title="Etiquetas por ponto"></label>').join('');
+    ' × <input type="number" class="f-cop" data-p="' + p.id + '" value="' + (p.copias || 1) + '" min="1" max="5" style="width:44px" title="Etiquetas por ponto"></label>').join('');
   $('f-layout').innerHTML = Object.entries(LAYOUTS).map(([k, v]) => '<option value="' + k + '">' + v.nome + '</option>').join('');
 
   function gerar() {
@@ -167,7 +167,7 @@ function qrSVG(texto) {
         const amb = cfg.ambientes[p.amb];
         const cod = MBS.codigo(cfg, l, p);
         const estilo = 'left:' + x + 'mm;top:' + y + 'mm;width:' + lay.w + 'mm;height:' + lay.h + 'mm';
-        const extraCopia = copias[pr.id] > 1 ? ' · ' + (k + 1) + '/' + copias[pr.id] : '';
+        const extraCopia = copias[pr.id] > 1 ? (pr.id === 'mol' ? (k === 0 ? ' · amostra' : ' · contraprova') : ' · ' + (k + 1) + '/' + copias[pr.id]) : '';
         if (modo === 'so-num') {
           html += '<div class="etq so-num" style="' + estilo + '"><div class="faixa" style="background:' + pr.cor + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
             '<div class="corpo"><div class="num">' + MBS.pad(p.seq) + '</div></div></div>';
@@ -177,14 +177,14 @@ function qrSVG(texto) {
         html += '<div class="etq' + (larga ? ' larga' : '') + '" style="' + estilo + '">' +
           '<div class="faixa" style="background:' + pr.cor + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
           '<div class="corpo">' +
-            '<div class="t1">' + MBS.esc(pr.analise) + ' · ' + MBS.esc(pr.massa) + extraCopia + '</div>' +
+            '<div class="t1">' + MBS.esc(MBS.rotulo(pr)) + ' · ' + MBS.esc(pr.massa) + extraCopia + '</div>' +
             '<div class="meio"><div>' +
               '<div class="num">' + MBS.pad(p.seq) + '</div>' +
               '<span class="amb" style="background:' + amb.cor + '">' + amb.nome.toUpperCase() + '</span>' +
             '</div>' + (modo === 'completa' ? '<div class="qr">' + qrSVG(MBS.urlPonto(cfg, l, p)) + '</div>' : '') + '</div>' +
             '<div class="cod">' + cod + '</div>' +
             '<div class="t2">' + MBS.esc(l.cidade) + ' · ' + MBS.dataBR(l.data) + ' ' + MBS.esc(p.hora || l.hora) + '</div>' +
-            '<div class="t2">' + (temCoord ? MBS.coord(p.lat) + ', ' + MBS.coord(p.lon) : MBS.esc(pr.preparo + ' · ' + pr.conservacao)) + '</div>' +
+            '<div class="t2">' + (temCoord ? MBS.coord(p.lat) + ', ' + MBS.coord(p.lon) : MBS.esc([pr.preparo, pr.conservacao].filter(Boolean).join(' · '))) + '</div>' +
           '</div></div>';
       }
       html += '</div>';

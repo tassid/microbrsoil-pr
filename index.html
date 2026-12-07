@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MicroBRSoil PR · Lotes de coleta</title>
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 </head>
 <body>
 <header class="topo">
@@ -26,7 +26,7 @@
   <h2>Código das amostras</h2>
   <div class="cartao" id="codigo"></div>
 </main>
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=5"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -40,7 +40,7 @@
     const pills = ativos.map(p => {
       const e = (l.envios || {})[p.id] || { status: 'pendente' };
       return '<span class="pill ' + e.status + '" title="' + MBS.esc(p.destino + ' · ' + p.analise) + '">' +
-        MBS.esc(p.destino + ' ' + p.analise.split(' ')[0]) + ': ' + e.status + '</span>';
+        MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + ': ' + e.status + '</span>';
     }).join(' ');
     return '<div class="cartao lote-card"><a href="lote.html?id=' + l.id + '">' +
       '<h3>' + MBS.esc(l.id) + ' · ' + MBS.esc(l.cidade) + '</h3>' +
@@ -51,21 +51,27 @@
       '<div class="barra"><span style="width:' + (100 * c.com / c.total) + '%"></span></div>' +
       '<div style="margin-top:10px;display:flex;gap:4px;flex-wrap:wrap">' + pills + '</div>' +
       (l._local ? '<div class="pequeno" style="margin-top:8px">Com alterações locais não publicadas</div>' : '') +
-      '</a>' + ativos.map(p => { const e = (l.envios || {})[p.id]; return e && e.rastreio ? '<div class="pequeno" style="margin-top:6px">' + MBS.esc(p.destino) + ' ' + MBS.esc(p.analise.split(' ')[0]) + ': ' + MBS.linkRastreio(e.rastreio) + '</div>' : ''; }).join('') + '</div>';
+      '</a>' + ativos.map(p => { const e = (l.envios || {})[p.id]; return e && e.rastreio ? '<div class="pequeno" style="margin-top:6px">' + MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + ': ' + MBS.linkRastreio(e.rastreio) + '</div>' : ''; }).join('') + '</div>';
   }).join('');
 
-  // Protocolos e totais
+  // Protocolos agrupados por momento do envio, com totais
   const totalPontos = lotes.reduce((s, l) => s + l.pontos.length, 0);
-  document.getElementById('protocolos').innerHTML = cfg.protocolos.map(p => {
-    const massaNum = parseFloat(p.massa);
-    const total = isNaN(massaNum) || p.massa.includes(' a ') ? '' :
-      ' · total atual: ' + (massaNum * totalPontos >= 1000 ? (massaNum * totalPontos / 1000).toLocaleString('pt-BR') + ' kg' : massaNum * totalPontos + ' g');
+  const etapas = cfg.etapas || { '': '' };
+  const cartaoProt = p => {
+    const g = (p.massa_g || 0) * (p.copias || 1) * totalPontos;
+    const aprox = /cerca|a /.test(p.massa) ? 'até ' : '';
+    const total = g ? ' · total atual: ' + aprox + (g >= 1000 ? (g / 1000).toLocaleString('pt-BR') + ' kg' : g + ' g') : '';
     return '<div class="cartao prot" style="border-left-color:' + p.cor + (p.ativo ? '' : ';opacity:.55') + '">' +
-      '<h3>' + MBS.esc(p.destino) + ' (' + MBS.esc(p.cidade_destino) + ') · ' + MBS.esc(p.analise) + (p.ativo ? '' : ' · desativado') + '</h3>' +
-      '<div class="meta">' + MBS.esc(p.massa) + ' por amostra · ' + MBS.esc(p.preparo) + ' · ' + MBS.esc(p.conservacao) +
-      ' · ' + MBS.esc(p.embalagem) + (p.prazo_dias ? ' · ideal em até ' + p.prazo_dias + ' dias da coleta' : '') + total + '</div>' +
-      '<div class="pequeno" style="margin-top:4px">' + MBS.esc(p.obs) + '</div></div>';
-  }).join('');
+      '<div class="pequeno" style="font-weight:700;color:var(--verde)">' + MBS.esc(p.destino) + ' (' + MBS.esc(p.cidade_destino) + ')</div>' +
+      '<h3>' + MBS.esc(p.analise) + (p.ativo ? '' : ' · desativado') + '</h3>' +
+      '<div class="meta">' + MBS.descProt(p) + (p.prazo_dias ? ' · ideal em até ' + p.prazo_dias + ' dias da coleta' : '') + total + '</div>' +
+      (p.obs ? '<div class="pequeno" style="margin-top:4px">' + MBS.esc(p.obs) + '</div>' : '') + '</div>';
+  };
+  document.getElementById('protocolos').innerHTML = Object.entries(etapas).map(([k, nome]) => {
+    const ps = cfg.protocolos.filter(p => (p.etapa || '') === k || (!etapas[p.etapa] && k === Object.keys(etapas)[0] && !p.etapa));
+    return ps.length ? '<div class="pequeno" style="font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:14px 0 6px">' + MBS.esc(nome) + '</div>' + ps.map(cartaoProt).join('') : '';
+  }).join('') + (cfg.despacho ? '<div class="cartao" style="background:#dcebe8"><strong>Antes do despacho</strong><div class="meta">' + MBS.esc(cfg.despacho.antes) +
+    '</div><strong style="display:block;margin-top:8px">Após o despacho</strong><div class="meta">' + MBS.esc(cfg.despacho.depois) + '</div></div>' : '');
 
   document.getElementById('codigo').innerHTML =
     '<div class="mono" style="font-size:1.1rem">' + MBS.esc(cfg.codigo.modelo) + '</div>' +

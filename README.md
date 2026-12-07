@@ -31,7 +31,7 @@ O site não tem servidor. Edições feitas nas páginas ficam salvas no navegado
 
 ### Mudou quantidade ou destino
 
-Tudo fica em `config.json`, na lista `protocolos`: massa, preparo, conservação, cor, prazo e `ativo`. A contraprova molecular está com `"ativo": false` até a Janaína confirmar.
+Tudo fica em `config.json`, na lista `protocolos`: massa, preparo, conservação, embalagem, cor, prazo, momento do envio (`etapa`), quantos saquinhos por amostra (`copias`) e `ativo`. A molecular usa `copias: 2` (amostra e contraprova).
 
 ## Imprimir
 

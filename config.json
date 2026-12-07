@@ -21,58 +21,74 @@
     {
       "id": "enz",
       "ativo": true,
+      "etapa": "agora",
       "destino": "ESALQ",
       "cidade_destino": "Piracicaba",
-      "analise": "Enzimas",
+      "analise": "Análises enzimáticas",
+      "rotulo": "Enzimas",
       "massa": "10 g",
+      "massa_g": 10,
+      "copias": 1,
       "preparo": "Peneirado",
       "conservacao": "Refrigerado",
       "embalagem": "Isopor",
       "prazo_dias": 7,
       "cor": "#1f6fb2",
-      "obs": "Dentro do saquinho, papel com o código completo. Na frente, só o número sequencial com canetão."
+      "obs": "Dentro do saquinho de geladinho, colocar um papel com o código alfanumérico completo. Na frente, escrever com canetão apenas o número sequencial do final do código."
     },
     {
-      "id": "mic",
+      "id": "resp",
       "ativo": true,
+      "etapa": "proxima_semana",
       "destino": "UFLA",
       "cidade_destino": "Lavras",
-      "analise": "Microbiológico e respiração",
-      "massa": "310 g",
+      "analise": "Respiração e carbono da biomassa",
+      "rotulo": "Respiração e CBM",
+      "massa": "150 g",
+      "massa_g": 150,
+      "copias": 1,
       "preparo": "Peneirado",
-      "conservacao": "Congelado",
+      "conservacao": "Refrigerado até o despacho",
       "embalagem": "Isopor",
       "prazo_dias": 7,
+      "cor": "#2f8a5a",
+      "obs": "Se não for possível peneirar, confirmar com a Janaína quanto a mais enviar."
+    },
+    {
+      "id": "mol",
+      "ativo": true,
+      "etapa": "proxima_semana",
+      "destino": "UFLA",
+      "cidade_destino": "Lavras",
+      "analise": "Moleculares com contraprova",
+      "rotulo": "Molecular",
+      "massa": "40 a 50 g",
+      "massa_g": 50,
+      "copias": 2,
+      "preparo": "",
+      "conservacao": "Congelado até o despacho",
+      "embalagem": "Isopor",
+      "prazo_dias": null,
       "cor": "#6a3fa0",
-      "obs": "Inclui molecular, respiração e carbono da biomassa. Pode congelar e enviar depois."
+      "obs": "2 saquinhos por amostra (amostra e contraprova), os dois congelados."
     },
     {
       "id": "fq",
       "ativo": true,
+      "etapa": "final",
       "destino": "UFLA",
       "cidade_destino": "Lavras",
-      "analise": "Físico-química",
-      "massa": "200 g",
-      "preparo": "Sem peneirar",
+      "analise": "Análises físico-químicas",
+      "rotulo": "Físico-química",
+      "massa": "cerca de 300 g",
+      "massa_g": 300,
+      "copias": 1,
+      "preparo": "",
       "conservacao": "Temperatura ambiente",
       "embalagem": "Caixa de papelão",
       "prazo_dias": null,
       "cor": "#c27a12",
-      "obs": "Acumular e despachar de uma vez ao final do processo."
-    },
-    {
-      "id": "cp",
-      "ativo": false,
-      "destino": "UFLA",
-      "cidade_destino": "Lavras",
-      "analise": "Contraprova molecular",
-      "massa": "40 a 50 g",
-      "preparo": "Peneirado",
-      "conservacao": "Congelado",
-      "embalagem": "Isopor",
-      "prazo_dias": null,
-      "cor": "#b0303c",
-      "obs": "Aguardando confirmação da Janaína se ainda precisa. Mude ativo para true se precisar."
+      "obs": "Acumular em temperatura ambiente e despachar de uma vez."
     }
   ],
   "status": [
@@ -80,5 +96,14 @@
     "preparado",
     "enviado",
     "recebido"
-  ]
+  ],
+  "etapas": {
+    "agora": "Envio agora",
+    "proxima_semana": "Envio até a próxima semana",
+    "final": "Envio ao final do processo"
+  },
+  "despacho": {
+    "antes": "Confirmar com a Janaína os dados de pagamento do frete.",
+    "depois": "Compartilhar os números de rastreio."
+  }
 }

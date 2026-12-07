@@ -115,6 +115,13 @@ const MBS = (() => {
       ' <a class="pequeno" href="https://app.melhorrastreio.com.br/app/correios/' + cod + '" target="_blank" rel="noopener">ou no Melhor Rastreio</a>';
   }
 
+  // Descrição curta de um protocolo, pulando campos vazios
+  function descProt(p) {
+    return [p.massa + (p.copias > 1 ? ' × ' + p.copias + ' saquinhos' : ''), p.preparo, p.conservacao, p.embalagem]
+      .filter(Boolean).map(esc).join(' · ');
+  }
+  function rotulo(p) { return p.rotulo || p.analise; }
+
   function param(nome) { return new URLSearchParams(location.search).get(nome); }
 
   function esc(s) {
@@ -143,5 +150,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
+    codigo, descProt, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
 })();
