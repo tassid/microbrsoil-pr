@@ -34,7 +34,7 @@
       "embalagem": "Isopor",
       "prazo_dias": 7,
       "cor": "#1f6fb2",
-      "obs": "Dentro do saquinho de geladinho, colocar um papel com o código alfanumérico completo. Na frente, escrever com canetão apenas o número sequencial do final do código."
+      "obs": "Peneirar já, para as amostras entrarem no fluxo de análise da ESALQ antes do Natal. Dentro do saquinho de geladinho, colocar um papel com o código alfanumérico completo. Na frente, escrever com canetão (tinta permanente) apenas o número sequencial do final do código."
     },
     {
       "id": "resp",
@@ -52,7 +52,7 @@
       "embalagem": "Isopor",
       "prazo_dias": 7,
       "cor": "#2f8a5a",
-      "obs": "Se não for possível peneirar, confirmar com a Janaína quanto a mais enviar."
+      "obs": "Se não for possível peneirar, confirmar com a Janaína quanto a mais enviar. Podem esperar e ir juntas na próxima semana."
     },
     {
       "id": "mol",
@@ -70,7 +70,7 @@
       "embalagem": "Isopor",
       "prazo_dias": null,
       "cor": "#6a3fa0",
-      "obs": "2 saquinhos por amostra (amostra e contraprova), os dois congelados."
+      "obs": "2 saquinhos por amostra (amostra e contraprova), os dois congelados. Podem esperar e ir juntas na próxima semana."
     },
     {
       "id": "fq",
@@ -88,7 +88,7 @@
       "embalagem": "Caixa de papelão",
       "prazo_dias": null,
       "cor": "#c27a12",
-      "obs": "Acumular em temperatura ambiente e despachar de uma vez."
+      "obs": "Pode ficar fora da geladeira. Só o saquinho bem fechado; acumular na caixa de papelão, sem isopor, e despachar de uma vez no final de todas as coletas."
     }
   ],
   "status": [
@@ -103,7 +103,7 @@
     "final": "Envio ao final do processo"
   },
   "despacho": {
-    "antes": "Confirmar com a Janaína os dados de pagamento do frete.",
+    "antes": "Receber da Janaína os dados de pagamento do frete (primeiro os do envio para a ESALQ).",
     "depois": "Compartilhar os números de rastreio."
   },
   "destinos": {
@@ -138,7 +138,7 @@
       "Misturar bem a amostra de cada ponto antes de dividir.",
       "Dividir nos saquinhos da tabela abaixo, cada um com a etiqueta da cor do destino.",
       "Peneirar a parte de enzimas e de respiração antes de pesar.",
-      "ESALQ: dentro do saquinho de geladinho, colocar um papel com o código completo e, na frente, escrever com canetão só o número do ponto.",
+      "ESALQ: peneirar já. Dentro do saquinho de geladinho, colocar um papel com o código completo e, na frente, escrever com canetão permanente só o número do final do código (em MBS-PR-SOJ-CAZ001-001-L07, escrever 07).",
       "Molecular: 2 saquinhos por ponto (amostra e contraprova), direto para o congelador.",
       "Físico-química: separar e deixar em temperatura ambiente até o envio final."
     ]
