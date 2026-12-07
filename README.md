@@ -7,26 +7,26 @@ Site: https://tassid.github.io/microbrsoil-pr/
 ## Páginas
 
 1. `index.html` mostra os lotes, quantos pontos já têm coordenada e o status de cada envio.
-2. `lote.html?id=CAZ01` mostra o mapa, a tabela de pontos (editável) e o envio por destino, com o prazo ideal de 7 dias para enzimas e respiração.
-3. `etiquetas.html?lote=CAZ01` gera as folhas A4 de etiquetas, uma cor por destino, com número grande, código completo e QR que abre o ponto no site.
-4. `coordenadas.html?lote=CAZ01` preenche latitude e longitude pelas fotos do celular (lê o GPS gravado na foto), pelo GPS no campo ou colando uma lista.
+2. `lote.html?id=CAZ001-001` mostra o mapa, a tabela de pontos (editável) e o envio por destino, com o prazo ideal de 7 dias para enzimas e respiração.
+3. `etiquetas.html?lote=CAZ001-001` gera as folhas A4 de etiquetas, uma cor por destino, com número grande, código completo e QR que abre o ponto no site.
+4. `coordenadas.html?lote=CAZ001-001` preenche latitude e longitude pelas fotos do celular (lê o GPS gravado na foto), pelo GPS no campo ou colando uma lista.
 
 ## Código das amostras
 
-`PR-SOJA-{lote}-{ambiente}{nº}` → `PR-SOJA-CAZ01-L07`, `PR-SOJA-CAZ01-M23`
+`MBS-PR-SOJ-{propriedade}-{coleta}-{ambiente}{nº}` → `MBS-PR-SOJ-CAZ001-001-L07`
 
-PR e SOJA vêm no início de todos os códigos. O lote é a sigla da cidade mais o número do lote nela. L é lavoura e M é mata. O número é contínuo dentro do lote (L01 a L20, M21 a M30), então o número sozinho identifica a amostra no lote, como a ESALQ pede na frente do saquinho.
+MBS-PR-SOJ vem no início de todos os códigos. CAZ001 é a propriedade (sigla da cidade + número da propriedade) e 001 é a coleta naquela propriedade, então uma segunda visita à mesma propriedade vira CAZ001-002. Cada coleta é um lote no site. L é lavoura e M é mata. O número é contínuo dentro do lote (L01 a L20, M21 a M30), então o número sozinho identifica a amostra no lote, como a ESALQ pede na frente do saquinho.
 
 ## Como atualizar
 
 O site não tem servidor. Edições feitas nas páginas ficam salvas no navegador. Para publicar:
 
-1. Clique em "Baixar CAZ01.json" no aviso amarelo.
-2. Abra `data/lotes/CAZ01.json` no GitHub, clique no lápis, cole o conteúdo novo e faça o commit.
+1. Clique em "Baixar CAZ001-001.json" no aviso amarelo.
+2. Abra `data/lotes/CAZ001-001.json` no GitHub, clique no lápis, cole o conteúdo novo e faça o commit.
 
 ### Novo lote
 
-1. Copie `data/lotes/CAZ01.json` para `data/lotes/NOVO.json` e troque `id`, `cidade`, `data`, `hora`, quantidade de pontos e a lista `pontos`.
+1. Copie `data/lotes/CAZ001-001.json` para `data/lotes/NOVO.json` e troque `id` (propriedade-coleta, ex.: CAZ001-002), `propriedade_id`, `coleta`, `cidade`, `data`, `hora`, quantidade de pontos e a lista `pontos`.
 2. Acrescente o id em `data/lotes/index.json`.
 
 ### Mudou quantidade ou destino

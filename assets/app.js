@@ -64,10 +64,16 @@ const MBS = (() => {
   function codigo(cfg, l, p) {
     return cfg.codigo.modelo
       .replace('{prefixo}', cfg.codigo.prefixo)
+      .replace('{propriedade}', propId(l))
+      .replace('{coleta}', pad(coletaNum(l), 3))
       .replace('{lote}', l.id)
       .replace('{amb}', p.amb)
       .replace('{seq}', pad(p.seq));
   }
+
+  // Lote = propriedade + coleta (ex.: CAZ001-001). Aceita o id sozinho se os campos faltarem.
+  function propId(l) { return l.propriedade_id || String(l.id || '').split('-')[0]; }
+  function coletaNum(l) { return l.coleta || +(String(l.id || '').split('-')[1] || 1); }
 
   function dataBR(iso) {
     if (!iso) return '';
@@ -137,5 +143,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
+    codigo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
 })();

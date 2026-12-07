@@ -44,6 +44,7 @@
     }).join(' ');
     return '<div class="cartao lote-card"><a href="lote.html?id=' + l.id + '">' +
       '<h3>' + MBS.esc(l.id) + ' · ' + MBS.esc(l.cidade) + '</h3>' +
+      '<div class="meta">Propriedade ' + MBS.esc(MBS.propId(l)) + ' · coleta ' + MBS.pad(MBS.coletaNum(l), 3) + '</div>' +
       '<div class="meta">' + MBS.dataBR(l.data) + ' às ' + MBS.esc(l.hora) + ' · ' +
       (l.ambientes.L || 0) + ' lavoura + ' + (l.ambientes.M || 0) + ' mata</div>' +
       '<div class="meta" style="margin:8px 0 4px">Coordenadas: ' + c.com + ' de ' + c.total + '</div>' +
@@ -69,8 +70,8 @@
   document.getElementById('codigo').innerHTML =
     '<div class="mono" style="font-size:1.1rem">' + MBS.esc(cfg.codigo.modelo) + '</div>' +
     '<p class="meta">' + MBS.esc(cfg.codigo.explicacao) + '</p>' +
-    '<p class="meta">Exemplo: <span class="mono">' + MBS.codigo(cfg, { id: 'CAZ01' }, { amb: 'L', seq: 7 }) + '</span> e <span class="mono">' +
-    MBS.codigo(cfg, { id: 'CAZ01' }, { amb: 'M', seq: 23 }) + '</span></p>';
+    '<p class="meta">Exemplo: <span class="mono">' + MBS.codigo(cfg, { id: 'CAZ001-001' }, { amb: 'L', seq: 7 }) + '</span> e <span class="mono">' +
+    MBS.codigo(cfg, { id: 'CAZ001-002' }, { amb: 'M', seq: 23 }) + '</span> (a segunda já seria de uma nova coleta na mesma propriedade)</p>';
 })().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
 </script>
 </body>

@@ -3,9 +3,9 @@
   "financiamento": "FAPEMIG APQ-08335-25",
   "site": "https://tassid.github.io/microbrsoil-pr/",
   "codigo": {
-    "prefixo": "PR-SOJA",
-    "modelo": "{prefixo}-{lote}-{amb}{seq}",
-    "explicacao": "PR = Paraná; SOJA = cultura; lote = sigla da cidade + número do lote na cidade (CAZ01); amb = L (lavoura) ou M (mata); seq = número sequencial do ponto no lote, contínuo entre lavoura e mata (L01 a L20, M21 a M30)."
+    "prefixo": "MBS-PR-SOJ",
+    "modelo": "{prefixo}-{propriedade}-{coleta}-{amb}{seq}",
+    "explicacao": "MBS = MicroBRSoil; PR = Paraná; SOJ = soja; propriedade = sigla da cidade + número da propriedade nela (CAZ001); coleta = número da coleta naquela propriedade (001, 002...); amb = L (lavoura) ou M (mata); seq = número do ponto na coleta, contínuo entre lavoura e mata (L01 a L20, M21 a M30)."
   },
   "ambientes": {
     "L": {

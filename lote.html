@@ -55,7 +55,7 @@
 
   const c = MBS.resumoCoords(l);
   document.getElementById('info').innerHTML =
-    '<div class="meta">' + MBS.esc(l.propriedade) + ' · ' + MBS.esc(l.cidade) + '/' + MBS.esc(l.uf) + '</div>' +
+    '<div class="meta">Propriedade <strong>' + MBS.esc(MBS.propId(l)) + '</strong> · coleta <strong>' + MBS.pad(MBS.coletaNum(l), 3) + '</strong> · ' + MBS.esc(l.propriedade) + ' · ' + MBS.esc(l.cidade) + '/' + MBS.esc(l.uf) + '</div>' +
     '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
     '<div class="meta">Coordenadas registradas: <strong>' + c.com + ' de ' + c.total + '</strong>' +
     (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +
