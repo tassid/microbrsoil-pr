@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -39,7 +39,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=6"></script>
+<script src="assets/app.js?v=7"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -80,6 +80,7 @@
         '<div class="meta">' + MBS.descProt(p) + prazo + '</div>' +
         (cfg.etapas && cfg.etapas[p.etapa] ? '<div class="pequeno">' + MBS.esc(cfg.etapas[p.etapa]) + '</div>' : '') +
         (p.obs ? '<div class="pequeno">' + MBS.esc(p.obs) + '</div>' : '') +
+        MBS.enderecoHTML(cfg, p.destino) +
         '<div class="linha-form">' +
         '<select data-p="' + p.id + '" data-c="status">' + cfg.status.map(s => '<option' + (s === e.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
         '<label class="pequeno">Data do despacho <input type="date" data-p="' + p.id + '" data-c="data" value="' + (e.data || '') + '"></label>' +

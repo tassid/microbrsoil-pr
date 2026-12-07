@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MicroBRSoil PR · Lotes de coleta</title>
-<link rel="stylesheet" href="assets/style.css?v=6">
+<link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
 <header class="topo">
@@ -20,6 +20,9 @@
   <h2>Fluxo das amostras</h2>
   <div id="fluxo" class="fluxo"></div>
 
+  <h2>Endereços de envio</h2>
+  <div id="enderecos" class="enderecos"></div>
+
   <h2>Lotes</h2>
   <div id="lotes" class="grade"></div>
 
@@ -29,7 +32,7 @@
   <h2>Código das amostras</h2>
   <div class="cartao" id="codigo"></div>
 </main>
-<script src="assets/app.js?v=6"></script>
+<script src="assets/app.js?v=7"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -102,6 +105,13 @@
     });
     document.getElementById('fluxo').innerHTML = h;
   })();
+
+  document.getElementById('enderecos').innerHTML = Object.entries(cfg.destinos || {}).map(([k, d]) =>
+    '<div class="cartao"><h3 style="margin:0">' + MBS.esc(k) + '</h3>' + MBS.enderecoHTML(cfg, k) +
+    '<button class="secundario" style="margin-top:8px" data-copiar="' + MBS.esc(d.nome + '\n' + d.endereco + '\n' + d.cidade + '\nCEP ' + d.cep) + '">Copiar endereço</button></div>').join('');
+  document.querySelectorAll('[data-copiar]').forEach(b => b.onclick = () => {
+    navigator.clipboard.writeText(b.dataset.copiar).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar endereço', 1500); });
+  });
 
   // Protocolos agrupados por momento do envio, com totais
   const totalPontos = lotes.reduce((s, l) => s + l.pontos.length, 0);

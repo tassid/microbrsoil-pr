@@ -120,6 +120,11 @@ const MBS = (() => {
     return [p.massa + (p.copias > 1 ? ' × ' + p.copias + ' saquinhos' : ''), p.preparo, p.conservacao, p.embalagem]
       .filter(Boolean).map(esc).join(' · ');
   }
+  function enderecoHTML(cfg, destino) {
+    const d = (cfg.destinos || {})[destino];
+    if (!d) return '';
+    return '<div class="endereco">' + esc(d.nome) + '<br>' + esc(d.endereco) + '<br>' + esc(d.cidade) + ' · CEP ' + esc(d.cep) + '</div>';
+  }
   function rotulo(p) { return p.rotulo || p.analise; }
 
   function param(nome) { return new URLSearchParams(location.search).get(nome); }
@@ -150,5 +155,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, descProt, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
+    codigo, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
 })();

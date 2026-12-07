@@ -105,5 +105,19 @@
   "despacho": {
     "antes": "Confirmar com a Janaína os dados de pagamento do frete.",
     "depois": "Compartilhar os números de rastreio."
+  },
+  "destinos": {
+    "ESALQ": {
+      "nome": "ESALQ/USP",
+      "endereco": "Av. Pádua Dias, 11, Agronomia, Caixa Postal 9",
+      "cidade": "Piracicaba, SP",
+      "cep": "13418-900"
+    },
+    "UFLA": {
+      "nome": "Departamento de Ciência do Solo (DCS/ESAL), Universidade Federal de Lavras (UFLA)",
+      "endereco": "Câmpus Universitário (região da Av. Central / Aquenta Sol), Caixa Postal 3037",
+      "cidade": "Lavras, MG",
+      "cep": "37200-000"
+    }
   }
 }
