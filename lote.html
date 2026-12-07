@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=7">
+<link rel="stylesheet" href="assets/style.css?v=8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -14,6 +14,7 @@
   <nav class="abas">
     <a href="index.html">Lotes</a>
     <a id="lnk-etq" href="etiquetas.html">Etiquetas</a>
+    <a href="caixa.html">Caixas</a>
     <a id="lnk-coord" href="coordenadas.html">Coordenadas</a>
   </nav>
 </header>
@@ -39,7 +40,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=7"></script>
+<script src="assets/app.js?v=8"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -81,6 +82,7 @@
         (cfg.etapas && cfg.etapas[p.etapa] ? '<div class="pequeno">' + MBS.esc(cfg.etapas[p.etapa]) + '</div>' : '') +
         (p.obs ? '<div class="pequeno">' + MBS.esc(p.obs) + '</div>' : '') +
         MBS.enderecoHTML(cfg, p.destino) +
+        '<div class="linha-form"><a class="btn secundario" href="caixa.html?lote=' + encodeURIComponent(l.id) + '&prot=' + p.id + '">Imprimir etiqueta da caixa</a></div>' +
         '<div class="linha-form">' +
         '<select data-p="' + p.id + '" data-c="status">' + cfg.status.map(s => '<option' + (s === e.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
         '<label class="pequeno">Data do despacho <input type="date" data-p="' + p.id + '" data-c="data" value="' + (e.data || '') + '"></label>' +

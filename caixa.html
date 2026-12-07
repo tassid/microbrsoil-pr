@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiqueta de caixa · MicroBRSoil PR</title>
+<link rel="stylesheet" href="assets/style.css?v=8">
+<style>
+  @page { size: A4; margin: 0; }
+  .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 18px; }
+  .painel fieldset { min-width: 0; border: 1px solid var(--linha); border-radius: 8px; padding: 8px 10px; margin: 0; }
+  .painel legend { font-size: .78rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+  .painel label { display: block; font-size: .88rem; margin: 4px 0; }
+  .painel input[type=text], .painel textarea { width: 100%; }
+  .painel input[type=number] { width: 60px; }
+  #folhas { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 18px; }
+  .folha { width: 210mm; height: 297mm; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); padding: 12mm; display: flex; flex-direction: column; gap: 5mm; color: #111; overflow: hidden; }
+  .cx-topo { display: flex; justify-content: space-between; align-items: center; font-size: 11pt; }
+  .cx-topo .seta { font-size: 30pt; line-height: 1; font-weight: 800; }
+  .cx-faixa { color: #fff; text-align: center; padding: 5mm; border-radius: 3mm; }
+  .cx-faixa .t { font-size: 30pt; font-weight: 800; letter-spacing: .5mm; line-height: 1.1; }
+  .cx-faixa .s { font-size: 12pt; margin-top: 1mm; }
+  .cx-bloco { border: .6mm solid #111; border-radius: 3mm; padding: 4mm 5mm; }
+  .cx-bloco .rot { font-size: 9pt; font-weight: 800; letter-spacing: .4mm; text-transform: uppercase; color: #444; }
+  .cx-dest { font-size: 17pt; line-height: 1.3; font-weight: 600; }
+  .cx-dest .ac { font-size: 19pt; font-weight: 800; }
+  .cx-dest .cep { font-size: 24pt; font-weight: 800; }
+  .cx-rem { font-size: 11pt; line-height: 1.35; }
+  .cx-cont { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cx-cont .resumo { font-size: 11pt; margin: 1mm 0 2mm; }
+  .cx-cont .codigos { columns: 3; column-gap: 5mm; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8.3pt; line-height: 1.4; }
+  .cx-cont .codigos.media { font-size: 7.6pt; line-height: 1.3; }
+  .cx-cont .codigos.dens { font-size: 6.6pt; line-height: 1.25; columns: 4; }
+  .cx-rodape { display: flex; justify-content: space-between; font-size: 10pt; color: #333; }
+  @media print {
+    body { background: #fff; }
+    header.topo, .nao-imprimir { display: none !important; }
+    main { padding: 0; max-width: none; }
+    #folhas { display: block; margin: 0; }
+    .folha { box-shadow: none; page-break-after: always; break-after: page; }
+    .folha:last-child { page-break-after: auto; break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
+  <p>Etiqueta de caixa para o despacho, uma folha A4 por volume</p>
+  <nav class="abas">
+    <a href="index.html">Lotes</a>
+    <a href="etiquetas.html">Etiquetas</a>
+    <a class="ativa" href="caixa.html">Caixas</a>
+    <a href="coordenadas.html">Coordenadas</a>
+  </nav>
+</header>
+<main>
+  <div class="cartao nao-imprimir">
+    <div class="painel">
+      <fieldset><legend>O que vai na caixa</legend>
+        <div id="f-prot"></div>
+        <div class="pequeno" style="margin-top:6px">Lotes:</div>
+        <div id="f-lotes"></div>
+      </fieldset>
+      <fieldset><legend>Destinatário</legend>
+        <div id="f-dest" class="pequeno"></div>
+        <label>Aos cuidados de (salvo para cada destino) <input type="text" id="f-ac" placeholder="Nome de quem recebe no laboratório"></label>
+        <label>Telefone de quem recebe <input type="text" id="f-acfone" placeholder="(35) 9...."></label>
+      </fieldset>
+      <fieldset><legend>Remetente</legend>
+        <label>Nome <input type="text" id="f-rnome"></label>
+        <label>Instituição e endereço <textarea id="f-rend" rows="3"></textarea></label>
+        <label>Telefone <input type="text" id="f-rfone"></label>
+        <div class="pequeno">Fica salvo neste navegador para as próximas caixas.</div>
+      </fieldset>
+      <fieldset><legend>Volumes e despacho</legend>
+        <label>Quantas caixas nesta remessa <input type="number" id="f-vol" value="1" min="1" max="20"></label>
+        <label>Data do despacho <input type="date" id="f-data"></label>
+        <label>Nota fiscal ou observação <input type="text" id="f-obs"></label>
+      </fieldset>
+    </div>
+    <div class="acoes">
+      <button onclick="window.print()">Imprimir</button>
+      <span id="resumo" class="resumo pequeno"></span>
+    </div>
+    <p class="pequeno" id="aviso-mix"></p>
+    <p class="pequeno">Imprima em escala 100% com "Gráficos de fundo" ligado. Cole por fora da caixa e, se der, uma segunda cópia dentro de um saco plástico em cima das amostras.</p>
+  </div>
+  <div id="folhas"></div>
+</main>
+<script src="assets/app.js?v=8"></script>
+<script>
+(async () => {
+  const cfg = await MBS.config();
+  const ids = await MBS.listaLotes();
+  const lotes = {};
+  for (const id of ids) lotes[id] = await MBS.lote(id);
+  const $ = id => document.getElementById(id);
+  const LS = 'mbs-remetente';
+  const ativos = cfg.protocolos.filter(p => p.ativo);
+
+  const protInicial = MBS.param('prot') || (ativos[0] && ativos[0].id);
+  $('f-prot').innerHTML = ativos.map(p => '<label><input type="checkbox" class="f-p" value="' + p.id + '"' + (p.id === protInicial ? ' checked' : '') + '> ' +
+    '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(p.destino + ' · ' + p.analise) + '</label>').join('');
+  const loteIni = MBS.param('lote');
+  $('f-lotes').innerHTML = ids.map(id => '<label><input type="checkbox" class="f-l" value="' + id + '"' + (!loteIni || loteIni === id ? ' checked' : '') + '> ' +
+    id + ' · ' + MBS.esc(lotes[id].cidade) + ' · ' + MBS.dataBR(lotes[id].data) + '</label>').join('');
+  $('f-data').value = MBS.hojeISO();
+
+  let rem = {};
+  try { rem = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) {}
+  $('f-rnome').value = rem.nome || 'Tassiane Barbara Perico Anzolin';
+  $('f-rend').value = rem.end || 'UTFPR Campus Medianeira, PPGTCA\nMedianeira, PR';
+  $('f-rfone').value = rem.fone || '';
+  rem.ac = rem.ac || {};
+  let destAtual = null;
+  function carregarAC(dest) { const a = rem.ac[dest] || {}; $('f-ac').value = a.nome || ''; $('f-acfone').value = a.fone || ''; }
+
+  function faixa(conserv) {
+    const c = (conserv || '').toLowerCase();
+    if (c.includes('congel')) return { t: 'MANTER CONGELADO', s: '', cor: '#5b2f91' };
+    if (c.includes('refrig')) return { t: 'MANTER REFRIGERADO', s: 'Entre 2 e 8 °C · não congelar', cor: '#1f5fa0' };
+    return { t: 'TEMPERATURA AMBIENTE', s: '', cor: '#8a5a10' };
+  }
+
+  function gerar() {
+    const protSel = [...document.querySelectorAll('.f-p:checked')].map(e => cfg.protocolos.find(p => p.id === e.value));
+    const lotSel = [...document.querySelectorAll('.f-l:checked')].map(e => lotes[e.value]);
+    const destNovo = protSel.length ? protSel[0].destino : null;
+    if (destNovo && destNovo !== destAtual) { destAtual = destNovo; carregarAC(destNovo); }
+    if (destAtual) rem.ac[destAtual] = { nome: $('f-ac').value, fone: $('f-acfone').value };
+    rem.nome = $('f-rnome').value; rem.end = $('f-rend').value; rem.fone = $('f-rfone').value;
+    try { localStorage.setItem(LS, JSON.stringify(rem)); } catch (e) {}
+    const r = { nome: rem.nome, end: rem.end, fone: rem.fone, 'f-ac': $('f-ac').value, 'f-acfone': $('f-acfone').value };
+
+    const destinos = [...new Set(protSel.map(p => p.destino))];
+    const conservs = [...new Set(protSel.map(p => faixa(p.conservacao).t))];
+    const avisos = [];
+    if (destinos.length > 1) avisos.push('Você marcou análises de destinos diferentes. Cada destino precisa de uma caixa própria.');
+    if (conservs.length > 1) avisos.push('Você marcou análises com conservação diferente (' + conservs.join(', ').toLowerCase() + '). O ideal é separar em caixas.');
+    $('aviso-mix').innerHTML = avisos.length ? '<span class="erro">' + avisos.join(' ') + '</span>' : '';
+    if (!protSel.length || !lotSel.length) { $('folhas').innerHTML = ''; $('resumo').textContent = 'Marque pelo menos uma análise e um lote.'; return; }
+
+    const destKey = destinos[0];
+    const d = (cfg.destinos || {})[destKey] || { nome: destKey, endereco: '', cidade: '', cep: '' };
+    $('f-dest').innerHTML = MBS.esc(d.nome) + '<br>' + MBS.esc(d.endereco) + '<br>' + MBS.esc(d.cidade) + ' · CEP ' + MBS.esc(d.cep);
+    const fx = faixa(protSel[0].conservacao);
+
+    // lista do conteúdo
+    const itens = [];
+    for (const pr of protSel) for (const l of lotSel) for (const p of l.pontos)
+      for (let k = 0; k < (pr.copias || 1); k++)
+        itens.push(MBS.codigo(cfg, l, p) + (pr.copias > 1 ? (k === 0 ? ' A' : ' CP') : ''));
+    const porAnalise = protSel.map(pr => {
+      const n = lotSel.reduce((s, l) => s + l.pontos.length, 0) * (pr.copias || 1);
+      return n + ' saquinhos de ' + pr.analise.toLowerCase() + ' (' + pr.massa + (pr.copias > 1 ? ', amostra e contraprova' : '') + ')';
+    }).join('; ');
+    const resumoLotes = lotSel.map(l => l.id + ' (' + l.cidade + ', coleta em ' + MBS.dataBR(l.data) + ')').join(', ');
+    const densa = itens.length > 90 ? ' dens' : itens.length > 45 ? ' media' : '';
+
+    const nVol = Math.max(1, +$('f-vol').value || 1);
+    let html = '';
+    for (let v = 1; v <= nVol; v++) {
+      html += '<div class="folha">' +
+        '<div class="cx-topo"><span class="seta">↑ ESTE LADO PARA CIMA ↑</span><span><strong>Volume ' + v + ' de ' + nVol + '</strong></span></div>' +
+        '<div class="cx-faixa" style="background:' + fx.cor + '"><div class="t">' + fx.t + '</div><div class="s">' + fx.s + ' · Amostras de solo para pesquisa, sem valor comercial</div></div>' +
+        '<div class="cx-bloco"><div class="rot">Destinatário</div><div class="cx-dest">' +
+          (r['f-ac'] ? '<div class="ac">A/C ' + MBS.esc(r['f-ac']) + '</div>' : '') +
+          MBS.esc(d.nome) + '<br>' + MBS.esc(d.endereco) + '<br>' + MBS.esc(d.cidade) + '<br><span class="cep">CEP ' + MBS.esc(d.cep) + '</span>' +
+          (r['f-acfone'] ? '<br>Tel. ' + MBS.esc(r['f-acfone']) : '') + '</div></div>' +
+        '<div class="cx-bloco cx-rem"><div class="rot">Remetente</div>' + MBS.esc(r.nome) + '<br>' + MBS.esc(r.end).replace(/\n/g, '<br>') +
+          (r.fone ? '<br>Tel. ' + MBS.esc(r.fone) : '') + '</div>' +
+        '<div class="cx-bloco cx-cont"><div class="rot">Conteúdo · projeto ' + MBS.esc(cfg.projeto) + ' · ' + MBS.esc(cfg.financiamento) + '</div>' +
+          '<div class="resumo">' + MBS.esc(porAnalise) + '. Lotes: ' + MBS.esc(resumoLotes) + '.' + (nVol > 1 ? ' Lista completa da remessa (todos os volumes).' : '') + '</div>' +
+          '<div class="codigos' + densa + '">' + itens.map(MBS.esc).join('<br>') + '</div></div>' +
+        '<div class="cx-rodape"><span>Despacho: ' + MBS.dataBR($('f-data').value) + ($('f-obs').value ? ' · ' + MBS.esc($('f-obs').value) : '') + '</span>' +
+          '<span>A = amostra · CP = contraprova</span></div>' +
+        '</div>';
+    }
+    $('folhas').innerHTML = html;
+    $('resumo').textContent = itens.length + ' saquinho(s) listados · ' + nVol + ' folha(s)';
+    if (!protSel.some(p => p.copias > 1)) document.querySelectorAll('.cx-rodape span:last-child').forEach(e => e.textContent = '');
+  }
+  document.querySelectorAll('.painel input, .painel textarea').forEach(e => e.addEventListener('input', gerar));
+  gerar();
+})().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
+</script>
+</body>
+</html>
