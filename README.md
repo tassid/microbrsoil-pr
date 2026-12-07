@@ -36,3 +36,7 @@ Tudo fica em `config.json`, na lista `protocolos`: massa, preparo, conservação
 ## Imprimir
 
 Na janela de impressão: escala 100%, margens "Nenhuma" e "Gráficos de fundo" ligado. Se a folha de etiquetas sair deslocada, use o ajuste fino em milímetros. "Pular as primeiras" serve para aproveitar folha já usada.
+
+## Cache
+
+O GitHub Pages deixa o navegador guardar os arquivos por alguns minutos. Sempre que mudar `assets/app.js` ou `assets/style.css`, aumente o número em `?v=` nas páginas HTML para todos receberem a versão nova.
