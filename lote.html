@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lote · MicroBRSoil PR</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+<header class="topo">
+  <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
+  <p id="sub">Carregando lote</p>
+  <nav class="abas">
+    <a href="index.html">Lotes</a>
+    <a id="lnk-etq" href="etiquetas.html">Etiquetas</a>
+    <a id="lnk-coord" href="coordenadas.html">Coordenadas</a>
+  </nav>
+</header>
+<main>
+  <div id="aviso"></div>
+  <div class="cartao" id="info"></div>
+
+  <h2>Envio por destino</h2>
+  <div id="envios"></div>
+
+  <h2>Mapa dos pontos</h2>
+  <div class="cartao"><div id="mapa"></div><p class="pequeno" id="mapa-nota"></p></div>
+
+  <h2>Pontos</h2>
+  <div class="cartao">
+    <div class="acoes">
+      <button id="salvar">Salvar alterações neste navegador</button>
+      <button id="baixar" class="secundario">Baixar JSON do lote</button>
+      <button id="csv" class="secundario">Baixar CSV dos pontos</button>
+      <span id="msg" class="pequeno"></span>
+    </div>
+    <div style="overflow-x:auto"><table id="pontos"></table></div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(async () => {
+  const id = MBS.param('id');
+  if (!id) { location.href = 'index.html'; return; }
+  const cfg = await MBS.config();
+  const l = await MBS.lote(id);
+  document.title = l.id + ' · ' + l.cidade + ' · MicroBRSoil PR';
+  document.getElementById('sub').textContent = l.id + ' · ' + l.cidade + ' · coleta em ' + MBS.dataBR(l.data) + ' às ' + l.hora;
+  document.getElementById('lnk-etq').href = 'etiquetas.html?lote=' + l.id;
+  document.getElementById('lnk-coord').href = 'coordenadas.html?lote=' + l.id;
+  MBS.bannerLocal(l, document.getElementById('aviso'));
+  l.envios = l.envios || {};
+
+  const c = MBS.resumoCoords(l);
+  document.getElementById('info').innerHTML =
+    '<div class="meta">' + MBS.esc(l.propriedade) + ' · ' + MBS.esc(l.cidade) + '/' + MBS.esc(l.uf) + '</div>' +
+    '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
+    '<div class="meta">Coordenadas registradas: <strong>' + c.com + ' de ' + c.total + '</strong>' +
+    (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +
+    '<div class="acoes"><a class="btn" href="etiquetas.html?lote=' + l.id + '">Imprimir etiquetas deste lote</a></div>';
+
+  // ----- Envios -----
+  const hoje = MBS.hojeISO();
+  function desenharEnvios() {
+    document.getElementById('envios').innerHTML = cfg.protocolos.filter(p => p.ativo).map(p => {
+      const e = l.envios[p.id] || (l.envios[p.id] = { status: 'pendente', data: null, rastreio: '', obs: '' });
+      let prazo = '';
+      if (p.prazo_dias) {
+        const lim = MBS.somaDias(l.data, p.prazo_dias);
+        const resta = MBS.diasEntre(hoje, lim);
+        const vencido = resta < 0 && (e.status === 'pendente' || e.status === 'preparado');
+        prazo = ' · ideal enviar até <strong>' + MBS.dataBR(lim) + '</strong>' +
+          (e.status === 'pendente' || e.status === 'preparado'
+            ? (vencido ? ' <span class="pill vencido">passou ' + (-resta) + ' dia(s)</span>' : ' (faltam ' + resta + ' dia(s))') : '');
+      }
+      return '<div class="cartao prot" style="border-left-color:' + p.cor + '">' +
+        '<h3>' + MBS.esc(p.destino) + ' · ' + MBS.esc(p.analise) + ' <span class="pill ' + e.status + '">' + e.status + '</span></h3>' +
+        '<div class="meta">' + MBS.esc(p.massa) + ' · ' + MBS.esc(p.preparo) + ' · ' + MBS.esc(p.conservacao) + ' · ' + MBS.esc(p.embalagem) + prazo + '</div>' +
+        '<div class="linha-form">' +
+        '<select data-p="' + p.id + '" data-c="status">' + cfg.status.map(s => '<option' + (s === e.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>' +
+        '<label class="pequeno">Data do despacho <input type="date" data-p="' + p.id + '" data-c="data" value="' + (e.data || '') + '"></label>' +
+        '<input placeholder="Código de rastreio" data-p="' + p.id + '" data-c="rastreio" value="' + MBS.esc(e.rastreio) + '">' +
+        '<input placeholder="Observação" data-p="' + p.id + '" data-c="obs" value="' + MBS.esc(e.obs) + '" style="flex:1;min-width:160px">' +
+        '</div></div>';
+    }).join('');
+    document.querySelectorAll('#envios [data-p]').forEach(el => el.onchange = () => {
+      l.envios[el.dataset.p][el.dataset.c] = el.value || (el.dataset.c === 'data' ? null : '');
+      if (MBS.salvarLocal(l)) { l._local = true; msg('Salvo neste navegador. Baixe o JSON para publicar.'); }
+      desenharEnvios();
+    });
+  }
+  desenharEnvios();
+
+  // ----- Mapa -----
+  const mapa = L.map('mapa');
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19, attribution: 'Imagem: Esri, Maxar, Earthstar Geographics'
+  }).addTo(mapa);
+  const camada = L.layerGroup().addTo(mapa);
+  function desenharMapa() {
+    camada.clearLayers();
+    const pts = l.pontos.filter(p => p.lat != null && p.lon != null);
+    pts.forEach(p => {
+      const cor = cfg.ambientes[p.amb].cor;
+      L.circleMarker([p.lat, p.lon], { radius: 8, color: '#fff', weight: 2, fillColor: cor, fillOpacity: 1 })
+        .bindTooltip(MBS.pad(p.seq), { permanent: true, direction: 'center', className: 'rotulo' })
+        .bindPopup('<strong>' + MBS.codigo(cfg, l, p) + '</strong><br>' + cfg.ambientes[p.amb].nome + '<br>' + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon))
+        .addTo(camada);
+    });
+    if (pts.length) mapa.fitBounds(pts.map(p => [p.lat, p.lon]), { padding: [30, 30], maxZoom: 18 });
+    else mapa.setView([-25.15, -53.85], 11);
+    document.getElementById('mapa-nota').textContent = pts.length
+      ? pts.length + ' pontos no mapa. Verde = lavoura, marrom = mata.'
+      : 'Nenhum ponto com coordenada ainda. Use a aba Coordenadas para importar das fotos do celular.';
+  }
+  desenharMapa();
+
+  // ----- Tabela de pontos -----
+  function desenharTabela() {
+    document.getElementById('pontos').innerHTML =
+      '<tr><th>Nº</th><th>Código</th><th>Ambiente</th><th>Latitude</th><th>Longitude</th><th class="opc">Hora</th><th class="opc">Observação</th><th></th></tr>' +
+      l.pontos.map((p, i) => '<tr id="p' + MBS.pad(p.seq) + '">' +
+        '<td><strong>' + MBS.pad(p.seq) + '</strong></td>' +
+        '<td class="mono">' + MBS.codigo(cfg, l, p) + '</td>' +
+        '<td><span class="cor" style="background:' + cfg.ambientes[p.amb].cor + '"></span>' + cfg.ambientes[p.amb].nome + '</td>' +
+        '<td><input class="num mono" data-i="' + i + '" data-c="lat" value="' + MBS.coord(p.lat) + '" placeholder="-25.123456"></td>' +
+        '<td><input class="num mono" data-i="' + i + '" data-c="lon" value="' + MBS.coord(p.lon) + '" placeholder="-53.123456"></td>' +
+        '<td class="opc"><input style="width:80px" data-i="' + i + '" data-c="hora" value="' + MBS.esc(p.hora || '') + '" placeholder="16:30"></td>' +
+        '<td class="opc"><input data-i="' + i + '" data-c="obs" value="' + MBS.esc(p.obs || '') + '"></td>' +
+        '<td>' + (p.lat != null ? '<a target="_blank" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lon + '">Maps</a>' : '') + '</td>' +
+        '</tr>').join('');
+    if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView({ block: 'center' }); }
+  }
+  desenharTabela();
+
+  function lerTabela() {
+    let erros = 0;
+    document.querySelectorAll('#pontos input').forEach(el => {
+      const p = l.pontos[+el.dataset.i], c = el.dataset.c, v = el.value.trim().replace(',', '.');
+      if (c === 'lat' || c === 'lon') {
+        if (v === '') { p[c] = null; el.classList.remove('erro'); return; }
+        const n = Number(v);
+        const okFaixa = c === 'lat' ? n >= -34 && n <= 6 : n >= -75 && n <= -28;
+        if (isNaN(n) || !okFaixa) { erros++; el.style.borderColor = 'var(--alerta)'; return; }
+        el.style.borderColor = ''; p[c] = +n.toFixed(7);
+      } else p[c] = el.value.trim() || (c === 'hora' ? null : '');
+    });
+    return erros;
+  }
+
+  function msg(t, erro) { const m = document.getElementById('msg'); m.textContent = t; m.className = 'pequeno ' + (erro ? 'erro' : 'ok'); }
+
+  document.getElementById('salvar').onclick = () => {
+    const erros = lerTabela();
+    if (erros) { msg(erros + ' coordenada(s) fora do Brasil ou inválida(s). Corrija as marcadas em vermelho.', true); return; }
+    if (MBS.salvarLocal(l)) {
+      msg('Salvo neste navegador. Baixe o JSON e substitua no GitHub para publicar.');
+      desenharMapa();
+      if (!document.querySelector('.aviso')) { l._local = true; MBS.bannerLocal(l, document.getElementById('aviso')); }
+    }
+  };
+  document.getElementById('baixar').onclick = () => { lerTabela(); MBS.baixarJSON(l); };
+  document.getElementById('csv').onclick = () => {
+    lerTabela();
+    const linhas = [['lote', 'codigo', 'seq', 'ambiente', 'cidade', 'data', 'hora', 'latitude', 'longitude', 'obs']];
+    l.pontos.forEach(p => linhas.push([l.id, MBS.codigo(cfg, l, p), p.seq, cfg.ambientes[p.amb].nome, l.cidade, l.data,
+      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), (p.obs || '').replace(/"/g, '""')]));
+    const csv = linhas.map(r => r.map(v => /[",;\n]/.test(String(v)) ? '"' + v + '"' : v).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+    a.download = l.id + '_pontos.csv'; a.click();
+  };
+})().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
+</script>
+<style>.rotulo { background: transparent; border: 0; box-shadow: none; color: #fff; font-weight: 700; font-size: 10px; } .rotulo::before { display: none; }</style>
+</body>
+</html>

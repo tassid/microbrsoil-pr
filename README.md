@@ -1,0 +1,38 @@
+# MicroBRSoil Soja PR
+
+Acompanhamento das coletas de solo do projeto MicroBRSoil Soja (FAPEMIG APQ-08335-25) no oeste do Paraná: lotes, pontos georreferenciados, etiquetas para imprimir e status do envio para cada laboratório.
+
+Site: https://tassid.github.io/microbrsoil-pr/
+
+## Páginas
+
+1. `index.html` mostra os lotes, quantos pontos já têm coordenada e o status de cada envio.
+2. `lote.html?id=CAZ01` mostra o mapa, a tabela de pontos (editável) e o envio por destino, com o prazo ideal de 7 dias para enzimas e respiração.
+3. `etiquetas.html?lote=CAZ01` gera as folhas A4 de etiquetas, uma cor por destino, com número grande, código completo e QR que abre o ponto no site.
+4. `coordenadas.html?lote=CAZ01` preenche latitude e longitude pelas fotos do celular (lê o GPS gravado na foto), pelo GPS no campo ou colando uma lista.
+
+## Código das amostras
+
+`MBS-{lote}-{ambiente}{nº}` → `MBS-CAZ01-L07`, `MBS-CAZ01-M23`
+
+O lote é a sigla da cidade mais o número do lote nela. L é lavoura e M é mata. O número é contínuo dentro do lote (L01 a L20, M21 a M30), então o número sozinho identifica a amostra no lote, como a ESALQ pede na frente do saquinho.
+
+## Como atualizar
+
+O site não tem servidor. Edições feitas nas páginas ficam salvas no navegador. Para publicar:
+
+1. Clique em "Baixar CAZ01.json" no aviso amarelo.
+2. Abra `data/lotes/CAZ01.json` no GitHub, clique no lápis, cole o conteúdo novo e faça o commit.
+
+### Novo lote
+
+1. Copie `data/lotes/CAZ01.json` para `data/lotes/NOVO.json` e troque `id`, `cidade`, `data`, `hora`, quantidade de pontos e a lista `pontos`.
+2. Acrescente o id em `data/lotes/index.json`.
+
+### Mudou quantidade ou destino
+
+Tudo fica em `config.json`, na lista `protocolos`: massa, preparo, conservação, cor, prazo e `ativo`. A contraprova molecular está com `"ativo": false` até a Janaína confirmar.
+
+## Imprimir
+
+Na janela de impressão: escala 100%, margens "Nenhuma" e "Gráficos de fundo" ligado. Se a folha de etiquetas sair deslocada, use o ajuste fino em milímetros. "Pular as primeiras" serve para aproveitar folha já usada.

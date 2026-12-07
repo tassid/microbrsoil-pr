@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Etiquetas · MicroBRSoil PR</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  @page { size: A4; margin: 0; }
+  .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; }
+  .painel label { display: block; font-size: .88rem; }
+  .painel fieldset { min-width: 0; border: 1px solid var(--linha); border-radius: 8px; padding: 8px 10px; margin: 0; }
+  .painel legend { font-size: .78rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; }
+  .painel input[type=number] { width: 70px; }
+  .painel select { max-width: 100%; width: 100%; }
+  .painel label { margin: 3px 0; }
+  #folhas { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 18px; }
+  .folha { width: 210mm; height: 297mm; background: #fff; position: relative; box-shadow: 0 2px 10px rgba(0,0,0,.15); overflow: hidden; }
+  .etq { position: absolute; overflow: hidden; display: flex; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; }
+  .folha.guias .etq { outline: .2mm dashed #9aa; outline-offset: -.1mm; }
+  .etq .faixa { width: 5.5mm; flex: none; color: #fff; display: flex; align-items: center; justify-content: center; }
+  .etq .faixa span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 800; font-size: 2.6mm; letter-spacing: .3mm; white-space: nowrap; }
+  .etq .corpo { flex: 1; min-width: 0; padding: 1.6mm 1.8mm 1.2mm 2mm; display: flex; flex-direction: column; }
+  .etq .t1 { font-size: 2.5mm; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .etq .meio { display: flex; align-items: center; gap: 2mm; flex: 1; min-height: 0; }
+  .etq .num { font-size: 11mm; font-weight: 800; line-height: 1; letter-spacing: -.3mm; }
+  .etq .amb { font-size: 2.4mm; font-weight: 700; color: #fff; padding: .4mm 1.2mm; border-radius: .8mm; display: inline-block; }
+  .etq .cod { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 2.9mm; font-weight: 700; white-space: nowrap; }
+  .etq .t2 { font-size: 2.2mm; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .etq .qr { width: 15mm; height: 15mm; flex: none; margin-left: auto; }
+  .etq .qr svg { width: 100%; height: 100%; display: block; }
+  .etq.so-num .corpo { align-items: center; justify-content: center; }
+  .etq.so-num .num { font-size: 20mm; }
+  .etq.larga .num { font-size: 13mm; }
+  .etq.larga .t1, .etq.larga .t2 { font-size: 2.7mm; }
+  .etq.larga .cod { font-size: 3.4mm; }
+  .etq.larga .qr { width: 19mm; height: 19mm; }
+  .resumo { font-size: .9rem; }
+  @media print {
+    body { background: #fff; }
+    header.topo, .nao-imprimir { display: none !important; }
+    main { padding: 0; max-width: none; }
+    #folhas { gap: 0; margin: 0; display: block; }
+    .folha { box-shadow: none; page-break-after: always; break-after: page; }
+    .folha:last-child { page-break-after: auto; break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
+  <p>Etiquetas prontas para imprimir em folha A4</p>
+  <nav class="abas">
+    <a href="index.html">Lotes</a>
+    <a class="ativa" href="etiquetas.html">Etiquetas</a>
+    <a href="coordenadas.html">Coordenadas</a>
+  </nav>
+</header>
+<main>
+  <div class="cartao nao-imprimir">
+    <div class="painel">
+      <fieldset><legend>Lote</legend><div id="f-lotes"></div></fieldset>
+      <fieldset><legend>Destino e análise</legend><div id="f-prot"></div></fieldset>
+      <fieldset><legend>Pontos</legend>
+        <label><input type="checkbox" id="f-L" checked> Lavoura</label>
+        <label><input type="checkbox" id="f-M" checked> Mata</label>
+        <label>Do nº <input type="number" id="f-de" value="1" min="1"> ao <input type="number" id="f-ate" value="999" min="1"></label>
+      </fieldset>
+      <fieldset><legend>Folha</legend>
+        <label><select id="f-layout"></select></label>
+        <label>Pular as primeiras <input type="number" id="f-pular" value="0" min="0"> etiquetas</label>
+        <label><input type="checkbox" id="f-guias"> Linhas de corte (papel comum)</label>
+      </fieldset>
+      <fieldset><legend>Conteúdo</legend>
+        <label><select id="f-modo">
+          <option value="completa">Completa (código, dados e QR)</option>
+          <option value="sem-qr">Completa sem QR</option>
+          <option value="so-num">Só o número grande</option>
+        </select></label>
+        <label><select id="f-ordem">
+          <option value="destino">Agrupar por destino (uma cor por folha)</option>
+          <option value="ponto">Agrupar por ponto (todas as etiquetas do ponto juntas)</option>
+        </select></label>
+        <label><input type="checkbox" id="f-coord" checked> Mostrar coordenadas quando houver</label>
+      </fieldset>
+      <fieldset><legend>Ajuste fino da impressora (mm)</legend>
+        <label>Horizontal <input type="number" id="f-dx" value="0" step="0.5"></label>
+        <label>Vertical <input type="number" id="f-dy" value="0" step="0.5"></label>
+      </fieldset>
+    </div>
+    <div class="acoes">
+      <button onclick="window.print()">Imprimir</button>
+      <span class="resumo" id="resumo"></span>
+    </div>
+    <p class="pequeno">Na janela de impressão use escala 100% (ou "Tamanho real"), margens "Nenhuma" e ative "Gráficos de fundo" para as cores saírem. Teste primeiro numa folha comum contra a luz, sobre a folha de etiquetas.</p>
+  </div>
+  <div id="folhas"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="assets/app.js"></script>
+<script>
+// Dimensões em mm. Medidas comuns de folhas de etiqueta A4.
+const LAYOUTS = {
+  'a4-3x8':  { nome: '24 por folha · 70 × 37 mm (3 × 8)', w: 70, h: 37, cols: 3, rows: 8, left: 0, top: 0.5, gx: 0, gy: 0 },
+  'a4-3x7':  { nome: '21 por folha · 63,5 × 38,1 mm (3 × 7)', w: 63.5, h: 38.1, cols: 3, rows: 7, left: 7.2, top: 15.15, gx: 2.5, gy: 0 },
+  'a4-2x7':  { nome: '14 por folha · 99,1 × 38,1 mm (2 × 7)', w: 99.1, h: 38.1, cols: 2, rows: 7, left: 4.65, top: 15.15, gx: 2.5, gy: 0 },
+  'a4-2x8':  { nome: '16 por folha · 99,1 × 33,9 mm (2 × 8)', w: 99.1, h: 33.9, cols: 2, rows: 8, left: 4.65, top: 12.9, gx: 2.5, gy: 0 }
+};
+
+function qrSVG(texto) {
+  const q = qrcode(0, 'M'); q.addData(texto); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ' ' + r + 'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges"><path d="' + d + '"/></svg>';
+}
+
+(async () => {
+  const cfg = await MBS.config();
+  const ids = await MBS.listaLotes();
+  const lotes = {};
+  for (const id of ids) lotes[id] = await MBS.lote(id);
+  const loteInicial = MBS.param('lote');
+  const $ = id => document.getElementById(id);
+
+  $('f-lotes').innerHTML = ids.map(id => '<label><input type="checkbox" class="f-lote" value="' + id + '"' +
+    (!loteInicial || loteInicial === id ? ' checked' : '') + '> ' + id + ' · ' + MBS.esc(lotes[id].cidade) + ' · ' + MBS.dataBR(lotes[id].data) + '</label>').join('');
+  $('f-prot').innerHTML = cfg.protocolos.map(p => '<label style="opacity:' + (p.ativo ? 1 : .6) + '"><input type="checkbox" class="f-p" value="' + p.id + '"' + (p.ativo ? ' checked' : '') + '> ' +
+    '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(p.destino + ' · ' + p.analise) +
+    ' × <input type="number" class="f-cop" data-p="' + p.id + '" value="1" min="1" max="5" style="width:44px" title="Etiquetas por ponto"></label>').join('');
+  $('f-layout').innerHTML = Object.entries(LAYOUTS).map(([k, v]) => '<option value="' + k + '">' + v.nome + '</option>').join('');
+
+  function gerar() {
+    const lay = LAYOUTS[$('f-layout').value];
+    const modo = $('f-modo').value, ordem = $('f-ordem').value, mostraCoord = $('f-coord').checked;
+    const de = +$('f-de').value || 1, ate = +$('f-ate').value || 999;
+    const lotesSel = [...document.querySelectorAll('.f-lote:checked')].map(e => lotes[e.value]);
+    const protSel = [...document.querySelectorAll('.f-p:checked')].map(e => cfg.protocolos.find(p => p.id === e.value));
+    const copias = {}; document.querySelectorAll('.f-cop').forEach(e => copias[e.dataset.p] = Math.max(1, +e.value || 1));
+    const ambOk = { L: $('f-L').checked, M: $('f-M').checked };
+
+    const itens = [];
+    for (const l of lotesSel) {
+      const pts = l.pontos.filter(p => ambOk[p.amb] && p.seq >= de && p.seq <= ate);
+      if (ordem === 'destino') {
+        for (const pr of protSel) for (const p of pts) for (let k = 0; k < copias[pr.id]; k++) itens.push({ l, p, pr, k });
+      } else {
+        for (const p of pts) for (const pr of protSel) for (let k = 0; k < copias[pr.id]; k++) itens.push({ l, p, pr, k });
+      }
+    }
+
+    const porFolha = lay.cols * lay.rows;
+    const pular = Math.max(0, Math.min(porFolha - 1, +$('f-pular').value || 0));
+    const dx = +$('f-dx').value || 0, dy = +$('f-dy').value || 0;
+    const larga = lay.w > 80;
+    const total = itens.length + pular;
+    const nFolhas = Math.max(1, Math.ceil(total / porFolha));
+    let html = '';
+    for (let f = 0; f < nFolhas; f++) {
+      html += '<div class="folha' + ($('f-guias').checked ? ' guias' : '') + '">';
+      for (let s = 0; s < porFolha; s++) {
+        const idx = f * porFolha + s - pular;
+        if (idx < 0 || idx >= itens.length) continue;
+        const { l, p, pr, k } = itens[idx];
+        const col = s % lay.cols, row = Math.floor(s / lay.cols);
+        const x = lay.left + col * (lay.w + lay.gx) + dx, y = lay.top + row * (lay.h + lay.gy) + dy;
+        const amb = cfg.ambientes[p.amb];
+        const cod = MBS.codigo(cfg, l, p);
+        const estilo = 'left:' + x + 'mm;top:' + y + 'mm;width:' + lay.w + 'mm;height:' + lay.h + 'mm';
+        const extraCopia = copias[pr.id] > 1 ? ' · ' + (k + 1) + '/' + copias[pr.id] : '';
+        if (modo === 'so-num') {
+          html += '<div class="etq so-num" style="' + estilo + '"><div class="faixa" style="background:' + pr.cor + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
+            '<div class="corpo"><div class="num">' + MBS.pad(p.seq) + '</div></div></div>';
+          continue;
+        }
+        const temCoord = mostraCoord && p.lat != null && p.lon != null;
+        html += '<div class="etq' + (larga ? ' larga' : '') + '" style="' + estilo + '">' +
+          '<div class="faixa" style="background:' + pr.cor + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
+          '<div class="corpo">' +
+            '<div class="t1">' + MBS.esc(pr.analise) + ' · ' + MBS.esc(pr.massa) + extraCopia + '</div>' +
+            '<div class="meio"><div>' +
+              '<div class="num">' + MBS.pad(p.seq) + '</div>' +
+              '<span class="amb" style="background:' + amb.cor + '">' + amb.nome.toUpperCase() + '</span>' +
+            '</div>' + (modo === 'completa' ? '<div class="qr">' + qrSVG(MBS.urlPonto(cfg, l, p)) + '</div>' : '') + '</div>' +
+            '<div class="cod">' + cod + '</div>' +
+            '<div class="t2">' + MBS.esc(l.cidade) + ' · ' + MBS.dataBR(l.data) + ' ' + MBS.esc(p.hora || l.hora) + '</div>' +
+            '<div class="t2">' + (temCoord ? MBS.coord(p.lat) + ', ' + MBS.coord(p.lon) : MBS.esc(pr.preparo + ' · ' + pr.conservacao)) + '</div>' +
+          '</div></div>';
+      }
+      html += '</div>';
+    }
+    $('folhas').innerHTML = html;
+    $('resumo').textContent = itens.length + ' etiqueta(s) em ' + nFolhas + ' folha(s) A4';
+  }
+
+  document.querySelectorAll('.painel input, .painel select').forEach(e => e.addEventListener('input', gerar));
+  gerar();
+})().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+/* MicroBRSoil PR: núcleo compartilhado entre as páginas */
+const MBS = (() => {
+  const LS_PREFIX = 'mbs-lote-';
+
+  async function getJSON(path) {
+    const r = await fetch(path + '?v=' + Date.now());
+    if (!r.ok) throw new Error('Não consegui ler ' + path);
+    return r.json();
+  }
+
+  async function config() {
+    if (!MBS._config) MBS._config = await getJSON('config.json');
+    return MBS._config;
+  }
+
+  async function listaLotes() {
+    return getJSON('data/lotes/index.json');
+  }
+
+  // Lê o lote do repositório e aplica por cima as edições locais (navegador)
+  async function lote(id) {
+    const base = await getJSON('data/lotes/' + id + '.json');
+    const local = lerLocal(id);
+    if (local) {
+      local._local = true;
+      local._base = base;
+      return local;
+    }
+    return base;
+  }
+
+  function lerLocal(id) {
+    try { const s = localStorage.getItem(LS_PREFIX + id); return s ? JSON.parse(s) : null; }
+    catch (e) { return null; }
+  }
+
+  function salvarLocal(l) {
+    const copia = JSON.parse(JSON.stringify(l));
+    delete copia._local; delete copia._base;
+    try { localStorage.setItem(LS_PREFIX + l.id, JSON.stringify(copia)); return true; }
+    catch (e) { alert('O navegador não deixou salvar localmente. Baixe o JSON para não perder.'); return false; }
+  }
+
+  function descartarLocal(id) {
+    try { localStorage.removeItem(LS_PREFIX + id); } catch (e) {}
+  }
+
+  function baixarJSON(l) {
+    const copia = JSON.parse(JSON.stringify(l));
+    delete copia._local; delete copia._base;
+    const blob = new Blob([JSON.stringify(copia, null, 2) + '\n'], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = l.id + '.json';
+    a.click();
+  }
+
+  function urlEdicaoGitHub(id) {
+    return 'https://github.com/tassid/microbrsoil-pr/edit/main/data/lotes/' + id + '.json';
+  }
+
+  const pad = (n, w = 2) => String(n).padStart(w, '0');
+
+  function codigo(cfg, l, p) {
+    return cfg.codigo.modelo
+      .replace('{prefixo}', cfg.codigo.prefixo)
+      .replace('{lote}', l.id)
+      .replace('{amb}', p.amb)
+      .replace('{seq}', pad(p.seq));
+  }
+
+  function dataBR(iso) {
+    if (!iso) return '';
+    const [y, m, d] = iso.slice(0, 10).split('-');
+    return d + '/' + m + '/' + y;
+  }
+
+  function somaDias(iso, dias) {
+    const d = new Date(iso + 'T12:00:00');
+    d.setDate(d.getDate() + dias);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function hojeISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function diasEntre(a, b) {
+    return Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+  }
+
+  function coord(v) { return v == null || v === '' ? '' : Number(v).toFixed(6); }
+
+  function urlPonto(cfg, l, p) {
+    return cfg.site + 'lote.html?id=' + encodeURIComponent(l.id) + '#p' + pad(p.seq);
+  }
+
+  function param(nome) { return new URLSearchParams(location.search).get(nome); }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function resumoCoords(l) {
+    const com = l.pontos.filter(p => p.lat != null && p.lon != null).length;
+    return { com, total: l.pontos.length };
+  }
+
+  function bannerLocal(l, alvo) {
+    if (!l._local) return;
+    const div = document.createElement('div');
+    div.className = 'aviso';
+    div.innerHTML = '<strong>Há alterações salvas só neste navegador.</strong> ' +
+      'Para elas aparecerem no site para todos, baixe o JSON e substitua o arquivo no GitHub. ' +
+      '<button data-a="baixar">Baixar ' + esc(l.id) + '.json</button> ' +
+      '<a class="btn" target="_blank" href="' + urlEdicaoGitHub(l.id) + '">Abrir o arquivo no GitHub</a> ' +
+      '<button data-a="descartar" class="secundario">Descartar alterações locais</button>';
+    div.querySelector('[data-a=baixar]').onclick = () => baixarJSON(l);
+    div.querySelector('[data-a=descartar]').onclick = () => {
+      if (confirm('Descartar as alterações locais de ' + l.id + '? Isso não pode ser desfeito.')) { descartarLocal(l.id); location.reload(); }
+    };
+    (alvo || document.body).prepend(div);
+  }
+
+  return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
+    codigo, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
+})();

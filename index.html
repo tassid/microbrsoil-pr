@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MicroBRSoil PR · Lotes de coleta</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topo">
+  <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
+  <p>Coletas de solo no oeste do Paraná · acompanhamento por lote e etiquetas</p>
+  <nav class="abas">
+    <a class="ativa" href="index.html">Lotes</a>
+    <a href="etiquetas.html">Etiquetas</a>
+    <a href="coordenadas.html">Coordenadas</a>
+  </nav>
+</header>
+<main>
+  <h2>Lotes</h2>
+  <div id="lotes" class="grade"></div>
+
+  <h2>Envio das amostras</h2>
+  <div id="protocolos"></div>
+
+  <h2>Código das amostras</h2>
+  <div class="cartao" id="codigo"></div>
+</main>
+<script src="assets/app.js"></script>
+<script>
+(async () => {
+  const cfg = await MBS.config();
+  const ids = await MBS.listaLotes();
+  const lotes = await Promise.all(ids.map(MBS.lote));
+  const ativos = cfg.protocolos.filter(p => p.ativo);
+
+  // Cartões dos lotes
+  document.getElementById('lotes').innerHTML = lotes.map(l => {
+    const c = MBS.resumoCoords(l);
+    const pills = ativos.map(p => {
+      const e = (l.envios || {})[p.id] || { status: 'pendente' };
+      return '<span class="pill ' + e.status + '" title="' + MBS.esc(p.destino + ' · ' + p.analise) + '">' +
+        MBS.esc(p.destino + ' ' + p.analise.split(' ')[0]) + ': ' + e.status + '</span>';
+    }).join(' ');
+    return '<div class="cartao lote-card"><a href="lote.html?id=' + l.id + '">' +
+      '<h3>' + MBS.esc(l.id) + ' · ' + MBS.esc(l.cidade) + '</h3>' +
+      '<div class="meta">' + MBS.dataBR(l.data) + ' às ' + MBS.esc(l.hora) + ' · ' +
+      (l.ambientes.L || 0) + ' lavoura + ' + (l.ambientes.M || 0) + ' mata</div>' +
+      '<div class="meta" style="margin:8px 0 4px">Coordenadas: ' + c.com + ' de ' + c.total + '</div>' +
+      '<div class="barra"><span style="width:' + (100 * c.com / c.total) + '%"></span></div>' +
+      '<div style="margin-top:10px;display:flex;gap:4px;flex-wrap:wrap">' + pills + '</div>' +
+      (l._local ? '<div class="pequeno" style="margin-top:8px">Com alterações locais não publicadas</div>' : '') +
+      '</a></div>';
+  }).join('');
+
+  // Protocolos e totais
+  const totalPontos = lotes.reduce((s, l) => s + l.pontos.length, 0);
+  document.getElementById('protocolos').innerHTML = cfg.protocolos.map(p => {
+    const massaNum = parseFloat(p.massa);
+    const total = isNaN(massaNum) || p.massa.includes(' a ') ? '' :
+      ' · total atual: ' + (massaNum * totalPontos >= 1000 ? (massaNum * totalPontos / 1000).toLocaleString('pt-BR') + ' kg' : massaNum * totalPontos + ' g');
+    return '<div class="cartao prot" style="border-left-color:' + p.cor + (p.ativo ? '' : ';opacity:.55') + '">' +
+      '<h3>' + MBS.esc(p.destino) + ' (' + MBS.esc(p.cidade_destino) + ') · ' + MBS.esc(p.analise) + (p.ativo ? '' : ' · desativado') + '</h3>' +
+      '<div class="meta">' + MBS.esc(p.massa) + ' por amostra · ' + MBS.esc(p.preparo) + ' · ' + MBS.esc(p.conservacao) +
+      ' · ' + MBS.esc(p.embalagem) + (p.prazo_dias ? ' · ideal em até ' + p.prazo_dias + ' dias da coleta' : '') + total + '</div>' +
+      '<div class="pequeno" style="margin-top:4px">' + MBS.esc(p.obs) + '</div></div>';
+  }).join('');
+
+  document.getElementById('codigo').innerHTML =
+    '<div class="mono" style="font-size:1.1rem">' + MBS.esc(cfg.codigo.modelo) + '</div>' +
+    '<p class="meta">' + MBS.esc(cfg.codigo.explicacao) + '</p>' +
+    '<p class="meta">Exemplo: <span class="mono">' + MBS.codigo(cfg, { id: 'CAZ01' }, { amb: 'L', seq: 7 }) + '</span> e <span class="mono">' +
+    MBS.codigo(cfg, { id: 'CAZ01' }, { amb: 'M', seq: 23 }) + '</span></p>';
+})().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coordenadas · MicroBRSoil PR</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; background: #e3ecec; display: block; }
+  .metodos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .metodos h3 { margin: 0 0 6px; font-size: 1rem; }
+  textarea { width: 100%; min-height: 140px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; }
+  .gps-num { font-size: 1.4rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
+  <p>Coordenadas dos pontos de coleta</p>
+  <nav class="abas">
+    <a href="index.html">Lotes</a>
+    <a href="etiquetas.html" id="lnk-etq">Etiquetas</a>
+    <a class="ativa" href="coordenadas.html">Coordenadas</a>
+  </nav>
+</header>
+<main>
+  <div id="aviso"></div>
+  <div class="cartao">
+    <label>Lote <select id="lote"></select></label>
+    <span class="meta" id="lote-info"></span>
+  </div>
+
+  <div class="metodos">
+    <div class="cartao">
+      <h3>1. Pelas fotos do celular</h3>
+      <p class="pequeno">Selecione as fotos tiradas em cada ponto (JPG ou HEIC, com localização ligada na câmera). A posição e a hora saem dos dados da própria foto. As fotos ficam só no seu aparelho, nada é enviado.</p>
+      <input type="file" id="fotos" accept="image/*,.heic,.heif" multiple>
+      <p class="pequeno" id="fotos-msg"></p>
+    </div>
+    <div class="cartao">
+      <h3>2. Pelo GPS, em campo</h3>
+      <p class="pequeno">Abra esta página no celular, em cima do ponto, e toque em registrar. Funciona melhor ao ar livre, esperando a precisão baixar de 10 m.</p>
+      <div class="linha-form">
+        <label>Ponto <select id="gps-ponto"></select></label>
+        <button id="gps-btn">Registrar posição atual</button>
+      </div>
+      <p class="pequeno" id="gps-msg"></p>
+    </div>
+    <div class="cartao">
+      <h3>3. Colando uma lista</h3>
+      <p class="pequeno">Uma linha por ponto. Aceita <span class="mono">-25.1234, -53.5678</span> (na ordem dos pontos) ou <span class="mono">7; -25.1234; -53.5678</span> (com o número do ponto). Serve para colar do Google Maps, de app de GPS ou de planilha.</p>
+      <textarea id="lista" placeholder="-25.123456, -53.654321"></textarea>
+      <div class="acoes"><button id="lista-btn" class="secundario">Ler lista</button><span class="pequeno" id="lista-msg"></span></div>
+    </div>
+  </div>
+
+  <h2>Conferir antes de aplicar</h2>
+  <div class="cartao">
+    <p class="pequeno">Confira a qual ponto cada coordenada vai. Fotos são ordenadas pela hora em que foram tiradas e distribuídas a partir do ponto escolhido.</p>
+    <div class="linha-form" id="dist" style="display:none">
+      <label>Começar a distribuir as fotos no ponto <select id="inicio"></select></label>
+      <button id="redist" class="secundario">Redistribuir</button>
+    </div>
+    <div style="overflow-x:auto"><table id="prev"><tr><td class="pequeno">Nada importado ainda.</td></tr></table></div>
+    <div class="acoes">
+      <button id="aplicar" disabled>Aplicar ao lote</button>
+      <label class="pequeno"><input type="checkbox" id="sobrescrever"> Substituir coordenadas que já existem</label>
+      <span class="pequeno" id="aplicar-msg"></span>
+    </div>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(async () => {
+  const cfg = await MBS.config();
+  const ids = await MBS.listaLotes();
+  const $ = id => document.getElementById(id);
+  let l = null;
+  let candidatos = []; // { origem, lat, lon, hora, data, thumb, nome, seq }
+
+  $('lote').innerHTML = ids.map(id => '<option>' + id + '</option>').join('');
+  if (MBS.param('lote') && ids.includes(MBS.param('lote'))) $('lote').value = MBS.param('lote');
+
+  async function carregar() {
+    l = await MBS.lote($('lote').value);
+    $('aviso').innerHTML = ''; MBS.bannerLocal(l, $('aviso'));
+    $('lnk-etq').href = 'etiquetas.html?lote=' + l.id;
+    const c = MBS.resumoCoords(l);
+    $('lote-info').textContent = ' ' + l.cidade + ' · ' + MBS.dataBR(l.data) + ' · ' + c.com + ' de ' + c.total + ' pontos com coordenada';
+    const opts = l.pontos.map(p => '<option value="' + p.seq + '">' + MBS.pad(p.seq) + ' · ' + cfg.ambientes[p.amb].nome + (p.lat != null ? ' (já tem)' : '') + '</option>').join('');
+    $('gps-ponto').innerHTML = opts;
+    $('inicio').innerHTML = opts;
+    const primeiroVazio = l.pontos.find(p => p.lat == null);
+    if (primeiroVazio) { $('gps-ponto').value = primeiroVazio.seq; $('inicio').value = primeiroVazio.seq; }
+    candidatos = []; desenhar();
+  }
+  $('lote').onchange = carregar;
+  await carregar();
+
+  const opcoesPonto = sel => '<option value="">não usar</option>' + l.pontos.map(p =>
+    '<option value="' + p.seq + '"' + (p.seq === sel ? ' selected' : '') + '>' + MBS.pad(p.seq) + ' · ' + cfg.ambientes[p.amb].nome + '</option>').join('');
+
+  function distanciaM(a, b) {
+    const R = 6371000, r = x => x * Math.PI / 180;
+    const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function desenhar() {
+    if (!candidatos.length) { $('prev').innerHTML = '<tr><td class="pequeno">Nada importado ainda.</td></tr>'; $('aplicar').disabled = true; return; }
+    $('prev').innerHTML = '<tr><th></th><th>Origem</th><th>Data e hora</th><th>Latitude</th><th>Longitude</th><th>Vai para o ponto</th><th class="opc">Aviso</th></tr>' +
+      candidatos.map((c, i) => {
+        const avisos = [];
+        if (c.data && c.data !== l.data) avisos.push('data diferente da coleta (' + MBS.dataBR(c.data) + ')');
+        if (c.lat == null) avisos.push('sem localização');
+        const dup = c.seq && candidatos.filter(o => o.seq === c.seq).length > 1;
+        if (dup) avisos.push('ponto repetido');
+        return '<tr><td>' + (c.thumb ? '<img class="thumb" src="' + c.thumb + '">' : '') + '</td>' +
+          '<td class="pequeno">' + MBS.esc(c.origem) + '</td>' +
+          '<td class="pequeno">' + (c.data ? MBS.dataBR(c.data) + ' ' : '') + MBS.esc(c.hora || '') + '</td>' +
+          '<td class="mono">' + MBS.coord(c.lat) + '</td><td class="mono">' + MBS.coord(c.lon) + '</td>' +
+          '<td><select data-i="' + i + '">' + opcoesPonto(c.seq) + '</select></td>' +
+          '<td class="opc pequeno ' + (avisos.length ? 'erro' : '') + '">' + avisos.join('; ') + '</td></tr>';
+      }).join('');
+    document.querySelectorAll('#prev select').forEach(s => s.onchange = () => { candidatos[+s.dataset.i].seq = s.value ? +s.value : null; desenhar(); });
+    $('aplicar').disabled = !candidatos.some(c => c.seq && c.lat != null);
+  }
+
+  function distribuir() {
+    const ini = +$('inicio').value;
+    const seqs = l.pontos.map(p => p.seq).filter(s => s >= ini);
+    let k = 0;
+    candidatos.forEach(c => { c.seq = c.lat != null && k < seqs.length ? seqs[k++] : null; });
+    desenhar();
+  }
+  $('redist').onclick = distribuir;
+
+  // ----- 1. Fotos -----
+  $('fotos').onchange = async ev => {
+    const arqs = [...ev.target.files];
+    if (!arqs.length) return;
+    $('fotos-msg').textContent = 'Lendo ' + arqs.length + ' foto(s)...';
+    const lidos = [];
+    for (const f of arqs) {
+      try {
+        const ex = await exifr.parse(f, { pick: ['DateTimeOriginal', 'CreateDate'] }) || {};
+        const gps = await exifr.gps(f).catch(() => null);
+        const dt = ex.DateTimeOriginal || ex.CreateDate || new Date(f.lastModified);
+        const d = dt instanceof Date ? dt : new Date(dt);
+        lidos.push({
+          origem: f.name,
+          lat: gps && isFinite(gps.latitude) ? +gps.latitude.toFixed(7) : null,
+          lon: gps && isFinite(gps.longitude) ? +gps.longitude.toFixed(7) : null,
+          ts: d.getTime(),
+          data: d.getFullYear() + '-' + MBS.pad(d.getMonth() + 1) + '-' + MBS.pad(d.getDate()),
+          hora: MBS.pad(d.getHours()) + ':' + MBS.pad(d.getMinutes()),
+          thumb: /hei[cf]$/i.test(f.name) ? null : URL.createObjectURL(f),
+          seq: null
+        });
+      } catch (e) {
+        lidos.push({ origem: f.name, lat: null, lon: null, ts: f.lastModified, thumb: null, seq: null });
+      }
+    }
+    lidos.sort((a, b) => a.ts - b.ts);
+    candidatos = lidos;
+    const sem = lidos.filter(c => c.lat == null).length;
+    $('fotos-msg').innerHTML = lidos.length + ' foto(s) lidas' + (sem ? '. <span class="erro">' + sem + ' sem localização: a câmera estava sem GPS ou o app removeu os dados ao compartilhar (WhatsApp remove). Use a foto original do celular.</span>' : ', todas com localização.');
+    $('dist').style.display = '';
+    distribuir();
+  };
+
+  // ----- 2. GPS -----
+  $('gps-btn').onclick = () => {
+    if (!navigator.geolocation) { $('gps-msg').textContent = 'Este navegador não dá acesso ao GPS.'; return; }
+    $('gps-msg').textContent = 'Buscando posição...';
+    navigator.geolocation.getCurrentPosition(pos => {
+      const seq = +$('gps-ponto').value;
+      const d = new Date();
+      const c = { origem: 'GPS (±' + Math.round(pos.coords.accuracy) + ' m)', lat: +pos.coords.latitude.toFixed(7), lon: +pos.coords.longitude.toFixed(7),
+        data: MBS.hojeISO(), hora: MBS.pad(d.getHours()) + ':' + MBS.pad(d.getMinutes()), seq };
+      candidatos = candidatos.filter(x => x.seq !== seq).concat([c]);
+      // grava direto, para não perder no campo
+      const p = l.pontos.find(x => x.seq === seq);
+      p.lat = c.lat; p.lon = c.lon; p.hora = c.hora;
+      MBS.salvarLocal(l);
+      $('gps-msg').innerHTML = '<span class="gps-num">' + MBS.pad(seq) + '</span> registrado: ' + MBS.coord(c.lat) + ', ' + MBS.coord(c.lon) +
+        ' (precisão ±' + Math.round(pos.coords.accuracy) + ' m)' + (pos.coords.accuracy > 15 ? ' <span class="erro">precisão baixa, vale repetir</span>' : '');
+      const prox = l.pontos.find(x => x.seq > seq);
+      if (prox) $('gps-ponto').value = prox.seq;
+      desenhar();
+    }, err => { $('gps-msg').textContent = 'Não foi possível ler o GPS: ' + err.message; },
+    { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 });
+  };
+
+  // ----- 3. Lista -----
+  $('lista-btn').onclick = () => {
+    const linhas = $('lista').value.split(/\n/).map(s => s.trim()).filter(Boolean);
+    const novos = []; let ignoradas = 0;
+    const ini = +$('inicio').value || 1;
+    const seqs = l.pontos.map(p => p.seq).filter(s => s >= ini);
+    let k = 0;
+    for (const ln of linhas) {
+      const nums = (ln.match(/-?\d+(?:[.,]\d+)?/g) || []).map(n => Number(n.replace(',', '.')));
+      let seq = null, lat, lon;
+      if (nums.length >= 3 && Number.isInteger(nums[0]) && nums[0] > 0 && nums[0] < 1000) { seq = nums[0]; [lat, lon] = nums.slice(1, 3); }
+      else if (nums.length >= 2) { [lat, lon] = nums.slice(-2); }
+      else { ignoradas++; continue; }
+      if (!(lat >= -34 && lat <= 6 && lon >= -75 && lon <= -28)) { ignoradas++; continue; }
+      if (seq == null) seq = seqs[k++] ?? null;
+      novos.push({ origem: 'lista: ' + ln.slice(0, 40), lat: +lat.toFixed(7), lon: +lon.toFixed(7), seq });
+    }
+    candidatos = novos;
+    $('lista-msg').textContent = novos.length + ' coordenada(s) lida(s)' + (ignoradas ? ', ' + ignoradas + ' linha(s) ignorada(s)' : '');
+    desenhar();
+  };
+
+  // ----- Aplicar -----
+  $('aplicar').onclick = () => {
+    const sobrescrever = $('sobrescrever').checked;
+    let n = 0, pulados = 0;
+    for (const c of candidatos) {
+      if (!c.seq || c.lat == null) continue;
+      const p = l.pontos.find(x => x.seq === c.seq);
+      if (p.lat != null && !sobrescrever && !(Math.abs(p.lat - c.lat) < 1e-9)) { pulados++; continue; }
+      p.lat = c.lat; p.lon = c.lon; if (c.hora) p.hora = c.hora; n++;
+    }
+    // aviso de pontos muito próximos (provável foto repetida)
+    const com = l.pontos.filter(p => p.lat != null);
+    let proximos = 0;
+    for (let i = 0; i < com.length; i++) for (let j = i + 1; j < com.length; j++) if (distanciaM(com[i], com[j]) < 3) proximos++;
+    if (MBS.salvarLocal(l)) {
+      $('aplicar-msg').innerHTML = '<span class="ok">' + n + ' ponto(s) atualizados</span>' +
+        (pulados ? ', ' + pulados + ' já tinham coordenada (marque "Substituir" para trocar)' : '') +
+        (proximos ? ' · <span class="erro">' + proximos + ' par(es) de pontos a menos de 3 m um do outro, confira</span>' : '') +
+        ' · <a href="lote.html?id=' + l.id + '">ver no mapa do lote</a>';
+      $('aviso').innerHTML = ''; l._local = true; MBS.bannerLocal(l, $('aviso'));
+    }
+  };
+})().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
+</script>
+</body>
+</html>
