@@ -172,6 +172,22 @@ const MBS = (() => {
     return { com, total: l.pontos.length };
   }
 
+  // Dados de terceiros (contato do produtor): ficam só neste navegador, nunca no JSON do lote
+  const PRIV = 'mbs-privado-';
+  function lerPrivado(id) { try { return JSON.parse(localStorage.getItem(PRIV + id) || '{}'); } catch (e) { return {}; } }
+  function salvarPrivado(id, d) { try { localStorage.setItem(PRIV + id, JSON.stringify(d)); return true; } catch (e) { return false; } }
+  // Permite preencher por um link com #privado=... (o trecho depois do # não vai para o servidor)
+  function importarPrivadoDoLink(id) {
+    const m = location.hash.match(/privado=([^&]+)/);
+    if (!m) return false;
+    try {
+      const d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+      salvarPrivado(id, Object.assign(lerPrivado(id), d));
+      history.replaceState(null, '', location.pathname + location.search);
+      return true;
+    } catch (e) { return false; }
+  }
+
   function bannerLocal(l, alvo) {
     if (!l._local) return;
     const div = document.createElement('div');
@@ -189,5 +205,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
+    codigo, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
 })();

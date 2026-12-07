@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=11">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -24,6 +24,9 @@
   <div id="aviso"></div>
   <div class="cartao" id="info"></div>
 
+  <h2>Produtor <span class="pequeno" style="text-transform:none;letter-spacing:0;font-weight:400">(salvo só neste navegador, não vai para o GitHub)</span></h2>
+  <div class="cartao" id="privado"></div>
+
   <h2>Envio por destino</h2>
   <div id="envios"></div>
 
@@ -42,7 +45,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=10"></script>
+<script src="assets/app.js?v=11"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -60,11 +63,36 @@
   const nAprox = l.pontos.filter(p => p.aprox && p.lat != null).length;
   document.getElementById('info').innerHTML =
     '<div class="meta">Propriedade <strong>' + MBS.esc(MBS.propId(l)) + '</strong> · coleta <strong>' + MBS.pad(MBS.coletaNum(l), 3) + '</strong> · ' + MBS.esc(l.propriedade) + ' · ' + MBS.esc(l.cidade) + '/' + MBS.esc(l.uf) + '</div>' +
+    (l.cultivar ? '<div class="meta">' + MBS.esc(l.cultura || 'Soja') + ' · cultivar <strong>' + MBS.esc(l.cultivar) + '</strong></div>' : '') +
     '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
     '<div class="meta">Coordenadas registradas: <strong>' + c.com + ' de ' + c.total + '</strong>' + (nAprox ? ' (' + nAprox + ' aproximadas)' : '') +
     (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +
     '<div class="acoes"><a class="btn" href="etiquetas.html?lote=' + l.id + '">Imprimir etiquetas deste lote</a>' +
     '<a class="btn secundario" href="planejar.html?lote=' + encodeURIComponent(l.id) + '">Planejar zigue-zague da lavoura</a></div>';
+
+  // ----- Produtor (privado) -----
+  const veioDoLink = MBS.importarPrivadoDoLink(l.id);
+  function desenharPrivado() {
+    const d = MBS.lerPrivado(l.id);
+    const tel = (d.telefone || '').replace(/\D/g, '');
+    const wa = tel ? 'https://wa.me/55' + tel : '';
+    document.getElementById('privado').innerHTML =
+      '<div class="linha-form">' +
+      '<label class="pequeno">Proprietário <input data-k="nome" value="' + MBS.esc(d.nome || '') + '"></label>' +
+      '<label class="pequeno">Telefone <input data-k="telefone" value="' + MBS.esc(d.telefone || '') + '" placeholder="45 9...."></label>' +
+      '<label class="pequeno">Casa (lat, lon) <input data-k="casa" value="' + MBS.esc(d.casa || '') + '" placeholder="-25.11, -53.83" style="width:200px"></label>' +
+      '<label class="pequeno" style="flex:1;min-width:180px">Observação <input data-k="obs" value="' + MBS.esc(d.obs || '') + '" style="width:100%"></label>' +
+      '</div><div class="linha-form">' +
+      (wa ? '<a class="btn secundario" target="_blank" href="' + wa + '">WhatsApp</a> <a class="btn secundario" href="tel:+55' + tel + '">Ligar</a>' : '') +
+      (MBS.lerCoord(d.casa) ? ' <a class="btn secundario" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=' + MBS.lerCoord(d.casa).join(',') + '">Rota até a casa</a>' : '') +
+      (veioDoLink ? ' <span class="pequeno ok">Dados carregados do link e salvos neste navegador.</span>' : '') +
+      '</div>';
+    document.querySelectorAll('#privado input').forEach(el => el.onchange = () => {
+      const atual = MBS.lerPrivado(l.id); atual[el.dataset.k] = el.value.trim();
+      MBS.salvarPrivado(l.id, atual); desenharPrivado(); desenharMapa();
+    });
+  }
+  desenharPrivado();
 
   // ----- Envios -----
   const hoje = MBS.hojeISO();
@@ -125,6 +153,8 @@
       L.marker([r.lat, r.lon], { title: nome }).bindPopup(nome + '<br>' + MBS.coord(r.lat) + ', ' + MBS.coord(r.lon)).addTo(camada);
       extras.push([r.lat, r.lon]);
     });
+    const casa = MBS.lerCoord(MBS.lerPrivado(l.id).casa);
+    if (casa) { L.circleMarker(casa, { radius: 7, color: '#fff', weight: 2, fillColor: '#ffd43b', fillOpacity: 1 }).bindTooltip('Casa do proprietário').addTo(camada); extras.push(casa); }
     const todos = pts.map(p => [p.lat, p.lon]).concat(extras);
     if (todos.length) mapa.fitBounds(todos, { padding: [30, 30], maxZoom: 18 });
     else mapa.setView([-25.15, -53.85], 11);

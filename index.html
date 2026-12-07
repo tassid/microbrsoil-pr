@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MicroBRSoil PR · Lotes de coleta</title>
-<link rel="stylesheet" href="assets/style.css?v=10">
+<link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body>
 <header class="topo">
@@ -28,7 +28,7 @@
     <div class="meta">Esquema de coleta no campo, separação de cada ponto nos saquinhos, mapa do envio e endereços</div>
   </a>
 </main>
-<script src="assets/app.js?v=10"></script>
+<script src="assets/app.js?v=11"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -47,6 +47,7 @@
     return '<div class="cartao lote-card"><a href="lote.html?id=' + l.id + '">' +
       '<h3>' + MBS.esc(l.id) + ' · ' + MBS.esc(l.cidade) + '</h3>' +
       '<div class="meta">Propriedade ' + MBS.esc(MBS.propId(l)) + ' · coleta ' + MBS.pad(MBS.coletaNum(l), 3) + '</div>' +
+      (l.cultivar ? '<div class="meta">Cultivar ' + MBS.esc(l.cultivar) + '</div>' : '') +
       '<div class="meta">' + MBS.dataBR(l.data) + ' às ' + MBS.esc(l.hora) + ' · ' +
       (l.ambientes.L || 0) + ' lavoura + ' + (l.ambientes.M || 0) + ' mata</div>' +
       '<div class="meta" style="margin:8px 0 4px">Coordenadas: ' + c.com + ' de ' + c.total + '</div>' +
