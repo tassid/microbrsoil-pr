@@ -163,7 +163,7 @@
     for (let v = 1; v <= nVol; v++) {
       html += '<div class="folha">' +
         '<div class="cx-topo"><span class="seta">↑ ESTE LADO PARA CIMA ↑</span><span><strong>Volume ' + v + ' de ' + nVol + '</strong></span></div>' +
-        '<div class="cx-faixa" style="background:' + fx.cor + '"><div class="t">' + fx.t + '</div><div class="s">' + fx.s + ' · Amostras de solo para pesquisa, sem valor comercial</div></div>' +
+        '<div class="cx-faixa" style="background:' + fx.cor + '"><div class="t">' + fx.t + '</div><div class="s">' + (fx.s ? fx.s + ' · ' : '') + 'Amostras de solo para pesquisa, sem valor comercial</div></div>' +
         '<div class="cx-bloco"><div class="rot">Destinatário</div><div class="cx-dest">' +
           (r['f-ac'] ? '<div class="ac">A/C ' + MBS.esc(r['f-ac']) + '</div>' : '') +
           MBS.esc(d.nome) + '<br>' + MBS.esc(d.endereco) + '<br>' + MBS.esc(d.cidade) + '<br><span class="cep">CEP ' + MBS.esc(d.cep) + '</span>' +
