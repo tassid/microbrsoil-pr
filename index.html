@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MicroBRSoil PR · Lotes de coleta</title>
-<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=6">
 </head>
 <body>
 <header class="topo">
@@ -17,6 +17,9 @@
   </nav>
 </header>
 <main>
+  <h2>Fluxo das amostras</h2>
+  <div id="fluxo" class="fluxo"></div>
+
   <h2>Lotes</h2>
   <div id="lotes" class="grade"></div>
 
@@ -26,7 +29,7 @@
   <h2>Código das amostras</h2>
   <div class="cartao" id="codigo"></div>
 </main>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -53,6 +56,52 @@
       (l._local ? '<div class="pequeno" style="margin-top:8px">Com alterações locais não publicadas</div>' : '') +
       '</a>' + ativos.map(p => { const e = (l.envios || {})[p.id]; return e && e.rastreio ? '<div class="pequeno" style="margin-top:6px">' + MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + ': ' + MBS.linkRastreio(e.rastreio) + '</div>' : ''; }).join('') + '</div>';
   }).join('');
+
+  // ----- Mapa do fluxo -----
+  (() => {
+    const etapas = cfg.etapas || {};
+    const ps = cfg.protocolos.filter(p => p.ativo);
+    const ordem = Object.keys(etapas);
+    ps.sort((a, b) => ordem.indexOf(a.etapa) - ordem.indexOf(b.etapa));
+    const exemplo = lotes[0];
+    const nPontos = exemplo ? exemplo.pontos.length : 30;
+    let h = '', row = 1, etapaAnt = null;
+    const linhas = [];
+    ps.forEach(p => {
+      if (p.etapa !== etapaAnt) { linhas.push({ tipo: 'rot', texto: etapas[p.etapa] || '' }); etapaAnt = p.etapa; }
+      linhas.push({ tipo: 'p', p });
+    });
+    linhas.push({ tipo: 'fim' });
+    const total = linhas.length;
+    h += '<div class="no inicio" style="grid-row:1 / span ' + total + '">' +
+      '<h4>Coleta no campo</h4>' +
+      '<div class="meta">' + (exemplo ? exemplo.ambientes.L + ' pontos de lavoura + ' + exemplo.ambientes.M + ' de mata' : '') + '</div>' +
+      '<div class="meta" style="margin-top:6px">' + MBS.esc(exemplo ? exemplo.protocolo_campo : '') + '</div>' +
+      '<div class="meta" style="margin-top:6px">Georreferenciar cada ponto e fracionar a amostra nos saquinhos de cada análise</div></div>' +
+      '<div class="seta" style="grid-column:2;grid-row:1 / span ' + total + '">→</div>';
+    linhas.forEach(li => {
+      if (li.tipo === 'rot') { h += '<div class="etapa-rot" style="grid-row:' + row + '">' + MBS.esc(li.texto) + '</div>'; }
+      else if (li.tipo === 'p') {
+        const p = li.p;
+        const qtd = p.massa + (p.copias > 1 ? ' × ' + p.copias : '');
+        h += '<div class="linha" style="grid-row:' + row + '">' +
+          '<div class="tag" style="background:' + p.cor + '">' + MBS.esc(p.analise) + '</div>' +
+          '<div class="passo"><b>Fracionar</b>' + MBS.esc(qtd) + (p.copias > 1 ? '<span class="pequeno">amostra + contraprova</span>' : '') + '</div>' +
+          (p.preparo ? '<div class="passo"><b>Preparo</b>' + MBS.esc(p.preparo) + '</div>' : '') +
+          '<div class="passo"><b>Guardar</b>' + MBS.esc(p.conservacao) + '</div>' +
+          '<div class="passo"><b>Despachar</b>' + MBS.esc(p.embalagem) + (p.prazo_dias ? '<span class="pequeno">até ' + p.prazo_dias + ' dias da coleta</span>' : '') + '</div>' +
+          '</div>' +
+          '<div class="seta" style="grid-column:4;grid-row:' + row + '">→</div>' +
+          '<div class="no destino" style="grid-row:' + row + ';border-left:4px solid ' + p.cor + '"><h4>' + MBS.esc(p.destino) + '</h4><div class="meta">' + MBS.esc(p.cidade_destino) + '</div>' +
+          '<div class="pequeno">' + nPontos * (p.copias || 1) + ' saquinhos por lote</div></div>';
+      } else {
+        h += '<div class="no fim" style="grid-row:' + row + '"><strong>Antes do despacho:</strong> ' + MBS.esc(cfg.despacho ? cfg.despacho.antes : '') +
+          '<br><strong>Após o despacho:</strong> ' + MBS.esc(cfg.despacho ? cfg.despacho.depois : '') + ' Registrar o rastreio na página do lote.</div>';
+      }
+      row++;
+    });
+    document.getElementById('fluxo').innerHTML = h;
+  })();
 
   // Protocolos agrupados por momento do envio, com totais
   const totalPontos = lotes.reduce((s, l) => s + l.pontos.length, 0);

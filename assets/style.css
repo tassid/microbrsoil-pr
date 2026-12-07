@@ -58,3 +58,27 @@ button:disabled { opacity: .5; cursor: default; }
 @media (max-width: 640px) {
   th.opc, td.opc { display: none; }
 }
+
+/* Mapa do fluxo na home */
+.fluxo { display: grid; grid-template-columns: 170px 28px 1fr 28px 150px; gap: 10px 0; align-items: stretch; }
+.fluxo .no { background: #fff; border-radius: 10px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(0,0,0,.06); font-size: .85rem; }
+.fluxo .no h4 { margin: 0 0 2px; font-size: .92rem; }
+.fluxo .inicio { grid-column: 1; background: var(--escuro); color: #fff; display: flex; flex-direction: column; justify-content: center; }
+.fluxo .inicio .meta { color: rgba(255,255,255,.8); }
+.fluxo .seta { display: flex; align-items: center; justify-content: center; color: var(--suave); font-size: 1.2rem; }
+.fluxo .linha { grid-column: 3; display: flex; align-items: stretch; gap: 0; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.fluxo .linha .tag { color: #fff; font-weight: 700; font-size: .78rem; padding: 10px; width: 118px; flex: none; display: flex; align-items: center; }
+.fluxo .linha .passo { flex: 1; padding: 8px 10px; font-size: .8rem; border-left: 1px solid var(--linha); position: relative; display: flex; flex-direction: column; justify-content: center; }
+.fluxo .linha .passo b { display: block; font-size: .7rem; color: var(--suave); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.fluxo .destino { grid-column: 5; }
+.fluxo .etapa-rot { grid-column: 3; font-size: .72rem; font-weight: 700; color: var(--verde); text-transform: uppercase; letter-spacing: .06em; margin: 6px 0 -4px; }
+.fluxo .fim { grid-column: 3; background: #dcebe8; }
+@media (max-width: 860px) {
+  .fluxo { grid-template-columns: 1fr; }
+  .fluxo .inicio, .fluxo .linha, .fluxo .destino, .fluxo .etapa-rot, .fluxo .fim { grid-column: 1 !important; grid-row: auto !important; }
+  .fluxo .seta { display: none; }
+  .fluxo .linha { flex-wrap: wrap; }
+  .fluxo .linha .tag { width: 100%; }
+  .fluxo .linha .passo { flex: 1 1 45%; border-top: 1px solid var(--linha); }
+  .fluxo .destino { margin-bottom: 8px; }
+}
