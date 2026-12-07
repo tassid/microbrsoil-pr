@@ -83,7 +83,7 @@
         '<label class="pequeno">Data do despacho <input type="date" data-p="' + p.id + '" data-c="data" value="' + (e.data || '') + '"></label>' +
         '<input placeholder="Código de rastreio" data-p="' + p.id + '" data-c="rastreio" value="' + MBS.esc(e.rastreio) + '">' +
         '<input placeholder="Observação" data-p="' + p.id + '" data-c="obs" value="' + MBS.esc(e.obs) + '" style="flex:1;min-width:160px">' +
-        '</div></div>';
+        '</div>' + (e.rastreio ? '<div class="linha-form">' + MBS.linkRastreio(e.rastreio) + '</div>' : '') + '</div>';
     }).join('');
     document.querySelectorAll('#envios [data-p]').forEach(el => el.onchange = () => {
       l.envios[el.dataset.p][el.dataset.c] = el.value || (el.dataset.c === 'data' ? null : '');

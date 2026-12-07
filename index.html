@@ -50,7 +50,7 @@
       '<div class="barra"><span style="width:' + (100 * c.com / c.total) + '%"></span></div>' +
       '<div style="margin-top:10px;display:flex;gap:4px;flex-wrap:wrap">' + pills + '</div>' +
       (l._local ? '<div class="pequeno" style="margin-top:8px">Com alterações locais não publicadas</div>' : '') +
-      '</a></div>';
+      '</a>' + ativos.map(p => { const e = (l.envios || {})[p.id]; return e && e.rastreio ? '<div class="pequeno" style="margin-top:6px">' + MBS.esc(p.destino) + ' ' + MBS.esc(p.analise.split(' ')[0]) + ': ' + MBS.linkRastreio(e.rastreio) + '</div>' : ''; }).join('') + '</div>';
   }).join('');
 
   // Protocolos e totais

@@ -96,6 +96,19 @@ const MBS = (() => {
     return cfg.site + 'lote.html?id=' + encodeURIComponent(l.id) + '#p' + pad(p.seq);
   }
 
+  // Código de objeto dos Correios: 2 letras, 9 dígitos, 2 letras (ex.: AB123456789BR)
+  function ehCorreios(cod) { return /^[A-Z]{2}\d{9}[A-Z]{2}$/.test(String(cod || '').trim().toUpperCase()); }
+
+  function linkRastreio(cod) {
+    cod = String(cod || '').trim().toUpperCase();
+    if (!cod) return '';
+    if (!ehCorreios(cod)) return '<span class="mono">' + esc(cod) + '</span>';
+    return '<a href="https://rastreamento.correios.com.br/app/index.php?objetos=' + cod + '" target="_blank" rel="noopener" ' +
+      'onclick="navigator.clipboard && navigator.clipboard.writeText(\'' + cod + '\')" ' +
+      'title="Abre o rastreio dos Correios e copia o código (se não vier preenchido, é só colar)">Rastrear ' + cod + ' nos Correios</a>' +
+      ' <a class="pequeno" href="https://app.melhorrastreio.com.br/app/correios/' + cod + '" target="_blank" rel="noopener">ou no Melhor Rastreio</a>';
+  }
+
   function param(nome) { return new URLSearchParams(location.search).get(nome); }
 
   function esc(s) {
@@ -124,5 +137,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
+    codigo, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
 })();
