@@ -119,5 +119,10 @@
       "cidade": "Lavras, MG",
       "cep": "37200-000"
     }
+  },
+  "remetente": {
+    "nome": "Tassiane Barbara Perico Anzolin",
+    "endereco": "Universidade Tecnológica Federal do Paraná (UTFPR), Câmpus Medianeira, PPGTCA\nAv. Brasil, 4232, Parque Independência\nMedianeira, PR · CEP 85884-000",
+    "fone": "(45) 3240-8000"
   }
 }

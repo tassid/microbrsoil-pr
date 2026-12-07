@@ -71,6 +71,7 @@
         <label>Nome <input type="text" id="f-rnome"></label>
         <label>Instituição e endereço <textarea id="f-rend" rows="3"></textarea></label>
         <label>Telefone <input type="text" id="f-rfone"></label>
+        <button type="button" class="secundario" id="f-rpadrao" style="margin-top:4px">Voltar ao endereço da UTFPR</button>
         <div class="pequeno">Fica salvo neste navegador para as próximas caixas.</div>
       </fieldset>
       <fieldset><legend>Volumes e despacho</legend>
@@ -109,12 +110,17 @@
 
   let rem = {};
   try { rem = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) {}
-  $('f-rnome').value = rem.nome || 'Tassiane Barbara Perico Anzolin';
-  $('f-rend').value = rem.end || 'UTFPR Campus Medianeira, PPGTCA\nMedianeira, PR';
-  $('f-rfone').value = rem.fone || '';
+  const remPadrao = cfg.remetente || {};
+  // endereço antigo, sem rua, é trocado pelo endereço completo da UTFPR
+  if (rem.end === 'UTFPR Campus Medianeira, PPGTCA\nMedianeira, PR') { rem.end = ''; }
+  $('f-rnome').value = rem.nome || remPadrao.nome || '';
+  $('f-rend').value = rem.end || remPadrao.endereco || '';
+  $('f-rfone').value = rem.fone || remPadrao.fone || '';
   rem.ac = rem.ac || {};
   let destAtual = null;
   function carregarAC(dest) { const a = rem.ac[dest] || {}; $('f-ac').value = a.nome || ''; $('f-acfone').value = a.fone || ''; }
+
+  $('f-rpadrao').onclick = () => { $('f-rnome').value = remPadrao.nome || ''; $('f-rend').value = remPadrao.endereco || ''; $('f-rfone').value = remPadrao.fone || ''; gerar(); };
 
   function faixa(conserv) {
     const c = (conserv || '').toLowerCase();
