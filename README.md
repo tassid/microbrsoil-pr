@@ -13,9 +13,9 @@ Site: https://tassid.github.io/microbrsoil-pr/
 
 ## Código das amostras
 
-`MBS-{lote}-{ambiente}{nº}` → `MBS-CAZ01-L07`, `MBS-CAZ01-M23`
+`PR-SOJA-{lote}-{ambiente}{nº}` → `PR-SOJA-CAZ01-L07`, `PR-SOJA-CAZ01-M23`
 
-O lote é a sigla da cidade mais o número do lote nela. L é lavoura e M é mata. O número é contínuo dentro do lote (L01 a L20, M21 a M30), então o número sozinho identifica a amostra no lote, como a ESALQ pede na frente do saquinho.
+PR e SOJA vêm no início de todos os códigos. O lote é a sigla da cidade mais o número do lote nela. L é lavoura e M é mata. O número é contínuo dentro do lote (L01 a L20, M21 a M30), então o número sozinho identifica a amostra no lote, como a ESALQ pede na frente do saquinho.
 
 ## Como atualizar
 
