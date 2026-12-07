@@ -10,6 +10,7 @@ Site: https://tassid.github.io/microbrsoil-pr/
 1. `index.html` mostra os lotes, quantos pontos já têm coordenada e o status de cada envio.
 2. `lote.html?id=CAZ001-001` mostra o mapa, a tabela de pontos (editável) e o envio por destino, com o prazo ideal de 7 dias para enzimas e respiração.
 3. `etiquetas.html?lote=CAZ001-001` gera as folhas A4 de etiquetas, uma cor por destino, com número grande, código completo e QR que abre o ponto no site.
+5. `planejar.html?lote=CAZ001-001` (aba Zigue-zague) calcula os pontos de lavoura em zigue-zague a partir do ponto de coleta, com a distância entre pontos, a direção e o número de faixas ajustáveis no mapa. As coordenadas geradas ficam marcadas como aproximadas (`"aprox": true`) até serem trocadas pelas reais.
 4. `coordenadas.html?lote=CAZ001-001` preenche latitude e longitude pelas fotos do celular (lê o GPS gravado na foto), pelo GPS no campo ou colando uma lista.
 
 ## Código das amostras

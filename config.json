@@ -10,11 +10,11 @@
   "ambientes": {
     "L": {
       "nome": "Lavoura",
-      "cor": "#2f6b3a"
+      "cor": "#7a4b1f"
     },
     "M": {
       "nome": "Mata",
-      "cor": "#7a4b1f"
+      "cor": "#2f6b3a"
     }
   },
   "protocolos": [

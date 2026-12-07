@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coordenadas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/style.css?v=10">
 <style>
   .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; background: #e3ecec; display: block; }
   .metodos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
@@ -23,6 +23,7 @@
     <a href="etiquetas.html" id="lnk-etq">Etiquetas</a>
     <a href="caixa.html">Caixas</a>
     <a class="ativa" href="coordenadas.html">Coordenadas</a>
+    <a href="planejar.html">Zigue-zague</a>
   </nav>
 </header>
 <main>
@@ -72,7 +73,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
-<script src="assets/app.js?v=9"></script>
+<script src="assets/app.js?v=10"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -90,10 +91,10 @@
     $('lnk-etq').href = 'etiquetas.html?lote=' + l.id;
     const c = MBS.resumoCoords(l);
     $('lote-info').textContent = ' ' + l.cidade + ' · ' + MBS.dataBR(l.data) + ' · ' + c.com + ' de ' + c.total + ' pontos com coordenada';
-    const opts = l.pontos.map(p => '<option value="' + p.seq + '">' + MBS.pad(p.seq) + ' · ' + cfg.ambientes[p.amb].nome + (p.lat != null ? ' (já tem)' : '') + '</option>').join('');
+    const opts = l.pontos.map(p => '<option value="' + p.seq + '">' + MBS.pad(p.seq) + ' · ' + cfg.ambientes[p.amb].nome + (p.lat != null ? (p.aprox ? ' (aprox.)' : ' (já tem)') : '') + '</option>').join('');
     $('gps-ponto').innerHTML = opts;
     $('inicio').innerHTML = opts;
-    const primeiroVazio = l.pontos.find(p => p.lat == null);
+    const primeiroVazio = l.pontos.find(p => p.lat == null || p.aprox);
     if (primeiroVazio) { $('gps-ponto').value = primeiroVazio.seq; $('inicio').value = primeiroVazio.seq; }
     candidatos = []; desenhar();
   }
@@ -185,7 +186,7 @@
       candidatos = candidatos.filter(x => x.seq !== seq).concat([c]);
       // grava direto, para não perder no campo
       const p = l.pontos.find(x => x.seq === seq);
-      p.lat = c.lat; p.lon = c.lon; p.hora = c.hora;
+      p.lat = c.lat; p.lon = c.lon; p.hora = c.hora; delete p.aprox;
       MBS.salvarLocal(l);
       $('gps-msg').innerHTML = '<span class="gps-num">' + MBS.pad(seq) + '</span> registrado: ' + MBS.coord(c.lat) + ', ' + MBS.coord(c.lon) +
         ' (precisão ±' + Math.round(pos.coords.accuracy) + ' m)' + (pos.coords.accuracy > 15 ? ' <span class="erro">precisão baixa, vale repetir</span>' : '');
@@ -225,8 +226,8 @@
     for (const c of candidatos) {
       if (!c.seq || c.lat == null) continue;
       const p = l.pontos.find(x => x.seq === c.seq);
-      if (p.lat != null && !sobrescrever && !(Math.abs(p.lat - c.lat) < 1e-9)) { pulados++; continue; }
-      p.lat = c.lat; p.lon = c.lon; if (c.hora) p.hora = c.hora; n++;
+      if (p.lat != null && !p.aprox && !sobrescrever && !(Math.abs(p.lat - c.lat) < 1e-9)) { pulados++; continue; }
+      p.lat = c.lat; p.lon = c.lon; delete p.aprox; if (c.hora) p.hora = c.hora; n++;
     }
     // aviso de pontos muito próximos (provável foto repetida)
     const com = l.pontos.filter(p => p.lat != null);

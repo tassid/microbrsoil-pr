@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/style.css?v=10">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -17,6 +17,7 @@
     <a id="lnk-etq" href="etiquetas.html">Etiquetas</a>
     <a href="caixa.html">Caixas</a>
     <a id="lnk-coord" href="coordenadas.html">Coordenadas</a>
+    <a href="planejar.html">Zigue-zague</a>
   </nav>
 </header>
 <main>
@@ -41,7 +42,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=9"></script>
+<script src="assets/app.js?v=10"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -56,12 +57,14 @@
   l.envios = l.envios || {};
 
   const c = MBS.resumoCoords(l);
+  const nAprox = l.pontos.filter(p => p.aprox && p.lat != null).length;
   document.getElementById('info').innerHTML =
     '<div class="meta">Propriedade <strong>' + MBS.esc(MBS.propId(l)) + '</strong> · coleta <strong>' + MBS.pad(MBS.coletaNum(l), 3) + '</strong> · ' + MBS.esc(l.propriedade) + ' · ' + MBS.esc(l.cidade) + '/' + MBS.esc(l.uf) + '</div>' +
     '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
-    '<div class="meta">Coordenadas registradas: <strong>' + c.com + ' de ' + c.total + '</strong>' +
+    '<div class="meta">Coordenadas registradas: <strong>' + c.com + ' de ' + c.total + '</strong>' + (nAprox ? ' (' + nAprox + ' aproximadas)' : '') +
     (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +
-    '<div class="acoes"><a class="btn" href="etiquetas.html?lote=' + l.id + '">Imprimir etiquetas deste lote</a></div>';
+    '<div class="acoes"><a class="btn" href="etiquetas.html?lote=' + l.id + '">Imprimir etiquetas deste lote</a>' +
+    '<a class="btn secundario" href="planejar.html?lote=' + encodeURIComponent(l.id) + '">Planejar zigue-zague da lavoura</a></div>';
 
   // ----- Envios -----
   const hoje = MBS.hojeISO();
@@ -110,15 +113,23 @@
     const pts = l.pontos.filter(p => p.lat != null && p.lon != null);
     pts.forEach(p => {
       const cor = cfg.ambientes[p.amb].cor;
-      L.circleMarker([p.lat, p.lon], { radius: 8, color: '#fff', weight: 2, fillColor: cor, fillOpacity: 1 })
+      L.circleMarker([p.lat, p.lon], { radius: 8, color: '#fff', weight: 2, dashArray: p.aprox ? '3 3' : null, fillColor: cor, fillOpacity: p.aprox ? .6 : 1 })
         .bindTooltip(MBS.pad(p.seq), { permanent: true, direction: 'center', className: 'rotulo' })
         .bindPopup('<strong>' + MBS.codigo(cfg, l, p) + '</strong><br>' + cfg.ambientes[p.amb].nome + '<br>' + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon))
         .addTo(camada);
     });
-    if (pts.length) mapa.fitBounds(pts.map(p => [p.lat, p.lon]), { padding: [30, 30], maxZoom: 18 });
+    const refs = l.referencias || {};
+    const extras = [];
+    [['lavoura', 'L', 'Ponto de coleta da lavoura'], ['mata', 'M', 'Ponto de referência da mata']].forEach(([k, a, nome]) => {
+      const r = refs[k]; if (!r) return;
+      L.marker([r.lat, r.lon], { title: nome }).bindPopup(nome + '<br>' + MBS.coord(r.lat) + ', ' + MBS.coord(r.lon)).addTo(camada);
+      extras.push([r.lat, r.lon]);
+    });
+    const todos = pts.map(p => [p.lat, p.lon]).concat(extras);
+    if (todos.length) mapa.fitBounds(todos, { padding: [30, 30], maxZoom: 18 });
     else mapa.setView([-25.15, -53.85], 11);
     document.getElementById('mapa-nota').textContent = pts.length
-      ? pts.length + ' pontos no mapa. Verde = lavoura, marrom = mata.'
+      ? pts.length + ' pontos no mapa. Marrom = lavoura, verde = mata. Pontos claros com borda tracejada são aproximados (planejamento do zigue-zague).'
       : 'Nenhum ponto com coordenada ainda. Use a aba Coordenadas para importar das fotos do celular.';
   }
   desenharMapa();
@@ -130,7 +141,8 @@
       l.pontos.map((p, i) => '<tr id="p' + MBS.pad(p.seq) + '">' +
         '<td><strong>' + MBS.pad(p.seq) + '</strong></td>' +
         '<td class="mono">' + MBS.codigo(cfg, l, p) + '</td>' +
-        '<td><span class="cor" style="background:' + cfg.ambientes[p.amb].cor + '"></span>' + cfg.ambientes[p.amb].nome + '</td>' +
+        '<td><span class="cor" style="background:' + cfg.ambientes[p.amb].cor + '"></span>' + cfg.ambientes[p.amb].nome +
+          (p.aprox ? ' <span class="pill" style="background:#8a979b" title="Calculada no planejamento do zigue-zague">aprox.</span>' : '') + '</td>' +
         '<td><input class="num mono" data-i="' + i + '" data-c="lat" value="' + MBS.coord(p.lat) + '" placeholder="-25.123456"></td>' +
         '<td><input class="num mono" data-i="' + i + '" data-c="lon" value="' + MBS.coord(p.lon) + '" placeholder="-53.123456"></td>' +
         '<td class="opc"><input style="width:80px" data-i="' + i + '" data-c="hora" value="' + MBS.esc(p.hora || '') + '" placeholder="16:30"></td>' +
@@ -150,7 +162,9 @@
         const n = Number(v);
         const okFaixa = c === 'lat' ? n >= -34 && n <= 6 : n >= -75 && n <= -28;
         if (isNaN(n) || !okFaixa) { erros++; el.style.borderColor = 'var(--alerta)'; return; }
-        el.style.borderColor = ''; p[c] = +n.toFixed(7);
+        el.style.borderColor = '';
+        if (p[c] == null || Math.abs(p[c] - n) > 1e-6) delete p.aprox;
+        p[c] = +n.toFixed(7);
       } else p[c] = el.value.trim() || (c === 'hora' ? null : '');
     });
     return erros;

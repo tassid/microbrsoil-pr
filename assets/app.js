@@ -127,6 +127,40 @@ const MBS = (() => {
   }
   function rotulo(p) { return p.rotulo || p.analise; }
 
+  // ----- Geometria (esfera, suficiente para distâncias de centenas de metros) -----
+  const R_TERRA = 6371000, rad = x => x * Math.PI / 180, deg = x => x * 180 / Math.PI;
+  function destino(lat, lon, rumoGraus, distM) {
+    const d = distM / R_TERRA, t = rad(rumoGraus), p1 = rad(lat), l1 = rad(lon);
+    const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(t));
+    const l2 = l1 + Math.atan2(Math.sin(t) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2));
+    return [+deg(p2).toFixed(7), +deg(l2).toFixed(7)];
+  }
+  function distM(a, b) {
+    const dp = rad(b[0] - a[0]), dl = rad(b[1] - a[1]);
+    const h = Math.sin(dp / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dl / 2) ** 2;
+    return 2 * R_TERRA * Math.asin(Math.sqrt(h));
+  }
+  function rumo(a, b) {
+    const p1 = rad(a[0]), p2 = rad(b[0]), dl = rad(b[1] - a[1]);
+    return (deg(Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl))) + 360) % 360;
+  }
+  // Lê "-25.1213, -53.8345" ou 25°07'16.6"S 53°50'04.4"W
+  function lerCoord(txt) {
+    txt = String(txt || '').trim();
+    const dms = [...txt.matchAll(/(\d+(?:[.,]\d+)?)\s*°\s*(?:(\d+(?:[.,]\d+)?)\s*['’′]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:["”″]|'')\s*)?([NSEWLO])/gi)];
+    if (dms.length >= 2) {
+      const v = m => {
+        const n = x => x ? Number(x.replace(',', '.')) : 0;
+        let g = n(m[1]) + n(m[2]) / 60 + n(m[3]) / 3600;
+        return /[SWO]/i.test(m[4]) ? -g : g;
+      };
+      return [+v(dms[0]).toFixed(7), +v(dms[1]).toFixed(7)];
+    }
+    const nums = (txt.match(/-?\d+(?:\.\d+)?/g) || []).map(Number);
+    if (nums.length >= 2) return [nums[0], nums[1]];
+    return null;
+  }
+
   function param(nome) { return new URLSearchParams(location.search).get(nome); }
 
   function esc(s) {
@@ -155,5 +189,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
+    codigo, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal };
 })();
