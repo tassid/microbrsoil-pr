@@ -71,7 +71,7 @@
         <label>Nome <input type="text" id="f-rnome"></label>
         <label>Instituição e endereço <textarea id="f-rend" rows="3"></textarea></label>
         <label>Telefone <input type="text" id="f-rfone"></label>
-        <button type="button" class="secundario" id="f-rpadrao" style="margin-top:4px">Voltar ao endereço da UTFPR</button>
+        <button type="button" class="secundario" id="f-rpadrao" style="margin-top:4px">Voltar ao remetente padrão</button>
         <div class="pequeno">Fica salvo neste navegador para as próximas caixas.</div>
       </fieldset>
       <fieldset><legend>Volumes e despacho</legend>
@@ -112,7 +112,7 @@
   try { rem = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) {}
   const remPadrao = cfg.remetente || {};
   // endereço antigo, sem rua, é trocado pelo endereço completo da UTFPR
-  if (rem.end === 'UTFPR Campus Medianeira, PPGTCA\nMedianeira, PR') { rem.end = ''; }
+  if (rem.end && /UTFPR/.test(rem.end)) { rem.end = ''; rem.fone = ''; }
   $('f-rnome').value = rem.nome || remPadrao.nome || '';
   $('f-rend').value = rem.end || remPadrao.endereco || '';
   $('f-rfone').value = rem.fone || remPadrao.fone || '';
