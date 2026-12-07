@@ -6,6 +6,7 @@ Site: https://tassid.github.io/microbrsoil-pr/
 
 ## Páginas
 
+1. `protocolo.html` (aba Coleta e envio) mostra o esquema de coleta, a separação de cada ponto, o mapa do envio, as regras e os endereços. Os textos dos passos ficam em `config.json`, em `campo`.
 1. `index.html` mostra os lotes, quantos pontos já têm coordenada e o status de cada envio.
 2. `lote.html?id=CAZ001-001` mostra o mapa, a tabela de pontos (editável) e o envio por destino, com o prazo ideal de 7 dias para enzimas e respiração.
 3. `etiquetas.html?lote=CAZ001-001` gera as folhas A4 de etiquetas, uma cor por destino, com número grande, código completo e QR que abre o ponto no site.

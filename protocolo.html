@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coleta e envio · MicroBRSoil PR</title>
+<style>
+  .passos { margin: 0; padding-left: 1.3rem; }
+  .passos li { margin: 6px 0; }
+  .num-etapa { display:inline-flex; width:26px; height:26px; border-radius:50%; background:var(--escuro); color:#fff; align-items:center; justify-content:center; font-weight:700; font-size:.85rem; margin-right:8px; }
+  h2.etapa { font-size:1.1rem; text-transform:none; letter-spacing:0; color:var(--escuro); margin-top:34px; }
+  @media print { header.topo, .nao-imprimir { display:none !important; } body { background:#fff; } .cartao { box-shadow:none; border:1px solid #ccc; break-inside: avoid; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+<link rel="stylesheet" href="assets/style.css?v=9">
+</head>
+<body>
+<header class="topo">
+  <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
+  <p>Esquema de coleta, separação e envio das amostras</p>
+  <nav class="abas">
+    <a href="index.html">Lotes</a>
+    <a class="ativa" href="protocolo.html">Coleta e envio</a>
+    <a href="etiquetas.html">Etiquetas</a>
+    <a href="caixa.html">Caixas</a>
+    <a href="coordenadas.html">Coordenadas</a>
+  </nav>
+</header>
+<main>
+  <div class="acoes nao-imprimir"><button onclick="window.print()" class="secundario">Imprimir esta página para levar a campo</button></div>
+
+  <h2 class="etapa"><span class="num-etapa">1</span>Coleta no campo</h2>
+  <div class="cartao"><ol class="passos" id="campo"></ol></div>
+
+  <h2 class="etapa"><span class="num-etapa">2</span>Separação de cada ponto</h2>
+  <div class="cartao"><ol class="passos" id="separacao"></ol></div>
+  <div class="cartao" style="overflow-x:auto"><table id="saquinhos"></table><p class="pequeno" id="total-ponto"></p></div>
+
+  <h2 class="etapa"><span class="num-etapa">3</span>Envio</h2>
+  <div id="fluxo" class="fluxo"></div>
+  <h2>Regras de cada envio</h2>
+  <div id="protocolos"></div>
+  <h2>Endereços de envio</h2>
+  <div id="enderecos" class="enderecos"></div>
+
+  <h2>Código das amostras</h2>
+  <div class="cartao" id="codigo"></div>
+</main>
+<script src="assets/app.js?v=9"></script>
+<script>
+(async () => {
+  const cfg = await MBS.config();
+  const ids = await MBS.listaLotes();
+  const lotes = await Promise.all(ids.map(MBS.lote));
+  const ativos = cfg.protocolos.filter(p => p.ativo);
+
+  // ----- Coleta e separação -----
+  const ex = lotes[0] || { ambientes: { L: 20, M: 10 }, pontos: [] };
+  const campo = cfg.campo || { passos: [], separacao: [] };
+  document.getElementById('campo').innerHTML = campo.passos.map(t =>
+    '<li>' + MBS.esc(t.replace('{L}', ex.ambientes.L).replace('{M}', ex.ambientes.M)) + '</li>').join('');
+  document.getElementById('separacao').innerHTML = campo.separacao.map(t => '<li>' + MBS.esc(t) + '</li>').join('');
+  const ativosS = cfg.protocolos.filter(p => p.ativo);
+  document.getElementById('saquinhos').innerHTML =
+    '<tr><th>Saquinho</th><th>Por ponto</th><th>Quantidade</th><th>Preparo</th><th>Guardar</th><th>Destino</th><th class="opc">Envio</th></tr>' +
+    ativosS.map(p => '<tr><td><span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(p.analise) + '</td>' +
+      '<td>' + (p.copias || 1) + (p.copias > 1 ? ' (amostra + contraprova)' : '') + '</td>' +
+      '<td>' + MBS.esc(p.massa) + '</td><td>' + MBS.esc(p.preparo || 'não indicado') + '</td><td>' + MBS.esc(p.conservacao) + '</td>' +
+      '<td>' + MBS.esc(p.destino + ', ' + p.cidade_destino) + '</td><td class="opc">' + MBS.esc((cfg.etapas || {})[p.etapa] || '') + '</td></tr>').join('');
+  const porPonto = ativosS.reduce((s, p) => s + (p.massa_g || 0) * (p.copias || 1), 0);
+  const nSaq = ativosS.reduce((s, p) => s + (p.copias || 1), 0);
+  document.getElementById('total-ponto').textContent = 'Cada ponto rende ' + nSaq + ' saquinhos e precisa de pelo menos ' + porPonto +
+    ' g de solo, sem contar a perda na peneira. Com ' + ex.pontos.length + ' pontos, o lote gera ' + nSaq * ex.pontos.length + ' saquinhos.';
+
+  // ----- Mapa do fluxo -----
+  (() => {
+    const etapas = cfg.etapas || {};
+    const ps = cfg.protocolos.filter(p => p.ativo);
+    const ordem = Object.keys(etapas);
+    ps.sort((a, b) => ordem.indexOf(a.etapa) - ordem.indexOf(b.etapa));
+    const exemplo = lotes[0];
+    const nPontos = exemplo ? exemplo.pontos.length : 30;
+    let h = '', row = 1, etapaAnt = null;
+    const linhas = [];
+    ps.forEach(p => {
+      if (p.etapa !== etapaAnt) { linhas.push({ tipo: 'rot', texto: etapas[p.etapa] || '' }); etapaAnt = p.etapa; }
+      linhas.push({ tipo: 'p', p });
+    });
+    linhas.push({ tipo: 'fim' });
+    const total = linhas.length;
+    h += '<div class="no inicio" style="grid-row:1 / span ' + total + '">' +
+      '<h4>Coleta no campo</h4>' +
+      '<div class="meta">' + (exemplo ? exemplo.ambientes.L + ' pontos de lavoura + ' + exemplo.ambientes.M + ' de mata' : '') + '</div>' +
+      '<div class="meta" style="margin-top:6px">' + MBS.esc(exemplo ? exemplo.protocolo_campo : '') + '</div>' +
+      '<div class="meta" style="margin-top:6px">Georreferenciar cada ponto e separar a amostra nos saquinhos de cada análise</div></div>' +
+      '<div class="seta" style="grid-column:2;grid-row:1 / span ' + total + '">→</div>';
+    linhas.forEach(li => {
+      if (li.tipo === 'rot') { h += '<div class="etapa-rot" style="grid-row:' + row + '">' + MBS.esc(li.texto) + '</div>'; }
+      else if (li.tipo === 'p') {
+        const p = li.p;
+        const qtd = p.massa + (p.copias > 1 ? ' × ' + p.copias : '');
+        h += '<div class="linha" style="grid-row:' + row + '">' +
+          '<div class="tag" style="background:' + p.cor + '">' + MBS.esc(p.analise) + '</div>' +
+          '<div class="passo"><b>Fracionar</b>' + MBS.esc(qtd) + (p.copias > 1 ? '<span class="pequeno">amostra + contraprova</span>' : '') + '</div>' +
+          (p.preparo ? '<div class="passo"><b>Preparo</b>' + MBS.esc(p.preparo) + '</div>' : '') +
+          '<div class="passo"><b>Guardar</b>' + MBS.esc(p.conservacao) + '</div>' +
+          '<div class="passo"><b>Despachar</b>' + MBS.esc(p.embalagem) + (p.prazo_dias ? '<span class="pequeno">até ' + p.prazo_dias + ' dias da coleta</span>' : '') + '</div>' +
+          '</div>' +
+          '<div class="seta" style="grid-column:4;grid-row:' + row + '">→</div>' +
+          '<div class="no destino" style="grid-row:' + row + ';border-left:4px solid ' + p.cor + '"><h4>' + MBS.esc(p.destino) + '</h4><div class="meta">' + MBS.esc(p.cidade_destino) + '</div>' +
+          '<div class="pequeno">' + nPontos * (p.copias || 1) + ' saquinhos por lote</div></div>';
+      } else {
+        h += '<div class="no fim" style="grid-row:' + row + '"><strong>Antes do despacho:</strong> ' + MBS.esc(cfg.despacho ? cfg.despacho.antes : '') +
+          '<br><strong>Após o despacho:</strong> ' + MBS.esc(cfg.despacho ? cfg.despacho.depois : '') + ' Registrar o rastreio na página do lote.</div>';
+      }
+      row++;
+    });
+    document.getElementById('fluxo').innerHTML = h;
+  })();
+
+  document.getElementById('enderecos').innerHTML = Object.entries(cfg.destinos || {}).map(([k, d]) =>
+    '<div class="cartao"><h3 style="margin:0">' + MBS.esc(k) + '</h3>' + MBS.enderecoHTML(cfg, k) +
+    '<button class="secundario" style="margin-top:8px" data-copiar="' + MBS.esc(d.nome + '\n' + d.endereco + '\n' + d.cidade + '\nCEP ' + d.cep) + '">Copiar endereço</button></div>').join('');
+  document.querySelectorAll('[data-copiar]').forEach(b => b.onclick = () => {
+    navigator.clipboard.writeText(b.dataset.copiar).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar endereço', 1500); });
+  });
+
+  // Protocolos agrupados por momento do envio, com totais
+  const totalPontos = lotes.reduce((s, l) => s + l.pontos.length, 0);
+  const etapas = cfg.etapas || { '': '' };
+  const cartaoProt = p => {
+    const g = (p.massa_g || 0) * (p.copias || 1) * totalPontos;
+    const aprox = /cerca|a /.test(p.massa) ? 'até ' : '';
+    const total = g ? ' · total atual: ' + aprox + (g >= 1000 ? (g / 1000).toLocaleString('pt-BR') + ' kg' : g + ' g') : '';
+    return '<div class="cartao prot" style="border-left-color:' + p.cor + (p.ativo ? '' : ';opacity:.55') + '">' +
+      '<div class="pequeno" style="font-weight:700;color:var(--verde)">' + MBS.esc(p.destino) + ' (' + MBS.esc(p.cidade_destino) + ')</div>' +
+      '<h3>' + MBS.esc(p.analise) + (p.ativo ? '' : ' · desativado') + '</h3>' +
+      '<div class="meta">' + MBS.descProt(p) + (p.prazo_dias ? ' · ideal em até ' + p.prazo_dias + ' dias da coleta' : '') + total + '</div>' +
+      (p.obs ? '<div class="pequeno" style="margin-top:4px">' + MBS.esc(p.obs) + '</div>' : '') + '</div>';
+  };
+  document.getElementById('protocolos').innerHTML = Object.entries(etapas).map(([k, nome]) => {
+    const ps = cfg.protocolos.filter(p => (p.etapa || '') === k || (!etapas[p.etapa] && k === Object.keys(etapas)[0] && !p.etapa));
+    return ps.length ? '<div class="pequeno" style="font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin:14px 0 6px">' + MBS.esc(nome) + '</div>' + ps.map(cartaoProt).join('') : '';
+  }).join('') + (cfg.despacho ? '<div class="cartao" style="background:#dcebe8"><strong>Antes do despacho</strong><div class="meta">' + MBS.esc(cfg.despacho.antes) +
+    '</div><strong style="display:block;margin-top:8px">Após o despacho</strong><div class="meta">' + MBS.esc(cfg.despacho.depois) + '</div></div>' : '');
+
+  document.getElementById('codigo').innerHTML =
+    '<div class="mono" style="font-size:1.1rem">' + MBS.esc(cfg.codigo.modelo) + '</div>' +
+    '<p class="meta">' + MBS.esc(cfg.codigo.explicacao) + '</p>' +
+    '<p class="meta">Exemplo: <span class="mono">' + MBS.codigo(cfg, { id: 'CAZ001-001' }, { amb: 'L', seq: 7 }) + '</span> e <span class="mono">' +
+    MBS.codigo(cfg, { id: 'CAZ001-002' }, { amb: 'M', seq: 23 }) + '</span> (a segunda já seria de uma nova coleta na mesma propriedade)</p>';
+})().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
+</script>
+</body>
+</html>

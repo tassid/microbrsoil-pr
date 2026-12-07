@@ -124,5 +124,23 @@
     "nome": "Tassiane Barbara Perico Anzolin",
     "endereco": "Rua Krao, 2290, Bairro Conda\nMedianeira, PR · CEP 85724-038",
     "fone": "(45) 99969-1198"
+  },
+  "campo": {
+    "passos": [
+      "Marcar os pontos com as bandeirinhas antes de começar.",
+      "Lavoura: {L} pontos, percorrendo a área em zigue-zague em 50 m.",
+      "Em cada ponto de lavoura, coletar 4 subpontos de 0 a 10 cm e juntar numa amostra só.",
+      "Mata: {M} pontos em mata prístina, também de 0 a 10 cm.",
+      "Georreferenciar todos os pontos (obrigatório): foto no celular com a localização ligada em cada ponto. As coordenadas entram pela aba Coordenadas.",
+      "Guardar as amostras no isopor com gelo durante o dia e na geladeira no fim do dia."
+    ],
+    "separacao": [
+      "Misturar bem a amostra de cada ponto antes de dividir.",
+      "Dividir nos saquinhos da tabela abaixo, cada um com a etiqueta da cor do destino.",
+      "Peneirar a parte de enzimas e de respiração antes de pesar.",
+      "ESALQ: dentro do saquinho de geladinho, colocar um papel com o código completo e, na frente, escrever com canetão só o número do ponto.",
+      "Molecular: 2 saquinhos por ponto (amostra e contraprova), direto para o congelador.",
+      "Físico-química: separar e deixar em temperatura ambiente até o envio final."
+    ]
   }
 }
