@@ -37,7 +37,7 @@ Tudo fica em `config.json`, na lista `protocolos`: massa, preparo, conservação
 
 ## Imprimir
 
-Na janela de impressão: escala 100%, margens "Nenhuma" e "Gráficos de fundo" ligado. Se a folha de etiquetas sair deslocada, use o ajuste fino em milímetros. "Pular as primeiras" serve para aproveitar folha já usada.
+Na janela de impressão: escala 100%, margens "Nenhuma" e "Gráficos de fundo" ligado. Nada é impresso a menos de 5 mm da beira da folha (campo "Borda de segurança"), porque a impressora corta essa faixa; nas etiquetas encostadas na beira, o conteúdo recua. Se a folha de etiquetas sair deslocada, use o ajuste fino em milímetros. "Pular as primeiras" serve para aproveitar folha já usada.
 
 ## Cache
 

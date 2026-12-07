@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiquetas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 <style>
   @page { size: A4; margin: 0; }
   .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; }
@@ -16,7 +16,7 @@
   .painel label { margin: 3px 0; }
   #folhas { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 18px; }
   .folha { width: 210mm; height: 297mm; background: #fff; position: relative; box-shadow: 0 2px 10px rgba(0,0,0,.15); overflow: hidden; }
-  .etq { position: absolute; overflow: hidden; display: flex; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; }
+  .etq { position: absolute; overflow: hidden; display: flex; box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; }
   .folha.guias .etq { outline: .2mm dashed #9aa; outline-offset: -.1mm; }
   .etq .faixa { width: 5.5mm; flex: none; color: #fff; display: flex; align-items: center; justify-content: center; }
   .etq .faixa span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 800; font-size: 2.6mm; letter-spacing: .3mm; white-space: nowrap; }
@@ -74,6 +74,7 @@
         <label><select id="f-layout"></select></label>
         <label>Pular as primeiras <input type="number" id="f-pular" value="0" min="0"> etiquetas</label>
         <label><input type="checkbox" id="f-guias"> Linhas de corte (papel comum)</label>
+        <label>Borda de segurança da impressora <input type="number" id="f-borda" value="5" min="0" max="15" step="0.5"> mm</label>
       </fieldset>
       <fieldset><legend>Conteúdo</legend>
         <label><select id="f-modo">
@@ -101,7 +102,7 @@
   <div id="folhas"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="assets/app.js?v=11"></script>
+<script src="assets/app.js?v=12"></script>
 <script>
 // Dimensões em mm. Medidas comuns de folhas de etiqueta A4.
 const LAYOUTS = {
@@ -169,7 +170,10 @@ function qrSVG(texto) {
         const x = lay.left + col * (lay.w + lay.gx) + dx, y = lay.top + row * (lay.h + lay.gy) + dy;
         const amb = cfg.ambientes[p.amb];
         const cod = MBS.codigo(cfg, l, p);
-        const estilo = 'left:' + x + 'mm;top:' + y + 'mm;width:' + lay.w + 'mm;height:' + lay.h + 'mm';
+        // nada impresso a menos de "borda" mm da beira da folha: o conteúdo da etiqueta recua o necessário
+        const bm = Math.max(0, +$('f-borda').value || 0);
+        const pl = Math.max(0, bm - x), pt = Math.max(0, bm - y), pr2 = Math.max(0, x + lay.w - (210 - bm)), pb = Math.max(0, y + lay.h - (297 - bm));
+        const estilo = 'left:' + x + 'mm;top:' + y + 'mm;width:' + lay.w + 'mm;height:' + lay.h + 'mm;padding:' + pt + 'mm ' + pr2 + 'mm ' + pb + 'mm ' + pl + 'mm';
         const extraCopia = copias[pr.id] > 1 ? (pr.id === 'mol' ? (k === 0 ? ' · amostra' : ' · contraprova') : ' · ' + (k + 1) + '/' + copias[pr.id]) : '';
         if (modo === 'so-num') {
           html += '<div class="etq so-num" style="' + estilo + '"><div class="faixa" style="background:' + pr.cor + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
