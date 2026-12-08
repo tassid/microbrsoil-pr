@@ -220,7 +220,7 @@
       "lon": -53.8346172,
       "hora": "17:09",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 3,
@@ -229,7 +229,7 @@
       "lon": -53.8348971,
       "hora": "17:14",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 4,
@@ -238,7 +238,7 @@
       "lon": -53.8348726,
       "hora": "17:20",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 5,
@@ -247,7 +247,7 @@
       "lon": -53.8351525,
       "hora": "17:24",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 6,
@@ -256,7 +256,7 @@
       "lon": -53.835128,
       "hora": "17:31",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 7,
@@ -265,7 +265,7 @@
       "lon": -53.8354079,
       "hora": "17:35",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 8,
@@ -274,7 +274,7 @@
       "lon": -53.8353833,
       "hora": "17:41",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 9,
@@ -283,7 +283,7 @@
       "lon": -53.8356632,
       "hora": "17:46",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 10,
@@ -292,7 +292,7 @@
       "lon": -53.8356387,
       "hora": "17:52",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 11,
@@ -301,7 +301,7 @@
       "lon": -53.8384071,
       "hora": "17:59",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 12,
@@ -310,7 +310,7 @@
       "lon": -53.8385113,
       "hora": "18:02",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 13,
@@ -319,7 +319,7 @@
       "lon": -53.8388672,
       "hora": "18:04",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 14,
@@ -328,7 +328,7 @@
       "lon": -53.8389714,
       "hora": "18:07",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 15,
@@ -337,7 +337,7 @@
       "lon": -53.8393273,
       "hora": "18:09",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 16,
@@ -346,7 +346,7 @@
       "lon": -53.8394315,
       "hora": "18:12",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 17,
@@ -355,7 +355,7 @@
       "lon": -53.8397874,
       "hora": "18:13",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 18,
@@ -364,7 +364,7 @@
       "lon": -53.8398916,
       "hora": "18:16",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 19,
@@ -373,7 +373,7 @@
       "lon": -53.8402475,
       "hora": "18:18",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     },
     {
       "seq": 20,
@@ -382,7 +382,7 @@
       "lon": -53.8403517,
       "hora": "18:20",
       "origem": "estimada",
-      "erro_m": 20
+      "erro_m": 5
     }
   ],
   "envios": {
