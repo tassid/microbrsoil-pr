@@ -1,0 +1,287 @@
+{
+  "id": "TOL001-001",
+  "propriedade_id": "TOL001",
+  "coleta": 1,
+  "cidade": "Toledo",
+  "uf": "PR",
+  "propriedade": "Propriedade 1 de Toledo",
+  "cultura": "Soja",
+  "cultivar": "",
+  "data": "2026-12-11",
+  "hora": "08:30",
+  "equipe": "Tassiane Anzolin",
+  "protocolo_campo": "Zigue-zague em 50 m, 4 subpontos por amostra, 0 a 10 cm",
+  "referencias": {},
+  "ambientes": {
+    "L": 20,
+    "M": 10
+  },
+  "pontos": [
+    {
+      "seq": 1,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 2,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 3,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 4,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 5,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 6,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 7,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 8,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 9,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 10,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 11,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 12,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 13,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 14,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 15,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 16,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 17,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 18,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 19,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 20,
+      "amb": "L",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 21,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 22,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 23,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 24,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 25,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 26,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 27,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 28,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 29,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    },
+    {
+      "seq": 30,
+      "amb": "M",
+      "lat": null,
+      "lon": null,
+      "hora": null,
+      "obs": ""
+    }
+  ],
+  "envios": {
+    "enz": {
+      "status": "pendente",
+      "data": null,
+      "rastreio": "",
+      "obs": ""
+    },
+    "resp": {
+      "status": "pendente",
+      "data": null,
+      "rastreio": "",
+      "obs": ""
+    },
+    "mol": {
+      "status": "pendente",
+      "data": null,
+      "rastreio": "",
+      "obs": ""
+    },
+    "fq": {
+      "status": "pendente",
+      "data": null,
+      "rastreio": "",
+      "obs": ""
+    }
+  }
+}
