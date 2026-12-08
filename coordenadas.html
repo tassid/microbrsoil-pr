@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coordenadas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=25">
+<link rel="stylesheet" href="assets/style.css?v=26">
 <style>
   .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; background: #e3ecec; display: block; }
   .metodos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
@@ -73,7 +73,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
-<script src="assets/app.js?v=25"></script>
+<script src="assets/app.js?v=26"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -91,7 +91,7 @@
     $('lnk-etq').href = 'etiquetas.html?lote=' + l.id;
     const c = MBS.resumoCoords(l);
     $('lote-info').textContent = ' ' + l.cidade + ' · ' + MBS.dataBR(l.data) + ' · ' + c.com + ' de ' + c.total + ' pontos com coordenada';
-    const opts = l.pontos.map(p => '<option value="' + p.seq + '">' + MBS.pad(p.seq) + ' · ' + cfg.ambientes[p.amb].nome + (p.lat != null ? (p.origem === 'estimada' ? ' (aproximada)' : ' (já tem)') : '') + '</option>').join('');
+    const opts = l.pontos.map(p => '<option value="' + p.seq + '">' + MBS.pad(p.seq) + ' · ' + cfg.ambientes[p.amb].nome + (p.lat != null ? (p.origem === 'estimada' ? ' (guia)' : ' (já tem)') : '') + '</option>').join('');
     $('gps-ponto').innerHTML = opts;
     $('inicio').innerHTML = opts;
     const primeiroVazio = l.pontos.find(p => p.lat == null || p.origem === 'estimada');

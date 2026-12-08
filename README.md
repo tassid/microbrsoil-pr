@@ -47,4 +47,4 @@ O GitHub Pages deixa o navegador guardar os arquivos por alguns minutos. Sempre 
 
 ## Coordenadas aproximadas
 
-Quando um ponto não tem GPS registrado em campo, a coordenada pode ser aproximada a partir do guia e fica com `"origem": "estimada"` no JSON e, quando houver, um raio de incerteza em `erro_m` (metros), desenhado como círculo no mapa e exportado no CSV. Ela aparece com a marca "aproximada" na tabela, vazada no mapa, com `origem_coordenada = aproximada` no CSV e não é impressa nas etiquetas. Ao importar a coordenada real (foto ou GPS), a marca some.
+Quando um ponto não tem GPS registrado em campo, a coordenada pode ser aproximada a partir do guia e fica com `"origem": "estimada"` no JSON e, quando houver, um raio de incerteza em `erro_m` (metros), desenhado como círculo no mapa e exportado no CSV. Na tabela aparece a precisão (±20 m nos pontos do guia, ±5 m no GPS), vazada no mapa, com `origem_coordenada = guia` e `precisao_m` no CSV e não é impressa nas etiquetas. Ao importar a coordenada real (foto ou GPS), a marca some.
