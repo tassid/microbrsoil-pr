@@ -211,7 +211,6 @@
       "lat": -25.1214333,
       "lon": -53.8346417,
       "hora": "17:05",
-      "obs": "",
       "erro_m": 5
     },
     {
@@ -219,8 +218,7 @@
       "amb": "L",
       "lat": -25.1211799,
       "lon": -53.8346172,
-      "hora": null,
-      "obs": "",
+      "hora": "17:20",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -229,8 +227,7 @@
       "amb": "L",
       "lat": -25.1211577,
       "lon": -53.8348971,
-      "hora": null,
-      "obs": "",
+      "hora": "17:35",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -239,8 +236,7 @@
       "amb": "L",
       "lat": -25.1209043,
       "lon": -53.8348726,
-      "hora": null,
-      "obs": "",
+      "hora": "17:50",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -249,8 +245,7 @@
       "amb": "L",
       "lat": -25.1208822,
       "lon": -53.8351525,
-      "hora": null,
-      "obs": "",
+      "hora": "18:05",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -259,8 +254,7 @@
       "amb": "L",
       "lat": -25.1206288,
       "lon": -53.835128,
-      "hora": null,
-      "obs": "",
+      "hora": "18:20",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -269,8 +263,7 @@
       "amb": "L",
       "lat": -25.1206066,
       "lon": -53.8354079,
-      "hora": null,
-      "obs": "",
+      "hora": "18:35",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -279,8 +272,7 @@
       "amb": "L",
       "lat": -25.1203532,
       "lon": -53.8353833,
-      "hora": null,
-      "obs": "",
+      "hora": "18:50",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -289,8 +281,7 @@
       "amb": "L",
       "lat": -25.120331,
       "lon": -53.8356632,
-      "hora": null,
-      "obs": "",
+      "hora": "19:05",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -299,8 +290,7 @@
       "amb": "L",
       "lat": -25.1200776,
       "lon": -53.8356387,
-      "hora": null,
-      "obs": "",
+      "hora": "19:20",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -309,8 +299,7 @@
       "amb": "M",
       "lat": -25.1175767,
       "lon": -53.8384071,
-      "hora": null,
-      "obs": "",
+      "hora": "19:35",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -319,8 +308,7 @@
       "amb": "M",
       "lat": -25.117219,
       "lon": -53.8385113,
-      "hora": null,
-      "obs": "",
+      "hora": "19:50",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -329,8 +317,7 @@
       "amb": "M",
       "lat": -25.1170372,
       "lon": -53.8388672,
-      "hora": null,
-      "obs": "",
+      "hora": "20:05",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -339,8 +326,7 @@
       "amb": "M",
       "lat": -25.1166795,
       "lon": -53.8389714,
-      "hora": null,
-      "obs": "",
+      "hora": "20:20",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -349,8 +335,7 @@
       "amb": "M",
       "lat": -25.1164978,
       "lon": -53.8393273,
-      "hora": null,
-      "obs": "",
+      "hora": "20:35",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -359,8 +344,7 @@
       "amb": "M",
       "lat": -25.11614,
       "lon": -53.8394315,
-      "hora": null,
-      "obs": "",
+      "hora": "20:50",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -369,8 +353,7 @@
       "amb": "M",
       "lat": -25.1159583,
       "lon": -53.8397874,
-      "hora": null,
-      "obs": "",
+      "hora": "21:05",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -379,8 +362,7 @@
       "amb": "M",
       "lat": -25.1156006,
       "lon": -53.8398916,
-      "hora": null,
-      "obs": "",
+      "hora": "21:20",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -389,8 +371,7 @@
       "amb": "M",
       "lat": -25.1154188,
       "lon": -53.8402475,
-      "hora": null,
-      "obs": "",
+      "hora": "21:35",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -399,8 +380,7 @@
       "amb": "M",
       "lat": -25.1150611,
       "lon": -53.8403517,
-      "hora": null,
-      "obs": "",
+      "hora": "21:50",
       "origem": "estimada",
       "erro_m": 20
     }

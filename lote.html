@@ -166,7 +166,6 @@
       L.polyline(g, { color: cfg.ambientes[a].cor, weight: 2, dashArray: '6 5', opacity: .8 }).bindTooltip('Guia planejado (' + cfg.ambientes[a].nome.toLowerCase() + ')').addTo(camada);
       g.forEach(c => L.circleMarker(c, { radius: 4, color: cfg.ambientes[a].cor, weight: 1, fillOpacity: 0 }).addTo(camada)); extras.push(...g); });
     if (refs.area_mata && refs.area_mata.length >= 3) { L.polygon(refs.area_mata, { color: cfg.ambientes.M.cor, weight: 2, fill: false, dashArray: '4 4' }).bindTooltip('Área de mata').addTo(camada); extras.push(...refs.area_mata); }
-    if (refs.area_lavoura && refs.area_lavoura.length >= 3) { L.polygon(refs.area_lavoura, { color: '#e03131', weight: 2, fill: false }).bindTooltip('Área da lavoura').addTo(camada); extras.push(...refs.area_lavoura); }
     [['propriedade', '', 'Localização da propriedade'], ['lavoura', 'L', 'Ponto de coleta da lavoura'], ['mata', 'M', 'Ponto de referência da mata']].forEach(([k, a, nome]) => {
       const r = refs[k]; if (!r) return;
       L.marker([r.lat, r.lon], { title: nome }).bindPopup(nome + '<br>' + MBS.coord(r.lat) + ', ' + MBS.coord(r.lon)).addTo(camada);
@@ -186,7 +185,7 @@
   // ----- Tabela de pontos -----
   function desenharTabela() {
     document.getElementById('pontos').innerHTML =
-      '<tr><th>Nº</th><th>Código</th><th>Ambiente</th><th>Latitude</th><th>Longitude</th><th class="opc">Hora</th><th class="opc">Observação</th><th></th></tr>' +
+      '<tr><th>Nº</th><th>Código</th><th>Ambiente</th><th>Latitude</th><th>Longitude</th><th class="opc">Hora</th><th></th></tr>' +
       l.pontos.map((p, i) => '<tr id="p' + MBS.pad(p.seq) + '">' +
         '<td><strong>' + MBS.pad(p.seq) + '</strong></td>' +
         '<td class="mono">' + MBS.codigo(cfg, l, p) + '</td>' +
@@ -195,7 +194,6 @@
         '<td><input class="num mono" data-i="' + i + '" data-c="lat" value="' + MBS.coord(p.lat) + '" placeholder="-25.123456"></td>' +
         '<td><input class="num mono" data-i="' + i + '" data-c="lon" value="' + MBS.coord(p.lon) + '" placeholder="-53.123456"></td>' +
         '<td class="opc"><input style="width:80px" data-i="' + i + '" data-c="hora" value="' + MBS.esc(p.hora || '') + '" placeholder="16:30"></td>' +
-        '<td class="opc"><input data-i="' + i + '" data-c="obs" value="' + MBS.esc(p.obs || '') + '"></td>' +
         '<td>' + (p.lat != null ? '<a target="_blank" href="https://www.google.com/maps?q=' + p.lat + ',' + p.lon + '">Maps</a>' : '') + '</td>' +
         '</tr>').join('');
     if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView({ block: 'center' }); }
@@ -233,9 +231,9 @@
   document.getElementById('baixar').onclick = () => { lerTabela(); MBS.baixarJSON(l); };
   document.getElementById('csv').onclick = () => {
     lerTabela();
-    const linhas = [['lote', 'codigo', 'seq', 'ambiente', 'cidade', 'data', 'hora', 'latitude', 'longitude', 'origem_coordenada', 'precisao_m', 'obs']];
+    const linhas = [['lote', 'codigo', 'seq', 'ambiente', 'cidade', 'data', 'hora', 'latitude', 'longitude', 'origem_coordenada', 'precisao_m']];
     l.pontos.forEach(p => linhas.push([l.id, MBS.codigo(cfg, l, p), p.seq, cfg.ambientes[p.amb].nome, l.cidade, l.data,
-      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), p.lat == null ? '' : (MBS.ehEstimada(p) ? 'guia' : 'gps'), p.erro_m || '', (p.obs || '').replace(/"/g, '""')]));
+      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), p.lat == null ? '' : (MBS.ehEstimada(p) ? 'guia' : 'gps'), p.erro_m || '']));
     const csv = linhas.map(r => r.map(v => /[",;\n]/.test(String(v)) ? '"' + v + '"' : v).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
