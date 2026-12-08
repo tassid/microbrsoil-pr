@@ -7,4 +7,4 @@ Suba aqui as fotos originais da coleta (HEIC do iPhone ou JPG). Ao subir, a Acti
 3. se o QR e o GPS forem lidos e o ponto ainda estiver só com a coordenada do guia, grava a posição do GPS no ponto;
 4. apaga a foto original daqui.
 
-Fotos que ela não conseguir ligar a um lote ficam aqui, e o motivo aparece no resumo da execução, na aba Actions.
+As fotos que ela não conseguir ligar a um lote ficam aqui, e o motivo aparece no resumo da execução, na aba Actions.
