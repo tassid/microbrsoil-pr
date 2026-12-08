@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -45,7 +45,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=19"></script>
+<script src="assets/app.js?v=20"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -63,7 +63,8 @@
   const nAprox = l.pontos.filter(p => p.aprox && p.lat != null).length;
   document.getElementById('info').innerHTML =
     '<div class="meta">Propriedade <strong>' + MBS.esc(MBS.propId(l)) + '</strong> · coleta <strong>' + MBS.pad(MBS.coletaNum(l), 3) + '</strong> · ' + MBS.esc(l.propriedade) + ' · ' + MBS.esc(l.cidade) + '/' + MBS.esc(l.uf) + '</div>' +
-    (l.cultivar ? '<div class="meta">' + MBS.esc(l.cultura || 'Soja') + ' · cultivar <strong>' + MBS.esc(l.cultivar) + '</strong></div>' : '') +
+    '<div class="meta">' + MBS.esc(l.cultura || 'Soja') + ' · cultivar ' + (l.cultivar ? '<strong>' + MBS.esc(l.cultivar) + '</strong>' : '<strong class="erro">pendente, perguntar ao produtor</strong>') +
+      ' · código ' + '<span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[0])) + '</span> a <span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[l.pontos.length - 1])) + '</span></div>' +
     '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
     '<div class="meta">Coordenadas registradas: <strong>' + c.com + ' de ' + c.total + '</strong>' + (nAprox ? ' (' + nAprox + ' aproximadas)' : '') +
     (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +

@@ -11,7 +11,7 @@
   h2.etapa { font-size:1.1rem; text-transform:none; letter-spacing:0; color:var(--escuro); margin-top:34px; }
   @media print { header.topo, .nao-imprimir { display:none !important; } body { background:#fff; } .cartao { box-shadow:none; border:1px solid #ccc; break-inside: avoid; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 </head>
 <body>
 <header class="topo">
@@ -46,7 +46,7 @@
   <h2>Código das amostras</h2>
   <div class="cartao" id="codigo"></div>
 </main>
-<script src="assets/app.js?v=19"></script>
+<script src="assets/app.js?v=20"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -147,8 +147,8 @@
   document.getElementById('codigo').innerHTML =
     '<div class="mono" style="font-size:1.1rem">' + MBS.esc(cfg.codigo.modelo) + '</div>' +
     '<p class="meta">' + MBS.esc(cfg.codigo.explicacao) + '</p>' +
-    '<p class="meta">Exemplo: <span class="mono">' + MBS.codigo(cfg, { id: 'CAZ001-001' }, { amb: 'L', seq: 7 }) + '</span> e <span class="mono">' +
-    MBS.codigo(cfg, { id: 'CAZ001-002' }, { amb: 'M', seq: 23 }) + '</span> (a segunda já seria de uma nova coleta na mesma propriedade)</p>';
+    '<p class="meta">Exemplo: <span class="mono">' + MBS.codigo(cfg, { id: 'CAZ001-001', coleta: 1, sigla_cidade: 'CE', sigla_genotipo: 'DM' }, { amb: 'L', seq: 7 }) + '</span> e <span class="mono">' +
+    MBS.codigo(cfg, { id: 'CAZ001-001', coleta: 1, sigla_cidade: 'CE', sigla_genotipo: 'DM' }, { amb: 'M', seq: 17 }) + '</span> (mata, NA = vegetação nativa)</p>';
 })().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
 </script>
 </body>

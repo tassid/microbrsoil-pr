@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MicroBRSoil PR · Lotes de coleta</title>
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 </head>
 <body>
 <header class="topo">
@@ -31,7 +31,7 @@
     <div class="meta">Esquema de coleta no campo, separação de cada ponto nos saquinhos, mapa do envio e endereços</div>
   </a>
 </main>
-<script src="assets/app.js?v=19"></script>
+<script src="assets/app.js?v=20"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -72,6 +72,7 @@
       '<a class="tit" href="lote.html?id=' + encodeURIComponent(l.id) + '">' + MBS.esc(l.cidade) + ' <span class="pequeno" style="font-weight:400">' + MBS.esc(l.id) + '</span></a>' +
       '<div class="meta">' + MBS.diaSemana(l.data) + ', ' + MBS.dataBR(l.data).slice(0, 5) + ' às ' + MBS.esc(l.hora) + ' · <strong>' + MBS.quando(l.data) + '</strong></div>' +
       (et !== 'agendada' ? '<div class="meta">Coordenadas ' + c.com + '/' + c.total + (l.pontos.some(p => p.aprox && p.lat != null) ? ' (com aproximadas)' : '') + '</div>' : '') +
+      (MBS.faltaGenotipo(l) ? '<div class="atencao">Cultivar pendente (perguntar ao produtor)</div>' : '') +
       chips + (et === 'agendada' ? '' : prazoTxt(l)) + rastreios +
       (l._local ? '<div class="pequeno" style="margin-top:4px">Alterações só neste navegador</div>' : '') +
       (acoes.length ? '<div class="acoes">' + acoes.join('') + '</div>' : '') + '</div>';

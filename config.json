@@ -3,9 +3,10 @@
   "financiamento": "FAPEMIG APQ-08335-25",
   "site": "https://tassid.github.io/microbrsoil-pr/",
   "codigo": {
-    "prefixo": "MBS-PR-SOJ",
-    "modelo": "{prefixo}-{propriedade}-{coleta}-{amb}{seq}",
-    "explicacao": "MBS = MicroBRSoil; PR = Paraná; SOJ = soja; propriedade = sigla da cidade + número da propriedade nela (CAZ001); coleta = número da coleta naquela propriedade (001, 002...); amb = L (lavoura) ou M (mata); seq = número do ponto na coleta, contínuo entre lavoura e mata (L01 a L10, M11 a M20)."
+    "macro": "OP",
+    "nativa": "NA",
+    "modelo": "{macro}{cidade}{genotipo}{coleta}.{seq}",
+    "explicacao": "Macrorregião (OP = Oeste do Paraná) + cidade (2 letras) + genótipo (sigla da cultivar; NA na mata, vegetação nativa) + número da coleta na área + ponto + número corrido (1 a 10 na lavoura, 11 a 20 na mata), no padrão do Direcionamento Operacional de Coletas (ex.: SMALBZ1.1). Na frente do saquinho da ESALQ vai só o número corrido."
   },
   "ambientes": {
     "L": {
@@ -139,7 +140,7 @@
       "Misturar bem a amostra de cada ponto antes de dividir.",
       "Dividir nos saquinhos da tabela abaixo, cada um com a etiqueta da cor do destino.",
       "Peneirar a parte de enzimas e de respiração antes de pesar.",
-      "ESALQ: peneirar já. Dentro do saquinho de geladinho, colocar um papel com o código completo e, na frente, escrever com canetão permanente só o número do final do código (em MBS-PR-SOJ-CAZ001-001-L07, escrever 07).",
+      "ESALQ: peneirar já. Dentro do saquinho de geladinho, colocar um papel com o código completo e, na frente, escrever com canetão permanente só o número corrido do final (em OPCEDM1.7, escrever 7).",
       "Molecular: 2 saquinhos por ponto (amostra e contraprova), direto para o congelador.",
       "Físico-química: separar e deixar em temperatura ambiente até o envio final."
     ]

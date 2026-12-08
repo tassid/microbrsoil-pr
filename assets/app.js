@@ -61,15 +61,18 @@ const MBS = (() => {
 
   const pad = (n, w = 2) => String(n).padStart(w, '0');
 
+  // Padrão do Direcionamento de Coletas: macro + cidade + genótipo + nº da coleta + "." + nº corrido (ex.: OPCEDM1.7)
   function codigo(cfg, l, p) {
-    return cfg.codigo.modelo
-      .replace('{prefixo}', cfg.codigo.prefixo)
-      .replace('{propriedade}', propId(l))
-      .replace('{coleta}', pad(coletaNum(l), 3))
-      .replace('{lote}', l.id)
-      .replace('{amb}', p.amb)
-      .replace('{seq}', pad(p.seq));
+    const k = cfg.codigo;
+    const gen = p.amb === 'M' ? (k.nativa || 'NA') : (l.sigla_genotipo || '__');
+    return k.modelo
+      .replace('{macro}', k.macro || '')
+      .replace('{cidade}', l.sigla_cidade || propId(l).slice(0, 2))
+      .replace('{genotipo}', gen)
+      .replace('{coleta}', coletaNum(l))
+      .replace('{seq}', p.seq);
   }
+  function faltaGenotipo(l) { return !l.sigla_genotipo; }
 
   // Lote = propriedade + coleta (ex.: CAZ001-001). Aceita o id sozinho se os campos faltarem.
   function propId(l) { return l.propriedade_id || String(l.id || '').split('-')[0]; }
@@ -278,5 +281,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, transecto, dentroPoligono, melhorRumo, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
+    codigo, faltaGenotipo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, transecto, dentroPoligono, melhorRumo, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
 })();

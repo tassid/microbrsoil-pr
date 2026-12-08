@@ -15,9 +15,11 @@ Site: https://tassid.github.io/microbrsoil-pr/
 
 ## Código das amostras
 
-`MBS-PR-SOJ-{propriedade}-{coleta}-{ambiente}{nº}` → `MBS-PR-SOJ-CAZ001-001-L07`
+Padrão do Direcionamento Operacional de Coletas: `{macrorregião}{cidade}{genótipo}{nº da coleta}.{nº corrido}` → `OPCEDM1.7`
 
-MBS-PR-SOJ vem no início de todos os códigos. CAZ001 é a propriedade (sigla da cidade + número da propriedade) e 001 é a coleta naquela propriedade, então uma segunda visita à mesma propriedade vira CAZ001-002. Cada coleta é um lote no site. L é lavoura e M é mata. O número é contínuo dentro do lote (L01 a L10, M11 a M20), então o número sozinho identifica a amostra no lote, como a ESALQ pede na frente do saquinho.
+OP = Oeste do Paraná; CE = Céu Azul (duas primeiras letras da cidade); DM = sigla da cultivar (DM 59IX61); NA no lugar do genótipo para a mata (vegetação nativa); 1 = primeira coleta na área; depois do ponto, o número corrido: 1 a 10 na lavoura e 11 a 20 na mata. Na frente do saquinho da ESALQ vai só o número corrido. As siglas ficam em `sigla_cidade` e `sigla_genotipo` no JSON de cada lote; enquanto a cultivar não é conhecida, o genótipo sai como `__`.
+
+O id do lote no site (ex.: CAZ001-001) continua sendo usado só nos endereços das páginas.
 
 ## Como atualizar
 

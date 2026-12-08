@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiquetas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 <style>
   @page { size: A4; margin: 0; }
   .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; }
@@ -120,10 +120,11 @@
     </div>
     <p class="pequeno">Na janela de impressão use escala 100% (ou "Tamanho real"), margens "Nenhuma" e ative "Gráficos de fundo" para as cores saírem. Teste primeiro numa folha comum contra a luz, sobre a folha de etiquetas.</p>
   </div>
+  <div id="aviso-gen" class="nao-imprimir"></div>
   <div id="folhas"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="assets/app.js?v=19"></script>
+<script src="assets/app.js?v=20"></script>
 <script>
 // Dimensões em mm. Medidas comuns de folhas de etiqueta A4.
 const LAYOUTS = {
@@ -205,7 +206,7 @@ function qrSVG(texto) {
         const extraCopia = copias[pr.id] > 1 ? (pr.id === 'mol' ? (k === 0 ? ' · amostra' : ' · contraprova') : ' · ' + (k + 1) + '/' + copias[pr.id]) : '';
         if (modo === 'so-num') {
           html += '<div class="etq so-num' + (lay.compacta ? ' compacta' : '') + '" style="' + estilo + '"><div class="faixa" style="background:' + corDe(pr, p) + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
-            '<div class="corpo"><div class="num">' + MBS.pad(p.seq) + '</div></div></div>';
+            '<div class="corpo"><div class="num">' + p.seq + '</div></div></div>';
           continue;
         }
         const temCoord = mostraCoord && p.lat != null && p.lon != null;
@@ -214,7 +215,7 @@ function qrSVG(texto) {
           '<div class="corpo">' +
             '<div class="t1">' + MBS.esc(MBS.rotulo(pr)) + ' · ' + MBS.esc(pr.massa) + extraCopia + '</div>' +
             '<div class="meio"><div>' +
-              '<div class="num">' + MBS.pad(p.seq) + '</div>' +
+              '<div class="num">' + p.seq + '</div>' +
               '<span class="amb" style="background:' + amb.cor + '">' + amb.nome.toUpperCase() + '</span>' +
             '</div>' + (modo === 'completa' ? '<div class="qr">' + qrSVG(MBS.urlPonto(cfg, l, p)) + '</div>' : '') + '</div>' +
             '<div class="cod">' + cod + '</div>' +
@@ -225,6 +226,8 @@ function qrSVG(texto) {
       html += '</div>';
     }
     $('folhas').innerHTML = html;
+    const semGen = lotesSel.filter(MBS.faltaGenotipo);
+    $('aviso-gen').innerHTML = semGen.length ? '<div class="aviso"><strong>Cultivar pendente: ' + semGen.map(l => MBS.esc(l.cidade)).join(', ') + '.</strong> O código da lavoura sai com "__" no lugar da sigla do genótipo. Pergunte a cultivar ao produtor e me passe, ou escreva a sigla à mão no espaço.</div>' : '';
     $('resumo').textContent = itens.length + ' etiqueta(s) em ' + nFolhas + ' folha(s) A4';
   }
 
