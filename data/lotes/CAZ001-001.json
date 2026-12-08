@@ -211,7 +211,7 @@
       "lat": -25.1214333,
       "lon": -53.8346417,
       "hora": "17:05",
-      "obs": "GPS registrado em campo",
+      "obs": "",
       "erro_m": 5
     },
     {
@@ -220,7 +220,7 @@
       "lat": -25.1211799,
       "lon": -53.8346172,
       "hora": null,
-      "obs": "Coordenada pelo guia a partir do ponto 1 (GPS) em direção à mata, a cada 20 m",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -230,7 +230,7 @@
       "lat": -25.1211577,
       "lon": -53.8348971,
       "hora": null,
-      "obs": "Coordenada pelo guia a partir do ponto 1 (GPS) em direção à mata, a cada 20 m",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -240,7 +240,7 @@
       "lat": -25.1209043,
       "lon": -53.8348726,
       "hora": null,
-      "obs": "Coordenada pelo guia a partir do ponto 1 (GPS) em direção à mata, a cada 20 m",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -250,7 +250,7 @@
       "lat": -25.1208822,
       "lon": -53.8351525,
       "hora": null,
-      "obs": "Coordenada pelo guia a partir do ponto 1 (GPS) em direção à mata, a cada 20 m",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -260,7 +260,7 @@
       "lat": -25.1206288,
       "lon": -53.835128,
       "hora": null,
-      "obs": "Coordenada pelo guia a partir do ponto 1 (GPS) em direção à mata, a cada 20 m",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -270,7 +270,7 @@
       "lat": -25.1206066,
       "lon": -53.8354079,
       "hora": null,
-      "obs": "Coordenada pelo guia a partir do ponto 1 (GPS) em direção à mata, a cada 20 m",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -280,7 +280,7 @@
       "lat": -25.1203532,
       "lon": -53.8353833,
       "hora": null,
-      "obs": "Coordenada pelo guia a partir do ponto 1 (GPS) em direção à mata, a cada 20 m",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -290,7 +290,7 @@
       "lat": -25.120331,
       "lon": -53.8356632,
       "hora": null,
-      "obs": "Coordenada pelo guia a partir do ponto 1 (GPS) em direção à mata, a cada 20 m",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -300,7 +300,7 @@
       "lat": -25.1200776,
       "lon": -53.8356387,
       "hora": null,
-      "obs": "Coordenada pelo guia a partir do ponto 1 (GPS) em direção à mata, a cada 20 m",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -310,7 +310,7 @@
       "lat": -25.1175767,
       "lon": -53.8384071,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -320,7 +320,7 @@
       "lat": -25.117219,
       "lon": -53.8385113,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -330,7 +330,7 @@
       "lat": -25.1170372,
       "lon": -53.8388672,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -340,7 +340,7 @@
       "lat": -25.1166795,
       "lon": -53.8389714,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -350,7 +350,7 @@
       "lat": -25.1164978,
       "lon": -53.8393273,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -360,7 +360,7 @@
       "lat": -25.11614,
       "lon": -53.8394315,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -370,7 +370,7 @@
       "lat": -25.1159583,
       "lon": -53.8397874,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -380,7 +380,7 @@
       "lat": -25.1156006,
       "lon": -53.8398916,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -390,7 +390,7 @@
       "lat": -25.1154188,
       "lon": -53.8402475,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     },
@@ -400,7 +400,7 @@
       "lat": -25.1150611,
       "lon": -53.8403517,
       "hora": null,
-      "obs": "Coordenada pelo guia, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos)",
+      "obs": "",
       "origem": "estimada",
       "erro_m": 20
     }
