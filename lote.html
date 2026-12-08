@@ -153,19 +153,14 @@
     pts.forEach(p => {
       const cor = cfg.ambientes[p.amb].cor;
       if (p.erro_m) L.circle([p.lat, p.lon], { radius: p.erro_m, color: cor, weight: 1, opacity: .5, fillOpacity: .08 }).addTo(camada);
-      L.circleMarker([p.lat, p.lon], MBS.ehEstimada(p) ? { radius: 8, color: cor, weight: 2, dashArray: '3 3', fillColor: '#fff', fillOpacity: .5 } : { radius: 8, color: '#fff', weight: 2, fillColor: cor, fillOpacity: 1 })
+      L.circleMarker([p.lat, p.lon], MBS.ehEstimada(p) ? { radius: 8, color: cor, weight: 2, fillColor: '#fff', fillOpacity: .5 } : { radius: 8, color: '#fff', weight: 2, fillColor: cor, fillOpacity: 1 })
         .bindTooltip(MBS.pad(p.seq), { permanent: true, direction: 'center', className: 'rotulo' })
         .bindPopup('<strong>' + MBS.codigo(cfg, l, p) + '</strong><br>' + cfg.ambientes[p.amb].nome + (MBS.ehEstimada(p) ? '<br>Precisão: ±' + (p.erro_m || '') + ' m' : '') + '<br>' + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon))
         .addTo(camada);
     });
     const refs = l.referencias || {};
     const extras = [];
-    // guia de campo (planejado), só como referência visual
-    const plano = l.plano || {};
-    ['L', 'M'].forEach(a => { const g = plano[a] || []; if (!g.length) return;
-      L.polyline(g, { color: cfg.ambientes[a].cor, weight: 2, dashArray: '6 5', opacity: .8 }).bindTooltip('Guia planejado (' + cfg.ambientes[a].nome.toLowerCase() + ')').addTo(camada);
-      g.forEach(c => L.circleMarker(c, { radius: 4, color: cfg.ambientes[a].cor, weight: 1, fillOpacity: 0 }).addTo(camada)); extras.push(...g); });
-    if (refs.area_mata && refs.area_mata.length >= 3) { L.polygon(refs.area_mata, { color: cfg.ambientes.M.cor, weight: 2, fill: false, dashArray: '4 4' }).bindTooltip('Área de mata').addTo(camada); extras.push(...refs.area_mata); }
+    if (refs.area_mata && refs.area_mata.length >= 3) { L.polygon(refs.area_mata, { color: cfg.ambientes.M.cor, weight: 2, fill: false }).bindTooltip('Área de mata').addTo(camada); extras.push(...refs.area_mata); }
     [['propriedade', '', 'Localização da propriedade'], ['lavoura', 'L', 'Ponto de coleta da lavoura'], ['mata', 'M', 'Ponto de referência da mata']].forEach(([k, a, nome]) => {
       const r = refs[k]; if (!r) return;
       L.marker([r.lat, r.lon], { title: nome }).bindPopup(nome + '<br>' + MBS.coord(r.lat) + ', ' + MBS.coord(r.lon)).addTo(camada);
@@ -177,8 +172,8 @@
     if (todos.length) mapa.fitBounds(todos, { padding: [30, 30], maxZoom: 18 });
     else mapa.setView([-25.15, -53.85], 11);
     document.getElementById('mapa-nota').textContent = pts.length
-      ? pts.length + ' pontos no mapa. Marrom = lavoura, verde = mata. O círculo em volta de cada ponto mostra a precisão; a linha tracejada é o guia planejado.'
-      : 'Nenhum ponto com GPS ainda. Use a aba Coordenadas para importar das fotos do celular' + ((l.plano || {}).L ? '; a linha tracejada é só o guia planejado.' : '.');
+      ? pts.length + ' pontos no mapa. Marrom = lavoura, verde = mata. O círculo em volta de cada ponto mostra a precisão.'
+      : 'Nenhum ponto com GPS ainda. Use a aba Coordenadas para importar das fotos do celular' + '.';
   }
   desenharMapa();
 
