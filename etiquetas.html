@@ -56,6 +56,22 @@
   .etq.compacta.so-num .corpo { display: flex; }
   .etq.compacta.so-num .num { font-size: 20mm; }
   .etq.so-num .num { font-size: 24mm; }
+  /* 20 por folha (2 × 10): número, dados no meio e QR, alinhados em colunas */
+  .etq.w2 .faixa { width: 6mm; }
+  .etq.w2 .faixa span { font-size: 2.5mm; letter-spacing: .5mm; }
+  .etq.w2 .corpo { display: grid; grid-template-columns: 24mm 1fr auto; grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas: "num . qr" "num topo qr" "num cod qr" "num local qr" "num . qr";
+    column-gap: 3mm; padding: 1.5mm 2.5mm 1.5mm 1mm; align-items: center; }
+  .etq.w2 .meio, .etq.w2 .meio > div:first-child { display: contents; }
+  .etq.w2 .num { grid-area: num; justify-self: center; font-size: 19mm; line-height: 1; letter-spacing: -.8mm; padding-right: 2.5mm; border-right: .3mm solid #d5d9dc; width: 100%; text-align: center; }
+  .etq.w2 .topo { grid-area: topo; display: flex; align-items: center; gap: 1.5mm; min-width: 0; }
+  .etq.w2 .t1 { font-size: 2.6mm; font-weight: 700; color: #333; }
+  .etq.w2 .amb { font-size: 2.3mm; padding: .3mm 1.3mm; letter-spacing: .2mm; }
+  .etq.w2 .cod { grid-area: cod; font-size: 4.6mm; letter-spacing: .1mm; margin: .6mm 0 .4mm; }
+  .etq.w2 .t2.local { grid-area: local; font-size: 2.5mm; color: #333; }
+  .etq.w2 .t2.info { display: none; }
+  .etq.w2 .qr { grid-area: qr; width: 21mm; height: 21mm; margin: 0; }
+  .etq.w2.so-num .corpo { display: flex; }
   @media print {
     body { background: #fff; }
     header.topo, .nao-imprimir { display: none !important; }
@@ -128,7 +144,7 @@
 <script>
 // Dimensões em mm. Medidas comuns de folhas de etiqueta A4.
 const LAYOUTS = {
-  'a4-2x10': { nome: '20 por folha · 105 × 29,7 mm (2 × 10)', w: 105, h: 29.7, cols: 2, rows: 10, left: 0, top: 0, gx: 0, gy: 0, compacta: true },
+  'a4-2x10': { nome: '20 por folha · 105 × 29,7 mm (2 × 10)', w: 105, h: 29.7, cols: 2, rows: 10, left: 0, top: 0, gx: 0, gy: 0, w2: true },
   'a4-3x10': { nome: '30 por folha · 70 × 29,7 mm (3 × 10)', w: 70, h: 29.7, cols: 3, rows: 10, left: 0, top: 0, gx: 0, gy: 0, compacta: true },
   'a4-3x8':  { nome: '24 por folha · 70 × 37 mm (3 × 8)', w: 70, h: 37, cols: 3, rows: 8, left: 0, top: 0.5, gx: 0, gy: 0 },
   'a4-3x7':  { nome: '21 por folha · 63,5 × 38,1 mm (3 × 7)', w: 63.5, h: 38.1, cols: 3, rows: 7, left: 7.2, top: 15.15, gx: 2.5, gy: 0 },
@@ -186,7 +202,7 @@ function qrSVG(texto) {
     const porFolha = lay.cols * lay.rows;
     const pular = Math.max(0, Math.min(porFolha - 1, +$('f-pular').value || 0));
     const dx = +$('f-dx').value || 0, dy = +$('f-dy').value || 0;
-    const larga = lay.w > 80;
+    const larga = lay.w > 80 && !lay.w2;
     const total = itens.length + pular;
     const nFolhas = Math.max(1, Math.ceil(total / porFolha));
     let html = '';
@@ -211,16 +227,17 @@ function qrSVG(texto) {
           continue;
         }
         const temCoord = mostraCoord && p.lat != null && p.lon != null && !p.aprox && !MBS.ehEstimada(p);
-        html += '<div class="etq' + (larga ? ' larga' : '') + (lay.compacta ? ' compacta' : '') + '" style="' + estilo + '">' +
-          '<div class="faixa" style="background:' + corDe(pr, p) + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
+        html += '<div class="etq' + (larga ? ' larga' : '') + (lay.compacta ? ' compacta' : '') + (lay.w2 ? ' w2' : '') + '" style="' + estilo + '">' +
+          '<div class="faixa" style="background:' + corDe(pr, p) + '"><span>' + MBS.esc(pr.id === 'campo' ? amb.nome.toUpperCase() : pr.destino) + '</span></div>' +
           '<div class="corpo">' +
-            '<div class="t1">' + MBS.esc(MBS.rotulo(pr)) + ' · ' + MBS.esc(pr.massa) + extraCopia + '</div>' +
+            (lay.w2 ? '' : '<div class="t1">' + MBS.esc(MBS.rotulo(pr)) + ' · ' + MBS.esc(pr.massa) + extraCopia + '</div>') +
             '<div class="meio"><div>' +
               '<div class="num">' + p.seq + '</div>' +
-              '<span class="amb" style="background:' + amb.cor + '">' + amb.nome.toUpperCase() + '</span>' +
+              (lay.w2 ? '<div class="topo"><span class="amb" style="background:' + amb.cor + '">' + amb.nome.toUpperCase() + '</span><span class="t1">' + MBS.esc(pr.id === 'campo' ? 'Solo' : MBS.rotulo(pr)) + ' · ' + MBS.esc(pr.massa) + extraCopia + '</span></div>'
+                : '<span class="amb" style="background:' + amb.cor + '">' + amb.nome.toUpperCase() + '</span>') +
             '</div>' + (modo === 'completa' ? '<div class="qr">' + qrSVG(MBS.urlPonto(cfg, l, p)) + '</div>' : '') + '</div>' +
             '<div class="cod">' + cod + '</div>' +
-            '<div class="t2 local">' + MBS.esc(l.cidade) + ' · ' + MBS.dataBR(l.data) + ' ' + MBS.esc(p.hora || l.hora) + '</div>' +
+            '<div class="t2 local">' + MBS.esc(l.cidade) + ' · ' + MBS.dataBR(l.data) + (lay.w2 ? ' · ' : ' ') + MBS.esc(p.hora || l.hora) + '</div>' +
             '<div class="t2 info' + (temCoord ? '' : ' extra') + '">' + (temCoord ? MBS.coord(p.lat) + ', ' + MBS.coord(p.lon) : MBS.esc([pr.preparo, pr.conservacao].filter(Boolean).join(' · '))) + '</div>' +
           '</div></div>';
       }
