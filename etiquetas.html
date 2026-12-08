@@ -115,7 +115,7 @@
     </div>
     <div class="acoes">
       <button onclick="window.print()">Imprimir</button>
-      <button class="secundario" onclick="document.querySelectorAll('.f-p').forEach(e => e.checked = e.value === 'campo'); document.querySelector('.f-p').dispatchEvent(new Event('input', { bubbles: true }))">Só sacos de campo (1 kg)</button>
+      <button class="secundario" onclick="document.querySelectorAll('.f-p').forEach(e => e.checked = e.value === 'campo'); document.getElementById('f-layout').value = 'a4-2x10'; document.querySelector('.f-p').dispatchEvent(new Event('input', { bubbles: true }))">Só sacos de campo (1 kg)</button>
       <span class="resumo" id="resumo"></span>
     </div>
     <p class="pequeno">Na janela de impressão use escala 100% (ou "Tamanho real"), margens "Nenhuma" e ative "Gráficos de fundo" para as cores saírem. Teste primeiro numa folha comum contra a luz, sobre a folha de etiquetas.</p>
@@ -128,6 +128,7 @@
 <script>
 // Dimensões em mm. Medidas comuns de folhas de etiqueta A4.
 const LAYOUTS = {
+  'a4-2x10': { nome: '20 por folha · 105 × 29,7 mm (2 × 10)', w: 105, h: 29.7, cols: 2, rows: 10, left: 0, top: 0, gx: 0, gy: 0, compacta: true },
   'a4-3x10': { nome: '30 por folha · 70 × 29,7 mm (3 × 10)', w: 70, h: 29.7, cols: 3, rows: 10, left: 0, top: 0, gx: 0, gy: 0, compacta: true },
   'a4-3x8':  { nome: '24 por folha · 70 × 37 mm (3 × 8)', w: 70, h: 37, cols: 3, rows: 8, left: 0, top: 0.5, gx: 0, gy: 0 },
   'a4-3x7':  { nome: '21 por folha · 63,5 × 38,1 mm (3 × 7)', w: 63.5, h: 38.1, cols: 3, rows: 7, left: 7.2, top: 15.15, gx: 2.5, gy: 0 },
@@ -161,7 +162,7 @@ function qrSVG(texto) {
     (p.id === 'campo' ? '<span class="cor" style="background:' + cfg.ambientes.L.cor + '"></span><span class="cor" style="background:' + cfg.ambientes.M.cor + '"></span>' + MBS.esc(p.analise + ' · ' + p.massa) : '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(p.destino + ' · ' + p.analise)) +
     ' × <input type="number" class="f-cop" data-p="' + p.id + '" value="' + (p.copias || 1) + '" min="1" max="5" style="width:44px" title="Etiquetas por ponto"></label>').join('');
   $('f-layout').innerHTML = Object.entries(LAYOUTS).map(([k, v]) => '<option value="' + k + '">' + v.nome + '</option>').join('');
-  $('f-layout').value = 'a4-3x8';
+  $('f-layout').value = soCampo ? 'a4-2x10' : 'a4-3x8';
 
   function gerar() {
     const lay = LAYOUTS[$('f-layout').value];
