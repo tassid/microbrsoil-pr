@@ -283,6 +283,117 @@ const MBS = (() => {
     (alvo || document.body).prepend(div);
   }
 
+  // ===== Álbum de fotos =====
+  // As fotos novas ficam no IndexedDB deste navegador até serem publicadas no GitHub (pasta fotos/LOTE/).
+  const IDB_NOME = 'mbs-fotos';
+  function idb() {
+    return new Promise((ok, erro) => {
+      const r = indexedDB.open(IDB_NOME, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('fotos');
+      r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error);
+    });
+  }
+  async function idbOp(modo, fn) {
+    const db = await idb();
+    return new Promise((ok, erro) => {
+      const tx = db.transaction('fotos', modo); const st = tx.objectStore('fotos');
+      const r = fn(st); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => erro(tx.error);
+    });
+  }
+  const fotoGuardar = (arq, blob) => idbOp('readwrite', st => st.put(blob, arq));
+  const fotoLer = arq => idbOp('readonly', st => st.get(arq)).catch(() => null);
+  const fotoApagar = arq => idbOp('readwrite', st => st.delete(arq)).catch(() => null);
+  const _urls = {};
+  async function fotoURL(arq) {
+    if (_urls[arq]) return _urls[arq];
+    const b = await fotoLer(arq);
+    return (_urls[arq] = b ? URL.createObjectURL(b) : arq + '?v=' + Math.floor(Date.now() / 3.6e6));
+  }
+
+  function carregarScript(src) {
+    return new Promise((ok, erro) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => erro(new Error('Não consegui carregar ' + src)); document.head.appendChild(s); });
+  }
+  const ehHEIC = f => /\.hei[cf]$/i.test(f.name) || /hei[cf]/i.test(f.type);
+
+  // Abre qualquer foto (inclusive HEIC no Chrome, convertendo no navegador)
+  async function abrirImagem(f) {
+    try { return await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch (e) {}
+    if (!ehHEIC(f)) throw new Error('Formato de imagem não suportado: ' + f.name);
+    if (typeof heic2any !== 'function') await carregarScript('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js');
+    let jpg = await heic2any({ blob: f, toType: 'image/jpeg', quality: 0.92 });
+    if (Array.isArray(jpg)) jpg = jpg[0];
+    return createImageBitmap(jpg);
+  }
+
+  // Lê o QR da etiqueta (endereço ...lote.html?id=LOTE#pNN) numa imagem já aberta
+  function lerQRImagem(img) {
+    if (typeof jsQR !== 'function') return null;
+    for (const max of [1600, 2600, 900]) {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.round(img.width * k), h = Math.round(img.height * k);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, w, h);
+      const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
+      const m = r && r.data.match(/[?&]id=([^&#]+).*#p(\d+)/);
+      if (m) return { lote: decodeURIComponent(m[1]), seq: +m[2] };
+      if (k === 1) break;
+    }
+    return null;
+  }
+
+  // GPS e hora gravados na foto (funciona com HEIC)
+  async function metaFoto(f) {
+    let ex = {}, gps = null;
+    if (typeof exifr === 'object') {
+      ex = await exifr.parse(f, { pick: ['DateTimeOriginal', 'CreateDate'] }).catch(() => ({})) || {};
+      gps = await exifr.gps(f).catch(() => null);
+    }
+    const dt = ex.DateTimeOriginal || ex.CreateDate || new Date(f.lastModified);
+    const d = dt instanceof Date ? dt : new Date(dt);
+    return {
+      lat: gps && isFinite(gps.latitude) ? +gps.latitude.toFixed(7) : null,
+      lon: gps && isFinite(gps.longitude) ? +gps.longitude.toFixed(7) : null,
+      ts: d.getTime(),
+      data: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()),
+      hora: pad(d.getHours()) + ':' + pad(d.getMinutes())
+    };
+  }
+
+  // Converte a foto para JPEG (lado maior 2000 px), lê GPS, hora e QR, e guarda no navegador
+  async function adicionarFotoAlbum(l, f) {
+    const meta = await metaFoto(f);
+    const img = await abrirImagem(f);
+    const qr = lerQRImagem(img);
+    const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    img.close && img.close();
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.85));
+    l.album = l.album || [];
+    const base = f.name.replace(/\.[^.]+$/, '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_') || 'foto';
+    let arq = 'fotos/' + l.id + '/' + base + '.jpg', n = 2;
+    while (l.album.some(a => a.arquivo === arq)) arq = 'fotos/' + l.id + '/' + base + '_' + (n++) + '.jpg';
+    await fotoGuardar(arq, blob);
+    const item = { arquivo: arq, origem: f.name, data: meta.data, hora: meta.hora, lat: meta.lat, lon: meta.lon, ponto: qr && qr.lote === l.id ? qr.seq : null, ts: meta.ts };
+    l.album.push(item);
+    l.album.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    if (!l.capa) l.capa = arq;
+    return { item, qr };
+  }
+
+  // Pacote para publicar: fotos novas (deste navegador) + JSON do lote, nas pastas do repositório
+  async function baixarPacoteAlbum(l) {
+    if (typeof JSZip !== 'function') await carregarScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+    const zip = new JSZip(); let n = 0;
+    for (const a of l.album || []) { const b = await fotoLer(a.arquivo); if (b) { zip.file(a.arquivo, b); n++; } }
+    const copia = JSON.parse(JSON.stringify(l)); delete copia._local; delete copia._base;
+    zip.file('data/lotes/' + l.id + '.json', JSON.stringify(copia, null, 2) + '\n');
+    const blob = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = l.id + '_album.zip'; a.click();
+    return n;
+  }
+
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, ehEstimada, faltaGenotipo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, transecto, dentroPoligono, melhorRumo, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
+    codigo, ehEstimada, faltaGenotipo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, transecto, dentroPoligono, melhorRumo, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink,
+    fotoURL, fotoApagar, fotoLer, abrirImagem, lerQRImagem, metaFoto, adicionarFotoAlbum, baixarPacoteAlbum, ehHEIC };
 })();

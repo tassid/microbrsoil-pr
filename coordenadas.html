@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coordenadas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/style.css?v=27">
 <style>
   .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; background: #e3ecec; display: block; }
   .metodos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
@@ -39,6 +39,7 @@
       <p class="pequeno">Selecione as fotos tiradas em cada ponto (JPG ou HEIC, com localização ligada na câmera). A posição e a hora saem dos dados da própria foto. Se a etiqueta do saco aparecer na foto com o QR legível, o ponto é reconhecido sozinho. As fotos ficam só no seu aparelho, nada é enviado.</p>
       <input type="file" id="fotos" accept="image/*,.heic,.heif" multiple>
       <p class="pequeno" id="fotos-msg"></p>
+      <div class="acoes" id="fotos-album" hidden><button class="secundario" id="fotos-album-btn">Adicionar estas fotos ao álbum da coleta</button><span class="pequeno" id="fotos-album-msg"></span></div>
     </div>
     <div class="cartao">
       <h3>2. Pelo GPS, em campo</h3>
@@ -74,7 +75,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="assets/app.js?v=26"></script>
+<script src="assets/app.js?v=27"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -144,29 +145,15 @@
   }
   $('redist').onclick = distribuir;
 
-  // Lê o QR da etiqueta na foto (endereço ...lote.html?id=LOTE#pNN). Tenta em dois tamanhos.
   async function lerQR(f) {
-    if (typeof jsQR !== 'function') return null;
-    let img;
-    try { img = await createImageBitmap(f); } catch (e) { return null; } // HEIC não abre no Chrome
-    for (const max of [1600, 2600, 900]) {
-      const k = Math.min(1, max / Math.max(img.width, img.height));
-      const w = Math.round(img.width * k), h = Math.round(img.height * k);
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-      const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(img, 0, 0, w, h);
-      const r = jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
-      const m = r && r.data.match(/[?&]id=([^&#]+).*#p(\d+)/);
-      if (m) { img.close && img.close(); return { lote: decodeURIComponent(m[1]), seq: +m[2] }; }
-      if (k === 1) break;
-    }
-    img.close && img.close();
-    return null;
+    try { const img = await MBS.abrirImagem(f); const r = MBS.lerQRImagem(img); img.close && img.close(); return r; } catch (e) { return null; }
   }
 
   // ----- 1. Fotos -----
   $('fotos').onchange = async ev => {
     const arqs = [...ev.target.files];
     if (!arqs.length) return;
+    ultimasFotos = arqs; $('fotos-album').hidden = true;
     $('fotos-msg').textContent = 'Lendo ' + arqs.length + ' foto(s)...';
     const lidos = [];
     for (const f of arqs) {
@@ -198,7 +185,19 @@
     const comQR = lidos.filter(c => c.qrSeq).length;
     $('fotos-msg').innerHTML = lidos.length + ' foto(s) lidas, ' + comQR + ' com QR reconhecido' + (sem ? '. <span class="erro">' + sem + ' sem localização: a câmera estava sem GPS ou o app removeu os dados ao compartilhar (WhatsApp remove). Use a foto original do celular.</span>' : ', todas com localização.');
     $('dist').style.display = '';
+    $('fotos-album').hidden = false; $('fotos-album-msg').textContent = '';
     distribuir();
+  };
+  let ultimasFotos = [];
+  $('fotos-album-btn').onclick = async () => {
+    let ok = 0; const falhas = [];
+    for (const f of ultimasFotos) {
+      if ((l.album || []).some(a => a.origem === f.name)) continue;
+      $('fotos-album-msg').textContent = 'Convertendo ' + (ok + falhas.length + 1) + ' de ' + ultimasFotos.length + '...';
+      try { await MBS.adicionarFotoAlbum(l, f); ok++; } catch (e) { falhas.push(f.name); }
+    }
+    if (MBS.salvarLocal(l)) l._local = true;
+    $('fotos-album-msg').innerHTML = ok + ' foto(s) no álbum. <a href="lote.html?id=' + encodeURIComponent(l.id) + '#album">Ver o álbum</a>' + (falhas.length ? ' · não abriram: ' + MBS.esc(falhas.join(', ')) : '');
   };
 
   // ----- 2. GPS -----

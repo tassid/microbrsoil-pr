@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/style.css?v=27">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -23,6 +23,17 @@
 <main>
   <div id="aviso"></div>
   <div class="cartao" id="info"></div>
+
+  <h2>Álbum da coleta</h2>
+  <div class="cartao">
+    <div id="album"></div>
+    <div class="acoes">
+      <label class="btn">Adicionar fotos <input type="file" id="album-in" accept="image/*,.heic,.heif" multiple hidden></label>
+      <button id="album-zip" class="secundario" hidden>Baixar pacote para publicar</button>
+      <span class="pequeno" id="album-msg"></span>
+    </div>
+    <p class="pequeno">Aceita HEIC direto do iPhone. Cada foto é convertida para JPEG aqui no navegador, e o GPS, a hora e o QR da etiqueta (quando aparece na foto) são lidos dela. Toque numa foto para ampliar e escolher a capa. As fotos novas ficam neste navegador até você publicar: baixe o pacote, descompacte e, no GitHub, use Add file › Upload files arrastando as pastas <span class="mono">fotos</span> e <span class="mono">data</span>.</p>
+  </div>
 
   <h2>Produtor <span class="pequeno" style="text-transform:none;letter-spacing:0;font-weight:400">(salvo só neste navegador, não vai para o GitHub)</span></h2>
   <div class="cartao" id="privado"></div>
@@ -45,7 +56,9 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=26"></script>
+<script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="assets/app.js?v=27"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -80,6 +93,82 @@
     l.coleta_status = e.target.value;
     if (MBS.salvarLocal(l)) { l._local = true; location.reload(); }
   };
+
+  // ----- Álbum -----
+  const $a = id => document.getElementById(id);
+  const rotFoto = a => [a.ponto ? 'Ponto ' + MBS.pad(a.ponto) + (l.pontos.find(p => p.seq === a.ponto) ? ' · ' + cfg.ambientes[l.pontos.find(p => p.seq === a.ponto).amb].nome : '') : '', a.data ? MBS.dataBR(a.data) : '', a.hora || ''].filter(Boolean).join(' · ');
+  async function desenharAlbum() {
+    const fs = l.album || [];
+    if (fs.length && !fs.some(a => a.arquivo === l.capa)) l.capa = fs[0].arquivo;
+    if (!fs.length) { $a('album').innerHTML = '<div class="album-vazio">Nenhuma foto ainda. Adicione as fotos da coleta (podem ser as mesmas HEIC que você usa para pegar a localização).</div>'; $a('album-zip').hidden = true; return; }
+    const capa = fs.find(a => a.arquivo === l.capa);
+    $a('album').innerHTML = '<div class="album-capa" data-i="' + fs.indexOf(capa) + '"><img alt="Capa"><span class="rot">Capa · ' + MBS.esc(rotFoto(capa)) + '</span></div>' +
+      '<div class="album-grade">' + fs.map((a, i) => '<figure data-i="' + i + '"' + (a.arquivo === l.capa ? ' class="capa"' : '') + '><img loading="lazy" alt="">' +
+        '<div class="selo">' + (a.arquivo === l.capa ? '<span class="c">Capa</span>' : '') + (a.ponto ? '<span>' + MBS.pad(a.ponto) + '</span>' : '') + '</div>' +
+        '<figcaption>' + MBS.esc(a.hora || '') + '</figcaption></figure>').join('') + '</div>';
+    document.querySelectorAll('#album [data-i]').forEach(el => el.onclick = () => abrirVisor(+el.dataset.i));
+    $a('album').querySelector('.album-capa img').src = await MBS.fotoURL(capa.arquivo);
+    const figs = document.querySelectorAll('#album figure');
+    for (let i = 0; i < fs.length; i++) figs[i].querySelector('img').src = await MBS.fotoURL(fs[i].arquivo);
+    let novas = 0; for (const a of fs) if (await MBS.fotoLer(a.arquivo)) novas++;
+    $a('album-zip').hidden = !(novas || l._local);
+    $a('album-zip').textContent = 'Baixar pacote para publicar' + (novas ? ' (' + novas + ' foto' + (novas > 1 ? 's' : '') + ' nova' + (novas > 1 ? 's' : '') + ')' : '');
+  }
+  function salvarAlbum(t) {
+    if (MBS.salvarLocal(l)) { l._local = true; if (!document.querySelector('#aviso .aviso')) MBS.bannerLocal(l, $a('aviso')); }
+    if (t) $a('album-msg').textContent = t;
+    desenharAlbum();
+  }
+  let visor = null, atual = 0;
+  async function abrirVisor(i) {
+    const fs = l.album; if (!fs || !fs.length) return;
+    atual = (i + fs.length) % fs.length; const a = fs[atual];
+    if (!visor) {
+      visor = document.createElement('div'); visor.className = 'visor';
+      visor.innerHTML = '<div class="vbarra"><span class="info"></span><button data-v="capa">Definir como capa</button><button data-v="maps" class="secundario">Ver no mapa</button><button data-v="rem" class="secundario">Remover</button><button data-v="fechar" class="secundario">Fechar</button></div>' +
+        '<div class="palco"><img alt=""><button class="nav ant" data-v="ant">‹</button><button class="nav prox" data-v="prox">›</button></div>';
+      document.body.appendChild(visor);
+      visor.onclick = ev => {
+        const v = ev.target.dataset.v || (ev.target.classList.contains('palco') ? 'fechar' : '');
+        if (v === 'fechar') { visor.remove(); visor = null; }
+        else if (v === 'ant') abrirVisor(atual - 1);
+        else if (v === 'prox') abrirVisor(atual + 1);
+        else if (v === 'capa') { l.capa = l.album[atual].arquivo; salvarAlbum('Capa definida.'); abrirVisor(atual); }
+        else if (v === 'maps') { const f = l.album[atual]; if (f.lat != null) window.open('https://www.google.com/maps?q=' + f.lat + ',' + f.lon); }
+        else if (v === 'rem') {
+          const f = l.album[atual];
+          if (!confirm('Remover esta foto do álbum?')) return;
+          l.album.splice(atual, 1); MBS.fotoApagar(f.arquivo);
+          if (l.capa === f.arquivo) l.capa = l.album[0] ? l.album[0].arquivo : null;
+          salvarAlbum('Foto removida do álbum.');
+          if (l.album.length) abrirVisor(atual); else { visor.remove(); visor = null; }
+        }
+      };
+      document.addEventListener('keydown', ev => { if (!visor) return; if (ev.key === 'Escape') { visor.remove(); visor = null; } if (ev.key === 'ArrowLeft') abrirVisor(atual - 1); if (ev.key === 'ArrowRight') abrirVisor(atual + 1); });
+    }
+    visor.querySelector('.info').textContent = (atual + 1) + ' de ' + l.album.length + (rotFoto(a) ? ' · ' + rotFoto(a) : '') + (a.arquivo === l.capa ? ' · capa' : '');
+    visor.querySelector('[data-v=capa]').hidden = a.arquivo === l.capa;
+    visor.querySelector('[data-v=maps]').hidden = a.lat == null;
+    visor.querySelector('.palco img').src = await MBS.fotoURL(a.arquivo);
+  }
+  $a('album-in').onchange = async ev => {
+    const arqs = [...ev.target.files]; ev.target.value = '';
+    if (!arqs.length) return;
+    let ok = 0, qr = 0; const falhas = [];
+    for (const f of arqs) {
+      if ((l.album || []).some(x => x.origem === f.name)) continue;
+      $a('album-msg').textContent = 'Convertendo ' + (ok + falhas.length + 1) + ' de ' + arqs.length + '...';
+      try { const r = await MBS.adicionarFotoAlbum(l, f); ok++; if (r.item.ponto) qr++; }
+      catch (e) { falhas.push(f.name); }
+    }
+    salvarAlbum(ok + ' foto(s) adicionada(s)' + (qr ? ', ' + qr + ' com o ponto lido pelo QR' : '') + '.' + (falhas.length ? ' Não abriram: ' + falhas.join(', ') + '.' : ''));
+  };
+  $a('album-zip').onclick = async () => {
+    $a('album-msg').textContent = 'Montando o pacote...';
+    const n = await MBS.baixarPacoteAlbum(l);
+    $a('album-msg').textContent = 'Pacote baixado com ' + n + ' foto(s) e o JSON do lote. Descompacte e suba as pastas fotos e data no GitHub (Add file › Upload files).';
+  };
+  desenharAlbum();
 
   // ----- Produtor (privado) -----
   const veioDoLink = MBS.importarPrivadoDoLink(l.id);
