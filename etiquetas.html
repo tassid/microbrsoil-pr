@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiquetas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=15">
+<link rel="stylesheet" href="assets/style.css?v=16">
 <style>
   @page { size: A4; margin: 0; }
   .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; }
@@ -30,25 +30,32 @@
   .etq .qr { width: 15mm; height: 15mm; flex: none; margin-left: auto; }
   .etq .qr svg { width: 100%; height: 100%; display: block; }
   .etq.so-num .corpo { align-items: center; justify-content: center; }
-  .etq.so-num .num { font-size: 20mm; }
-  .etq.larga .num { font-size: 13mm; }
   .etq.larga .t1, .etq.larga .t2 { font-size: 2.7mm; }
   .etq.larga .cod { font-size: 3.4mm; }
   .etq.larga .qr { width: 19mm; height: 19mm; }
   .resumo { font-size: .9rem; }
-  .etq.compacta .corpo { padding: 1mm 1.4mm .8mm 1.6mm; }
-  .etq.compacta .t1 { font-size: 2.2mm; }
-  .etq.compacta .num { font-size: 8mm; }
-  .etq.compacta .amb { font-size: 2mm; padding: .2mm 1mm; }
-  .etq.compacta .meio { gap: 1.5mm; }
-  .etq.compacta .qr { width: 12mm; height: 12mm; }
-  .etq.compacta .cod { font-size: 2.6mm; }
-  .etq.compacta .t2 { font-size: 2mm; line-height: 1.2; }
-  .etq.compacta .faixa { width: 4.5mm; }
-  .etq.compacta .meio > div:first-child { display: flex; align-items: center; gap: 1.5mm; }
+  /* número em destaque */
+  .etq .num { font-size: 15mm; letter-spacing: -.5mm; }
+  .etq .meio > div:first-child { display: flex; align-items: center; gap: 2mm; }
+  .etq.larga .num { font-size: 17mm; }
+  /* 30 por folha: número ocupando a altura toda à esquerda */
+  .etq.compacta .corpo { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto 1fr auto auto;
+    grid-template-areas: "num t1 qr" "num amb qr" "num local qr" "cod cod cod" "info info info";
+    column-gap: 2mm; padding: .8mm 1.4mm .6mm 1.6mm; align-items: center; }
+  .etq.compacta .meio, .etq.compacta .meio > div:first-child { display: contents; }
+  .etq.compacta .num { grid-area: num; font-size: 17mm; line-height: .9; letter-spacing: -.6mm; }
+  .etq.compacta .t1 { grid-area: t1; font-size: 2.2mm; align-self: end; }
+  .etq.compacta .amb { grid-area: amb; justify-self: start; font-size: 2.1mm; padding: .2mm 1mm; }
+  .etq.compacta .t2.local { grid-area: local; align-self: start; font-size: 2mm; line-height: 1.2; white-space: normal; }
+  .etq.compacta .qr { grid-area: qr; width: 12mm; height: 12mm; margin: 0; }
+  .etq.compacta .cod { grid-area: cod; font-size: 2.7mm; }
+  .etq.compacta .t2.info { grid-area: info; font-size: 2mm; line-height: 1.2; }
   .etq.compacta .t2.extra { display: none; }
+  .etq.compacta .faixa { width: 4.5mm; }
   .etq.compacta .faixa span { font-size: 2.2mm; }
-  .etq.compacta.so-num .num { font-size: 16mm; }
+  .etq.compacta.so-num .corpo { display: flex; }
+  .etq.compacta.so-num .num { font-size: 20mm; }
+  .etq.so-num .num { font-size: 24mm; }
   @media print {
     body { background: #fff; }
     header.topo, .nao-imprimir { display: none !important; }
@@ -116,7 +123,7 @@
   <div id="folhas"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="assets/app.js?v=15"></script>
+<script src="assets/app.js?v=16"></script>
 <script>
 // Dimensões em mm. Medidas comuns de folhas de etiqueta A4.
 const LAYOUTS = {
@@ -211,8 +218,8 @@ function qrSVG(texto) {
               '<span class="amb" style="background:' + amb.cor + '">' + amb.nome.toUpperCase() + '</span>' +
             '</div>' + (modo === 'completa' ? '<div class="qr">' + qrSVG(MBS.urlPonto(cfg, l, p)) + '</div>' : '') + '</div>' +
             '<div class="cod">' + cod + '</div>' +
-            '<div class="t2">' + MBS.esc(l.cidade) + ' · ' + MBS.dataBR(l.data) + ' ' + MBS.esc(p.hora || l.hora) + '</div>' +
-            '<div class="t2' + (temCoord ? '' : ' extra') + '">' + (temCoord ? (p.aprox ? '≈ ' : '') + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon) : MBS.esc([pr.preparo, pr.conservacao].filter(Boolean).join(' · '))) + '</div>' +
+            '<div class="t2 local">' + MBS.esc(l.cidade) + ' · ' + MBS.dataBR(l.data) + ' ' + MBS.esc(p.hora || l.hora) + '</div>' +
+            '<div class="t2 info' + (temCoord ? '' : ' extra') + '">' + (temCoord ? (p.aprox ? '≈ ' : '') + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon) : MBS.esc([pr.preparo, pr.conservacao].filter(Boolean).join(' · '))) + '</div>' +
           '</div></div>';
       }
       html += '</div>';
