@@ -154,182 +154,162 @@
     {
       "seq": 1,
       "amb": "L",
-      "lat": -25.1211549,
-      "lon": -53.8345193,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 2,
       "amb": "L",
-      "lat": -25.1212208,
-      "lon": -53.8342478,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 3,
       "amb": "L",
-      "lat": -25.1209751,
-      "lon": -53.8341752,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 4,
       "amb": "L",
-      "lat": -25.1210409,
-      "lon": -53.8339038,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 5,
       "amb": "L",
-      "lat": -25.1207952,
-      "lon": -53.8338311,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 6,
       "amb": "L",
-      "lat": -25.1208611,
-      "lon": -53.8335597,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 7,
       "amb": "L",
-      "lat": -25.1206153,
-      "lon": -53.833487,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 8,
       "amb": "L",
-      "lat": -25.1206812,
-      "lon": -53.8332156,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 9,
       "amb": "L",
-      "lat": -25.1204355,
-      "lon": -53.833143,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 10,
       "amb": "L",
-      "lat": -25.1205013,
-      "lon": -53.8328715,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 11,
       "amb": "M",
-      "lat": -25.1173708,
-      "lon": -53.8386087,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 12,
       "amb": "M",
-      "lat": -25.117083,
-      "lon": -53.8386162,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 13,
       "amb": "M",
-      "lat": -25.1170263,
-      "lon": -53.838928,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 14,
       "amb": "M",
-      "lat": -25.1167385,
-      "lon": -53.8389354,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 15,
       "amb": "M",
-      "lat": -25.1166819,
-      "lon": -53.8392472,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 16,
       "amb": "M",
-      "lat": -25.116394,
-      "lon": -53.8392546,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 17,
       "amb": "M",
-      "lat": -25.1163374,
-      "lon": -53.8395664,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 18,
       "amb": "M",
-      "lat": -25.1160496,
-      "lon": -53.8395738,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 19,
       "amb": "M",
-      "lat": -25.1159929,
-      "lon": -53.8398856,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     },
     {
       "seq": 20,
       "amb": "M",
-      "lat": -25.1157051,
-      "lon": -53.839893,
+      "lat": null,
+      "lon": null,
       "hora": null,
-      "obs": "",
-      "aprox": true
+      "obs": ""
     }
   ],
   "envios": {
@@ -367,5 +347,91 @@
       "rumo": 320,
       "lateral": 10
     }
+  },
+  "plano": {
+    "L": [
+      [
+        -25.1211549,
+        -53.8345193
+      ],
+      [
+        -25.1212208,
+        -53.8342478
+      ],
+      [
+        -25.1209751,
+        -53.8341752
+      ],
+      [
+        -25.1210409,
+        -53.8339038
+      ],
+      [
+        -25.1207952,
+        -53.8338311
+      ],
+      [
+        -25.1208611,
+        -53.8335597
+      ],
+      [
+        -25.1206153,
+        -53.833487
+      ],
+      [
+        -25.1206812,
+        -53.8332156
+      ],
+      [
+        -25.1204355,
+        -53.833143
+      ],
+      [
+        -25.1205013,
+        -53.8328715
+      ]
+    ],
+    "M": [
+      [
+        -25.1173708,
+        -53.8386087
+      ],
+      [
+        -25.117083,
+        -53.8386162
+      ],
+      [
+        -25.1170263,
+        -53.838928
+      ],
+      [
+        -25.1167385,
+        -53.8389354
+      ],
+      [
+        -25.1166819,
+        -53.8392472
+      ],
+      [
+        -25.116394,
+        -53.8392546
+      ],
+      [
+        -25.1163374,
+        -53.8395664
+      ],
+      [
+        -25.1160496,
+        -53.8395738
+      ],
+      [
+        -25.1159929,
+        -53.8398856
+      ],
+      [
+        -25.1157051,
+        -53.839893
+      ]
+    ]
   }
 }

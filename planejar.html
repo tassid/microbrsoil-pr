@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transectos · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=20">
+<link rel="stylesheet" href="assets/style.css?v=21">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
   .plano { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
@@ -23,7 +23,7 @@
 <body>
 <header class="topo">
   <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
-  <p>Zigue-zague ao longo do transecto: lavoura 200 m (ponto a cada 20 m) e mata 250 m (a cada 25 m, após 10 m de borda), alternando direita e esquerda</p>
+  <p>Guia de campo: zigue-zague ao longo do transecto, lavoura 200 m (ponto a cada 20 m) e mata 250 m (a cada 25 m, após 10 m de borda)</p>
   <nav class="abas">
     <a href="index.html">Lotes</a>
     <a href="protocolo.html">Coleta e envio</a>
@@ -67,18 +67,17 @@
 
       <div id="stats" style="margin-top:12px"></div>
       <div class="acoes" style="flex-direction:column;align-items:stretch">
-        <button id="aplicar">Aplicar aos pontos do lote</button>
-        <label class="pequeno"><input type="checkbox" id="sobrescrever"> Substituir também pontos que já têm coordenada real</label>
+        <button id="aplicar">Salvar como guia de campo</button>
         <button id="kml" class="secundario">Baixar KML para o celular</button>
         <span id="msg" class="pequeno"></span>
       </div>
-      <p class="pequeno">Arraste os marcadores de início no mapa. As coordenadas daqui ficam marcadas como aproximadas até serem trocadas pelas reais (foto ou GPS) na aba Coordenadas.</p>
+      <p class="pequeno"><strong>Isto é só um guia para orientar a caminhada.</strong> Em campo os pontos nunca ficam certinhos assim: o que vale são as coordenadas do GPS de cada ponto onde você coletou e tirou a foto, que entram pela aba Coordenadas. Arraste os marcadores de início no mapa para ajustar o guia.</p>
     </div>
     <div class="cartao" style="padding:8px"><div id="mapa"></div></div>
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=20"></script>
+<script src="assets/app.js?v=21"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -125,8 +124,8 @@
   function desenharLinha(ini, pts, cor, primeiro) {
     const fim = pts.length ? MBS.destino(ini[0], ini[1], MBS.rumo(ini, pts[pts.length - 1]), MBS.distM(ini, pts[pts.length - 1]) + 10) : ini;
     L.polyline([ini, fim], { color: '#fff', weight: 1, dashArray: '4 6', opacity: .6 }).addTo(camada);
-    L.polyline([ini].concat(pts), { color: cor, weight: 3, opacity: .95 }).addTo(camada);
-    pts.forEach((c, i) => L.circleMarker(c, { radius: 9, color: '#fff', weight: 2, fillColor: cor, fillOpacity: 1 })
+    L.polyline([ini].concat(pts), { color: cor, weight: 2, dashArray: '6 5', opacity: .9 }).addTo(camada);
+    pts.forEach((c, i) => L.circleMarker(c, { radius: 9, color: cor, weight: 2, dashArray: '3 3', fillColor: '#fff', fillOpacity: .35 })
       .bindTooltip(MBS.pad(primeiro + i), { permanent: true, direction: 'center', className: 'rotulo' }).addTo(camada));
   }
 
@@ -145,7 +144,7 @@
     const prop = (l.referencias || {}).propriedade;
     if (prop) L.circleMarker([prop.lat, prop.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#ffd43b', fillOpacity: 1 }).bindTooltip('Localização da propriedade').addTo(camada);
     l.pontos.filter(p => p.lat != null && !p.aprox).forEach(p =>
-      L.circleMarker([p.lat, p.lon], { radius: 4, color: '#000', weight: 1, fillColor: '#ffd43b', fillOpacity: 1 }).bindTooltip('Real ' + MBS.pad(p.seq)).addTo(camada));
+      L.circleMarker([p.lat, p.lon], { radius: 7, color: '#000', weight: 2, fillColor: cfg.ambientes[p.amb].cor, fillOpacity: 1 }).bindTooltip('GPS ' + p.seq, { permanent: true, direction: 'right' }).addTo(camada));
 
     const linhas = [];
     if (!iL) linhas.push('<div class="stat erro">Informe o início do transecto da lavoura.</div>');
@@ -184,22 +183,14 @@
 
   $('aplicar').onclick = () => {
     const iL = MBS.lerCoord($('iniL').value), iM = MBS.lerCoord($('iniM').value);
-    const sobre = $('sobrescrever').checked;
-    let n = 0, mantidos = 0;
-    l.pontos.forEach(p => {
-      const lista = p.amb === 'L' ? ptsL : ptsM, idx = l.pontos.filter(x => x.amb === p.amb).indexOf(p);
-      if (!lista[idx]) return;
-      if (p.lat != null && !p.aprox && !sobre) { mantidos++; return; }
-      p.lat = lista[idx][0]; p.lon = lista[idx][1]; p.aprox = true; n++;
-    });
+    l.plano = { L: ptsL, M: ptsM };
     l.referencias = Object.assign({}, l.referencias);
     if (iL) l.referencias.lavoura = { lat: iL[0], lon: iL[1] };
     if (iM) l.referencias.mata = { lat: iM[0], lon: iM[1] };
     if (area.length >= 3) l.referencias.area_lavoura = area; else delete l.referencias.area_lavoura;
     l.transectos = { L: { rumo: +$('rumoL').value, lateral: +$('latL').value }, M: { rumo: +$('rumoM').value, lateral: +$('latM').value } };
     if (MBS.salvarLocal(l)) {
-      $('msg').innerHTML = '<span class="ok">' + n + ' ponto(s) com coordenada aproximada</span>' + (mantidos ? ', ' + mantidos + ' reais mantidos' : '') +
-        '. <a href="lote.html?id=' + encodeURIComponent(l.id) + '">Ver no lote</a>';
+      $('msg').innerHTML = '<span class="ok">Guia salvo.</span> Ele aparece tracejado no mapa do lote; as coordenadas dos pontos continuam sendo só as do GPS. <a href="lote.html?id=' + encodeURIComponent(l.id) + '">Ver no lote</a>';
       $('aviso').innerHTML = ''; l._local = true; MBS.bannerLocal(l, $('aviso'));
     }
   };

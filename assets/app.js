@@ -244,7 +244,7 @@ const MBS = (() => {
   }
 
   function resumoCoords(l) {
-    const com = l.pontos.filter(p => p.lat != null && p.lon != null).length;
+    const com = l.pontos.filter(p => p.lat != null && p.lon != null && !p.aprox).length;
     return { com, total: l.pontos.length };
   }
 
