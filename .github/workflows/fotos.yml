@@ -1,0 +1,39 @@
+name: Processar fotos da coleta
+
+on:
+  push:
+    branches: [main]
+    paths: ["entrada/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fotos
+  cancel-in-progress: false
+
+jobs:
+  processar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow pillow-heif opencv-python-headless numpy
+      - name: Converter fotos e atualizar o álbum
+        run: python .github/scripts/processar_fotos.py | tee resumo.txt
+      - name: Publicar
+        run: |
+          {
+            echo "### Fotos processadas"
+            sed 's/^/- /' resumo.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+          git add -A fotos data entrada
+          if git diff --cached --quiet; then echo "Nada a publicar."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Álbum: fotos processadas" -m "$(cat resumo.txt)"
+          git pull --rebase origin main
+          git push

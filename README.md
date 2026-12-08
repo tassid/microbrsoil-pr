@@ -17,7 +17,7 @@ Site: https://tassid.github.io/microbrsoil-pr/
 
 Na página do lote, a seção Álbum da coleta aceita fotos (inclusive HEIC do iPhone). Cada foto é convertida para JPEG de até 2000 px no navegador; GPS, hora e o QR da etiqueta (quando aparece) são lidos dela. Toque numa foto para ampliar, navegar e escolher a capa, que aparece no quadro de lotes. Na aba Coordenadas, depois de ler as fotos, o botão "Adicionar estas fotos ao álbum" aproveita as mesmas fotos.
 
-As fotos novas ficam no navegador até publicar: "Baixar pacote para publicar" gera um .zip com `fotos/LOTE/*.jpg` e `data/lotes/LOTE.json`. Descompacte e, no GitHub, use Add file › Upload files arrastando as pastas `fotos` e `data`. No JSON, `album` lista as fotos e `capa` guarda o arquivo da capa.
+As fotos novas ficam no navegador até publicar: "Baixar pacote para publicar" gera um .zip com `fotos/LOTE/*.jpg` e `data/lotes/LOTE.json`. Descompacte e, no GitHub, use Add file › Upload files arrastando as pastas `fotos` e `data`. Ou, mais simples: suba as fotos originais na pasta `entrada/` do GitHub (Add file › Upload files). A Action `Processar fotos da coleta` (`.github/workflows/fotos.yml`) roda a cada envio: identifica o lote (pasta `entrada/LOTE/`, QR ou data da foto), converte para `fotos/LOTE/`, acrescenta ao álbum, grava o GPS no ponto quando o QR é lido e o ponto só tinha a coordenada do guia, e apaga o original. O resumo aparece na aba Actions. No JSON, `album` lista as fotos e `capa` guarda o arquivo da capa.
 
 ## Código das amostras
 
