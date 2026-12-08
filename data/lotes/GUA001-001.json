@@ -11,7 +11,12 @@
   "hora": "09:00",
   "equipe": "Tassiane Anzolin",
   "protocolo_campo": "Zigue-zague em 50 m, 4 subpontos por amostra, 0 a 10 cm",
-  "referencias": {},
+  "referencias": {
+    "propriedade": {
+      "lat": -24.15884,
+      "lon": -54.223138
+    }
+  },
   "ambientes": {
     "L": 20,
     "M": 10
