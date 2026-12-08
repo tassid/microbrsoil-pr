@@ -64,6 +64,7 @@
   document.getElementById('info').innerHTML =
     '<div class="meta">Propriedade <strong>' + MBS.esc(MBS.propId(l)) + '</strong> · coleta <strong>' + MBS.pad(MBS.coletaNum(l), 3) + '</strong> · ' + MBS.esc(l.propriedade) + ' · ' + MBS.esc(l.cidade) + '/' + MBS.esc(l.uf) + '</div>' +
     '<div class="meta">' + MBS.esc(l.cultura || 'Soja') + ' · cultivar ' + (l.cultivar ? '<strong>' + MBS.esc(l.cultivar) + '</strong>' : '<strong class="erro">pendente, perguntar ao produtor</strong>') +
+      (l.plantio ? ' · plantio ' + MBS.dataBR(l.plantio) + ' (' + MBS.diasEntre(l.plantio, l.data) + ' dias até a coleta)' : '') +
       ' · código ' + '<span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[0])) + '</span> a <span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[l.pontos.length - 1])) + '</span></div>' +
     '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
     '<div class="meta">Coordenadas registradas: <strong>' + c.com + ' de ' + c.total + '</strong>' + (nAprox ? ' (' + nAprox + ' aproximadas)' : '') +
