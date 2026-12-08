@@ -30,7 +30,7 @@ jobs:
             echo "### Fotos processadas"
             sed 's/^/- /' resumo.txt
           } >> "$GITHUB_STEP_SUMMARY"
-          git add -A fotos data entrada
+          mkdir -p fotos && git add -A fotos data entrada
           if git diff --cached --quiet; then echo "Nada a publicar."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
