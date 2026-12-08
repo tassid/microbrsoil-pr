@@ -47,4 +47,4 @@ O GitHub Pages deixa o navegador guardar os arquivos por alguns minutos. Sempre 
 
 ## Coordenadas estimadas
 
-Quando um ponto não tem GPS registrado em campo, a coordenada pode ser estimada a partir do guia e fica com `"origem": "estimada"` no JSON. Ela aparece com a marca "estimada" na tabela, vazada no mapa, com `origem_coordenada = estimada` no CSV e não é impressa nas etiquetas. Ao importar a coordenada real (foto ou GPS), a marca some.
+Quando um ponto não tem GPS registrado em campo, a coordenada pode ser estimada a partir do guia e fica com `"origem": "estimada"` no JSON e, quando houver, um raio de incerteza em `erro_m` (metros), desenhado como círculo no mapa e exportado no CSV. Ela aparece com a marca "estimada" na tabela, vazada no mapa, com `origem_coordenada = estimada` no CSV e não é impressa nas etiquetas. Ao importar a coordenada real (foto ou GPS), a marca some.

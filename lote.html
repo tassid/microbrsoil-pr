@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=22">
+<link rel="stylesheet" href="assets/style.css?v=23">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -45,7 +45,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=22"></script>
+<script src="assets/app.js?v=23"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -152,9 +152,10 @@
     const pts = l.pontos.filter(p => p.lat != null && p.lon != null);
     pts.forEach(p => {
       const cor = cfg.ambientes[p.amb].cor;
+      if (MBS.ehEstimada(p) && p.erro_m) L.circle([p.lat, p.lon], { radius: p.erro_m, color: cor, weight: 1, opacity: .5, fillOpacity: .08 }).addTo(camada);
       L.circleMarker([p.lat, p.lon], MBS.ehEstimada(p) ? { radius: 8, color: cor, weight: 2, dashArray: '3 3', fillColor: '#fff', fillOpacity: .5 } : { radius: 8, color: '#fff', weight: 2, fillColor: cor, fillOpacity: 1 })
         .bindTooltip(MBS.pad(p.seq), { permanent: true, direction: 'center', className: 'rotulo' })
-        .bindPopup('<strong>' + MBS.codigo(cfg, l, p) + '</strong><br>' + cfg.ambientes[p.amb].nome + (MBS.ehEstimada(p) ? '<br><em>Coordenada estimada, não medida em campo</em>' : '') + '<br>' + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon))
+        .bindPopup('<strong>' + MBS.codigo(cfg, l, p) + '</strong><br>' + cfg.ambientes[p.amb].nome + (MBS.ehEstimada(p) ? '<br><em>Coordenada estimada, não medida em campo' + (p.erro_m ? ' (±' + p.erro_m + ' m)' : '') + '</em>' : '') + '<br>' + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon))
         .addTo(camada);
     });
     const refs = l.referencias || {};
@@ -189,7 +190,7 @@
         '<td><strong>' + MBS.pad(p.seq) + '</strong></td>' +
         '<td class="mono">' + MBS.codigo(cfg, l, p) + '</td>' +
         '<td><span class="cor" style="background:' + cfg.ambientes[p.amb].cor + '"></span>' + cfg.ambientes[p.amb].nome +
-          (MBS.ehEstimada(p) ? ' <span class="pill" style="background:#c27a12" title="Coordenada estimada a partir do guia, não medida por GPS em campo">estimada</span>' : '') + '</td>' +
+          (MBS.ehEstimada(p) ? ' <span class="pill" style="background:#c27a12" title="Coordenada estimada a partir do guia, não medida por GPS em campo">estimada' + (p.erro_m ? ' ±' + p.erro_m + ' m' : '') + '</span>' : '') + '</td>' +
         '<td><input class="num mono" data-i="' + i + '" data-c="lat" value="' + MBS.coord(p.lat) + '" placeholder="-25.123456"></td>' +
         '<td><input class="num mono" data-i="' + i + '" data-c="lon" value="' + MBS.coord(p.lon) + '" placeholder="-53.123456"></td>' +
         '<td class="opc"><input style="width:80px" data-i="' + i + '" data-c="hora" value="' + MBS.esc(p.hora || '') + '" placeholder="16:30"></td>' +
@@ -231,9 +232,9 @@
   document.getElementById('baixar').onclick = () => { lerTabela(); MBS.baixarJSON(l); };
   document.getElementById('csv').onclick = () => {
     lerTabela();
-    const linhas = [['lote', 'codigo', 'seq', 'ambiente', 'cidade', 'data', 'hora', 'latitude', 'longitude', 'origem_coordenada', 'obs']];
+    const linhas = [['lote', 'codigo', 'seq', 'ambiente', 'cidade', 'data', 'hora', 'latitude', 'longitude', 'origem_coordenada', 'erro_estimado_m', 'obs']];
     l.pontos.forEach(p => linhas.push([l.id, MBS.codigo(cfg, l, p), p.seq, cfg.ambientes[p.amb].nome, l.cidade, l.data,
-      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), p.lat == null ? '' : (MBS.ehEstimada(p) ? 'estimada' : 'gps'), (p.obs || '').replace(/"/g, '""')]));
+      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), p.lat == null ? '' : (MBS.ehEstimada(p) ? 'estimada' : 'gps'), MBS.ehEstimada(p) && p.erro_m ? p.erro_m : '', (p.obs || '').replace(/"/g, '""')]));
     const csv = linhas.map(r => r.map(v => /[",;\n]/.test(String(v)) ? '"' + v + '"' : v).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
