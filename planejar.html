@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transectos · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=21">
+<link rel="stylesheet" href="assets/style.css?v=22">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
   .plano { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
@@ -77,7 +77,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=21"></script>
+<script src="assets/app.js?v=22"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -143,7 +143,7 @@
     if (iM) { mkM.setLatLng(iM).addTo(mapa); desenharLinha(iM, ptsM, corM, nL + 1); } else mapa.removeLayer(mkM);
     const prop = (l.referencias || {}).propriedade;
     if (prop) L.circleMarker([prop.lat, prop.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#ffd43b', fillOpacity: 1 }).bindTooltip('Localização da propriedade').addTo(camada);
-    l.pontos.filter(p => p.lat != null && !p.aprox).forEach(p =>
+    l.pontos.filter(p => p.lat != null && !p.aprox && p.origem !== 'estimada').forEach(p =>
       L.circleMarker([p.lat, p.lon], { radius: 7, color: '#000', weight: 2, fillColor: cfg.ambientes[p.amb].cor, fillOpacity: 1 }).bindTooltip('GPS ' + p.seq, { permanent: true, direction: 'right' }).addTo(camada));
 
     const linhas = [];

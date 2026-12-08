@@ -44,3 +44,7 @@ Na janela de impressão: escala 100%, margens "Nenhuma" e "Gráficos de fundo" l
 ## Cache
 
 O GitHub Pages deixa o navegador guardar os arquivos por alguns minutos. Sempre que mudar `assets/app.js` ou `assets/style.css`, aumente o número em `?v=` nas páginas HTML para todos receberem a versão nova.
+
+## Coordenadas estimadas
+
+Quando um ponto não tem GPS registrado em campo, a coordenada pode ser estimada a partir do guia e fica com `"origem": "estimada"` no JSON. Ela aparece com a marca "estimada" na tabela, vazada no mapa, com `origem_coordenada = estimada` no CSV e não é impressa nas etiquetas. Ao importar a coordenada real (foto ou GPS), a marca some.

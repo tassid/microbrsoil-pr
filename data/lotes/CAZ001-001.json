@@ -154,162 +154,182 @@
     {
       "seq": 1,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1212667,
+      "lon": -53.8346955,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 2,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1210133,
+      "lon": -53.834671,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 3,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1209911,
+      "lon": -53.8349509,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 4,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1207378,
+      "lon": -53.8349264,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 5,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1207156,
+      "lon": -53.8352063,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 6,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1204622,
+      "lon": -53.8351818,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 7,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.12044,
+      "lon": -53.8354617,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 8,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1201866,
+      "lon": -53.8354372,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 9,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1201644,
+      "lon": -53.8357171,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 10,
       "amb": "L",
-      "lat": null,
-      "lon": null,
+      "lat": -25.119911,
+      "lon": -53.8356926,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 11,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1173708,
+      "lon": -53.8386087,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 12,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.117083,
+      "lon": -53.8386162,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 13,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1170263,
+      "lon": -53.838928,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 14,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1167385,
+      "lon": -53.8389354,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 15,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1166819,
+      "lon": -53.8392472,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 16,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.116394,
+      "lon": -53.8392546,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 17,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1163374,
+      "lon": -53.8395664,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 18,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1160496,
+      "lon": -53.8395738,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 19,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1159929,
+      "lon": -53.8398856,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     },
     {
       "seq": 20,
       "amb": "M",
-      "lat": null,
-      "lon": null,
+      "lat": -25.1157051,
+      "lon": -53.839893,
       "hora": null,
-      "obs": ""
+      "obs": "Coordenada estimada a partir do guia (ponto de coleta em direção à mata); sem GPS registrado em campo",
+      "origem": "estimada"
     }
   ],
   "envios": {
@@ -340,7 +360,7 @@
   },
   "transectos": {
     "L": {
-      "rumo": 60,
+      "rumo": 320,
       "lateral": 10
     },
     "M": {
@@ -351,44 +371,44 @@
   "plano": {
     "L": [
       [
-        -25.1211549,
-        -53.8345193
+        -25.1212667,
+        -53.8346955
       ],
       [
-        -25.1212208,
-        -53.8342478
+        -25.1210133,
+        -53.834671
       ],
       [
-        -25.1209751,
-        -53.8341752
+        -25.1209911,
+        -53.8349509
       ],
       [
-        -25.1210409,
-        -53.8339038
+        -25.1207378,
+        -53.8349264
       ],
       [
-        -25.1207952,
-        -53.8338311
+        -25.1207156,
+        -53.8352063
       ],
       [
-        -25.1208611,
-        -53.8335597
+        -25.1204622,
+        -53.8351818
       ],
       [
-        -25.1206153,
-        -53.833487
+        -25.12044,
+        -53.8354617
       ],
       [
-        -25.1206812,
-        -53.8332156
+        -25.1201866,
+        -53.8354372
       ],
       [
-        -25.1204355,
-        -53.833143
+        -25.1201644,
+        -53.8357171
       ],
       [
-        -25.1205013,
-        -53.8328715
+        -25.119911,
+        -53.8356926
       ]
     ],
     "M": [

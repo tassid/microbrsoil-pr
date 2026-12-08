@@ -237,6 +237,8 @@ const MBS = (() => {
     return d > 0 ? 'em ' + d + ' dias' : 'há ' + (-d) + ' dias';
   }
 
+  function ehEstimada(p) { return p.origem === 'estimada'; }
+
   function param(nome) { return new URLSearchParams(location.search).get(nome); }
 
   function esc(s) {
@@ -244,8 +246,9 @@ const MBS = (() => {
   }
 
   function resumoCoords(l) {
-    const com = l.pontos.filter(p => p.lat != null && p.lon != null && !p.aprox).length;
-    return { com, total: l.pontos.length };
+    const com = l.pontos.filter(p => p.lat != null && p.lon != null && !p.aprox && p.origem !== 'estimada').length;
+    const est = l.pontos.filter(p => p.lat != null && p.origem === 'estimada').length;
+    return { com, est, total: l.pontos.length };
   }
 
   // Dados de terceiros (contato do produtor): ficam só neste navegador, nunca no JSON do lote
@@ -281,5 +284,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, faltaGenotipo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, transecto, dentroPoligono, melhorRumo, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
+    codigo, ehEstimada, faltaGenotipo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, transecto, dentroPoligono, melhorRumo, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
 })();

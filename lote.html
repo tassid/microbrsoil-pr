@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=21">
+<link rel="stylesheet" href="assets/style.css?v=22">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -45,7 +45,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=21"></script>
+<script src="assets/app.js?v=22"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -67,6 +67,7 @@
       ' · código ' + '<span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[0])) + '</span> a <span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[l.pontos.length - 1])) + '</span></div>' +
     '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
     '<div class="meta">Pontos com GPS: <strong>' + c.com + ' de ' + c.total + '</strong> (' + l.ambientes.L + ' lavoura + ' + l.ambientes.M + ' mata)' +
+      (c.est ? ' · <strong class="atencao">' + c.est + ' com coordenada estimada</strong> (não medida em campo)' : '') +
     (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +
     '<div class="linha-form"><label class="pequeno">Coleta <select id="coleta-status">' +
       [['agendada', 'Agendada'], ['realizada', 'Realizada'], ['cancelada', 'Cancelada']].map(([v, t]) => '<option value="' + v + '"' + (MBS.statusColeta(l) === v ? ' selected' : '') + '>' + t + '</option>').join('') +
@@ -151,9 +152,9 @@
     const pts = l.pontos.filter(p => p.lat != null && p.lon != null);
     pts.forEach(p => {
       const cor = cfg.ambientes[p.amb].cor;
-      L.circleMarker([p.lat, p.lon], { radius: 8, color: '#fff', weight: 2, fillColor: cor, fillOpacity: 1 })
+      L.circleMarker([p.lat, p.lon], MBS.ehEstimada(p) ? { radius: 8, color: cor, weight: 2, dashArray: '3 3', fillColor: '#fff', fillOpacity: .5 } : { radius: 8, color: '#fff', weight: 2, fillColor: cor, fillOpacity: 1 })
         .bindTooltip(MBS.pad(p.seq), { permanent: true, direction: 'center', className: 'rotulo' })
-        .bindPopup('<strong>' + MBS.codigo(cfg, l, p) + '</strong><br>' + cfg.ambientes[p.amb].nome + '<br>' + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon))
+        .bindPopup('<strong>' + MBS.codigo(cfg, l, p) + '</strong><br>' + cfg.ambientes[p.amb].nome + (MBS.ehEstimada(p) ? '<br><em>Coordenada estimada, não medida em campo</em>' : '') + '<br>' + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon))
         .addTo(camada);
     });
     const refs = l.referencias || {};
@@ -175,7 +176,7 @@
     if (todos.length) mapa.fitBounds(todos, { padding: [30, 30], maxZoom: 18 });
     else mapa.setView([-25.15, -53.85], 11);
     document.getElementById('mapa-nota').textContent = pts.length
-      ? pts.length + ' pontos com GPS no mapa. Marrom = lavoura, verde = mata. A linha tracejada é só o guia planejado.'
+      ? pts.length + ' pontos no mapa. Marrom = lavoura, verde = mata. Pontos vazados com borda tracejada têm coordenada estimada (não medida); a linha tracejada é o guia planejado.'
       : 'Nenhum ponto com GPS ainda. Use a aba Coordenadas para importar das fotos do celular' + ((l.plano || {}).L ? '; a linha tracejada é só o guia planejado.' : '.');
   }
   desenharMapa();
@@ -188,7 +189,7 @@
         '<td><strong>' + MBS.pad(p.seq) + '</strong></td>' +
         '<td class="mono">' + MBS.codigo(cfg, l, p) + '</td>' +
         '<td><span class="cor" style="background:' + cfg.ambientes[p.amb].cor + '"></span>' + cfg.ambientes[p.amb].nome +
-          '</td>' +
+          (MBS.ehEstimada(p) ? ' <span class="pill" style="background:#c27a12" title="Coordenada estimada a partir do guia, não medida por GPS em campo">estimada</span>' : '') + '</td>' +
         '<td><input class="num mono" data-i="' + i + '" data-c="lat" value="' + MBS.coord(p.lat) + '" placeholder="-25.123456"></td>' +
         '<td><input class="num mono" data-i="' + i + '" data-c="lon" value="' + MBS.coord(p.lon) + '" placeholder="-53.123456"></td>' +
         '<td class="opc"><input style="width:80px" data-i="' + i + '" data-c="hora" value="' + MBS.esc(p.hora || '') + '" placeholder="16:30"></td>' +
@@ -209,6 +210,7 @@
         const okFaixa = c === 'lat' ? n >= -34 && n <= 6 : n >= -75 && n <= -28;
         if (isNaN(n) || !okFaixa) { erros++; el.style.borderColor = 'var(--alerta)'; return; }
         el.style.borderColor = '';
+        if (p[c] == null || Math.abs(p[c] - n) > 1e-6) delete p.origem;
         p[c] = +n.toFixed(7);
       } else p[c] = el.value.trim() || (c === 'hora' ? null : '');
     });
@@ -229,9 +231,9 @@
   document.getElementById('baixar').onclick = () => { lerTabela(); MBS.baixarJSON(l); };
   document.getElementById('csv').onclick = () => {
     lerTabela();
-    const linhas = [['lote', 'codigo', 'seq', 'ambiente', 'cidade', 'data', 'hora', 'latitude', 'longitude', 'obs']];
+    const linhas = [['lote', 'codigo', 'seq', 'ambiente', 'cidade', 'data', 'hora', 'latitude', 'longitude', 'origem_coordenada', 'obs']];
     l.pontos.forEach(p => linhas.push([l.id, MBS.codigo(cfg, l, p), p.seq, cfg.ambientes[p.amb].nome, l.cidade, l.data,
-      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), (p.obs || '').replace(/"/g, '""')]));
+      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), p.lat == null ? '' : (MBS.ehEstimada(p) ? 'estimada' : 'gps'), (p.obs || '').replace(/"/g, '""')]));
     const csv = linhas.map(r => r.map(v => /[",;\n]/.test(String(v)) ? '"' + v + '"' : v).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
