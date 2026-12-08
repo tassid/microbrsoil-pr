@@ -142,5 +142,16 @@
       "Molecular: 2 saquinhos por ponto (amostra e contraprova), direto para o congelador.",
       "Físico-química: separar e deixar em temperatura ambiente até o envio final."
     ]
+  },
+  "saco_campo": {
+    "id": "campo",
+    "destino": "CAMPO",
+    "analise": "Amostra de campo (saco prévio)",
+    "rotulo": "Amostra de campo",
+    "massa": "1 kg",
+    "copias": 1,
+    "preparo": "",
+    "conservacao": "Isopor com gelo",
+    "cor": null
   }
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiquetas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 <style>
   @page { size: A4; margin: 0; }
   .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; }
@@ -95,6 +95,7 @@
     </div>
     <div class="acoes">
       <button onclick="window.print()">Imprimir</button>
+      <button class="secundario" onclick="document.querySelectorAll('.f-p').forEach(e => e.checked = e.value === 'campo'); document.querySelector('.f-p').dispatchEvent(new Event('input', { bubbles: true }))">Só sacos de campo (1 kg)</button>
       <span class="resumo" id="resumo"></span>
     </div>
     <p class="pequeno">Na janela de impressão use escala 100% (ou "Tamanho real"), margens "Nenhuma" e ative "Gráficos de fundo" para as cores saírem. Teste primeiro numa folha comum contra a luz, sobre a folha de etiquetas.</p>
@@ -102,7 +103,7 @@
   <div id="folhas"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 <script>
 // Dimensões em mm. Medidas comuns de folhas de etiqueta A4.
 const LAYOUTS = {
@@ -129,8 +130,13 @@ function qrSVG(texto) {
 
   $('f-lotes').innerHTML = ids.map(id => '<label><input type="checkbox" class="f-lote" value="' + id + '"' +
     (!loteInicial || loteInicial === id ? ' checked' : '') + '> ' + id + ' · ' + MBS.esc(lotes[id].cidade) + ' · ' + MBS.dataBR(lotes[id].data) + '</label>').join('');
-  $('f-prot').innerHTML = cfg.protocolos.map(p => '<label style="opacity:' + (p.ativo ? 1 : .6) + '"><input type="checkbox" class="f-p" value="' + p.id + '"' + (p.ativo ? ' checked' : '') + '> ' +
-    '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(p.destino + ' · ' + p.analise) +
+  // saco prévio de campo (1 kg) vem primeiro na lista; marcado só quando pedido pelo link (?tipo=campo)
+  const soCampo = MBS.param('tipo') === 'campo';
+  const listaProt = (cfg.saco_campo ? [Object.assign({ ativo: soCampo }, cfg.saco_campo)] : [])
+    .concat(cfg.protocolos.map(p => Object.assign({}, p, { ativo: soCampo ? false : p.ativo })));
+  const corDe = (pr, p) => pr.cor || cfg.ambientes[p.amb].cor;
+  $('f-prot').innerHTML = listaProt.map(p => '<label style="opacity:' + (p.ativo || p.id === 'campo' ? 1 : .6) + '"><input type="checkbox" class="f-p" value="' + p.id + '"' + (p.ativo ? ' checked' : '') + '> ' +
+    (p.id === 'campo' ? '<span class="cor" style="background:' + cfg.ambientes.L.cor + '"></span><span class="cor" style="background:' + cfg.ambientes.M.cor + '"></span>' + MBS.esc(p.analise + ' · ' + p.massa) : '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(p.destino + ' · ' + p.analise)) +
     ' × <input type="number" class="f-cop" data-p="' + p.id + '" value="' + (p.copias || 1) + '" min="1" max="5" style="width:44px" title="Etiquetas por ponto"></label>').join('');
   $('f-layout').innerHTML = Object.entries(LAYOUTS).map(([k, v]) => '<option value="' + k + '">' + v.nome + '</option>').join('');
 
@@ -139,7 +145,7 @@ function qrSVG(texto) {
     const modo = $('f-modo').value, ordem = $('f-ordem').value, mostraCoord = $('f-coord').checked;
     const de = +$('f-de').value || 1, ate = +$('f-ate').value || 999;
     const lotesSel = [...document.querySelectorAll('.f-lote:checked')].map(e => lotes[e.value]);
-    const protSel = [...document.querySelectorAll('.f-p:checked')].map(e => cfg.protocolos.find(p => p.id === e.value));
+    const protSel = [...document.querySelectorAll('.f-p:checked')].map(e => listaProt.find(p => p.id === e.value));
     const copias = {}; document.querySelectorAll('.f-cop').forEach(e => copias[e.dataset.p] = Math.max(1, +e.value || 1));
     const ambOk = { L: $('f-L').checked, M: $('f-M').checked };
 
@@ -176,13 +182,13 @@ function qrSVG(texto) {
         const estilo = 'left:' + x + 'mm;top:' + y + 'mm;width:' + lay.w + 'mm;height:' + lay.h + 'mm;padding:' + pt + 'mm ' + pr2 + 'mm ' + pb + 'mm ' + pl + 'mm';
         const extraCopia = copias[pr.id] > 1 ? (pr.id === 'mol' ? (k === 0 ? ' · amostra' : ' · contraprova') : ' · ' + (k + 1) + '/' + copias[pr.id]) : '';
         if (modo === 'so-num') {
-          html += '<div class="etq so-num" style="' + estilo + '"><div class="faixa" style="background:' + pr.cor + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
+          html += '<div class="etq so-num" style="' + estilo + '"><div class="faixa" style="background:' + corDe(pr, p) + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
             '<div class="corpo"><div class="num">' + MBS.pad(p.seq) + '</div></div></div>';
           continue;
         }
         const temCoord = mostraCoord && p.lat != null && p.lon != null;
         html += '<div class="etq' + (larga ? ' larga' : '') + '" style="' + estilo + '">' +
-          '<div class="faixa" style="background:' + pr.cor + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
+          '<div class="faixa" style="background:' + corDe(pr, p) + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
           '<div class="corpo">' +
             '<div class="t1">' + MBS.esc(MBS.rotulo(pr)) + ' · ' + MBS.esc(pr.massa) + extraCopia + '</div>' +
             '<div class="meio"><div>' +
