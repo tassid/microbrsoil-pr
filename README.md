@@ -10,14 +10,14 @@ Site: https://tassid.github.io/microbrsoil-pr/
 1. `index.html` mostra os lotes, quantos pontos já têm coordenada e o status de cada envio.
 2. `lote.html?id=CAZ001-001` mostra o mapa, a tabela de pontos (editável) e o envio por destino, com o prazo ideal de 7 dias para enzimas e respiração.
 3. `etiquetas.html?lote=CAZ001-001` gera as folhas A4 de etiquetas, uma cor por destino, com número grande, código completo e QR que abre o ponto no site.
-5. `planejar.html?lote=CAZ001-001` (aba Zigue-zague) calcula os pontos de lavoura em zigue-zague a partir do ponto de coleta, com a distância entre pontos, a direção e o número de faixas ajustáveis no mapa. As coordenadas geradas ficam marcadas como aproximadas (`"aprox": true`) até serem trocadas pelas reais.
+5. `planejar.html?lote=CAZ001-001` (aba Transectos) calcula os pontos em linha reta: lavoura com 10 pontos em 200 m (um a cada 20 m) e mata com 10 pontos em 250 m (um a cada 25 m, após 10 m de borda), conforme o Direcionamento Operacional de Coletas. As coordenadas geradas ficam marcadas como aproximadas (`"aprox": true`) até serem trocadas pelas reais.
 4. `coordenadas.html?lote=CAZ001-001` preenche latitude e longitude pelas fotos do celular (lê o GPS gravado na foto), pelo GPS no campo ou colando uma lista.
 
 ## Código das amostras
 
 `MBS-PR-SOJ-{propriedade}-{coleta}-{ambiente}{nº}` → `MBS-PR-SOJ-CAZ001-001-L07`
 
-MBS-PR-SOJ vem no início de todos os códigos. CAZ001 é a propriedade (sigla da cidade + número da propriedade) e 001 é a coleta naquela propriedade, então uma segunda visita à mesma propriedade vira CAZ001-002. Cada coleta é um lote no site. L é lavoura e M é mata. O número é contínuo dentro do lote (L01 a L20, M21 a M30), então o número sozinho identifica a amostra no lote, como a ESALQ pede na frente do saquinho.
+MBS-PR-SOJ vem no início de todos os códigos. CAZ001 é a propriedade (sigla da cidade + número da propriedade) e 001 é a coleta naquela propriedade, então uma segunda visita à mesma propriedade vira CAZ001-002. Cada coleta é um lote no site. L é lavoura e M é mata. O número é contínuo dentro do lote (L01 a L10, M11 a M20), então o número sozinho identifica a amostra no lote, como a ESALQ pede na frente do saquinho.
 
 ## Como atualizar
 

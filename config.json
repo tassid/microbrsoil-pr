@@ -5,7 +5,7 @@
   "codigo": {
     "prefixo": "MBS-PR-SOJ",
     "modelo": "{prefixo}-{propriedade}-{coleta}-{amb}{seq}",
-    "explicacao": "MBS = MicroBRSoil; PR = Paraná; SOJ = soja; propriedade = sigla da cidade + número da propriedade nela (CAZ001); coleta = número da coleta naquela propriedade (001, 002...); amb = L (lavoura) ou M (mata); seq = número do ponto na coleta, contínuo entre lavoura e mata (L01 a L20, M21 a M30)."
+    "explicacao": "MBS = MicroBRSoil; PR = Paraná; SOJ = soja; propriedade = sigla da cidade + número da propriedade nela (CAZ001); coleta = número da coleta naquela propriedade (001, 002...); amb = L (lavoura) ou M (mata); seq = número do ponto na coleta, contínuo entre lavoura e mata (L01 a L10, M11 a M20)."
   },
   "ambientes": {
     "L": {
@@ -128,9 +128,10 @@
   "campo": {
     "passos": [
       "Marcar os pontos com as bandeirinhas antes de começar.",
-      "Lavoura: {L} pontos, percorrendo a área em zigue-zague em 50 m.",
-      "Em cada ponto de lavoura, coletar 4 subpontos de 0 a 10 cm e juntar numa amostra só.",
-      "Mata: {M} pontos em mata prístina, também de 0 a 10 cm.",
+      "Lavoura: {L} pontos (10 repetições biológicas por cultivar) num transecto reto de 200 m, um ponto a cada 20 m.",
+      "Mata (vegetação nativa): {M} pontos num transecto reto de 250 m, um ponto a cada 25 m, começando depois dos 10 m de borda.",
+      "Em cada ponto, 4 subamostras de 0 a 10 cm, perto das raízes, nos cantos de um retângulo de 60 × 30 cm, misturadas numa amostra composta.",
+      "Alternar entre a direita e a esquerda do transecto de um ponto para o outro.",
       "Georreferenciar todos os pontos (obrigatório): foto no celular com a localização ligada em cada ponto. As coordenadas entram pela aba Coordenadas.",
       "Guardar as amostras no isopor com gelo durante o dia e na geladeira no fim do dia."
     ],
@@ -153,5 +154,21 @@
     "preparo": "",
     "conservacao": "Isopor com gelo",
     "cor": null
+  },
+  "transectos": {
+    "L": {
+      "nome": "Lavoura",
+      "comprimento": 200,
+      "intervalo": 20,
+      "borda": 0,
+      "pontos": 10
+    },
+    "M": {
+      "nome": "Mata",
+      "comprimento": 250,
+      "intervalo": 25,
+      "borda": 10,
+      "pontos": 10
+    }
   }
 }

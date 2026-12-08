@@ -161,83 +161,33 @@ const MBS = (() => {
     return null;
   }
 
-  // ----- Pontos em zigue-zague solto dentro de uma área desenhada -----
-  // Faixas paralelas à direção escolhida cobrem a área; os pontos são distribuídos ao longo
-  // do caminho em serpentina, alternando para um lado e outro (zigue-zague) com uma variação
-  // aleatória pequena e fixa, sempre a uma distância mínima da borda do talhão.
-  function zigueArea(poly, n, inicio, pr) {
-    const lat0 = poly.reduce((s, c) => s + c[0], 0) / poly.length, lon0 = poly.reduce((s, c) => s + c[1], 0) / poly.length;
-    const kx = R_TERRA * Math.PI / 180 * Math.cos(rad(lat0)), ky = R_TERRA * Math.PI / 180;
-    const toXY = c => [(c[1] - lon0) * kx, (c[0] - lat0) * ky];
-    const toLL = q => [+(lat0 + q[1] / ky).toFixed(7), +(lon0 + q[0] / kx).toFixed(7)];
-    const P = poly.map(toXY);
-    const t = rad(pr.rumo), u = [Math.sin(t), Math.cos(t)], v = [Math.cos(t), -Math.sin(t)];
-    const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
-    const dentro = q => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-      const a = P[i], b = P[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-    const distBorda = q => { let m = Infinity; for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-      const a = P[j], b = P[i], ab = [b[0] - a[0], b[1] - a[1]], L2 = dot(ab, ab) || 1;
-      const k = Math.max(0, Math.min(1, ((q[0] - a[0]) * ab[0] + (q[1] - a[1]) * ab[1]) / L2));
-      m = Math.min(m, Math.hypot(q[0] - a[0] - k * ab[0], q[1] - a[1] - k * ab[1])); } return m; };
-    const ok = q => dentro(q) && distBorda(q) >= pr.borda;
-    const vs = P.map(q => dot(q, v)), vmin = Math.min(...vs), vmax = Math.max(...vs);
-    function faixasEm(g) {
-      const rows = [];
-      for (let c = vmin + g / 2; c < vmax; c += g) {
-        const us = [];
-        for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
-          const a = P[j], b = P[i], va = dot(a, v) - c, vb = dot(b, v) - c;
-          if ((va > 0) !== (vb > 0)) { const k = va / (va - vb); us.push(dot([a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1])], u)); }
-        }
-        if (us.length < 2) continue;
-        const a0 = Math.min(...us) + pr.borda, a1 = Math.max(...us) - pr.borda;
-        if (a1 - a0 < 5) continue;
-        rows.push([c, a0, a1]);
-      }
-      return rows;
-    }
-    // área (shoelace) para o modo espalhado
-    let A = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) A += (P[j][0] + P[i][0]) * (P[j][1] - P[i][1]);
-    A = Math.abs(A) / 2;
-    const ini = inicio ? toXY(inicio) : null;
-    const vIni = ini ? dot(ini, v) : vmin;
-    const sobe = (vIni - vmin) <= (vmax - vIni);
-    const g = pr.espalhar ? Math.max(20, Math.sqrt(A / n)) : Math.max(pr.espaco * 1.2, pr.largura + 10);
-    let rows = faixasEm(g);
-    rows.sort((r1, r2) => sobe ? r1[0] - r2[0] : r2[0] - r1[0]);
-    if (!pr.espalhar && ini) rows = rows.filter(r => sobe ? r[0] >= vIni - g / 2 - 1e-6 : r[0] <= vIni + g / 2 + 1e-6);
-    if (!rows.length) return [];
-    // primeira faixa: no modo padrão sai do ponto de coleta para a ponta mais distante;
-    // no espalhado, começa pela ponta mais perto do início
-    const u0 = ini ? Math.max(rows[0][1], Math.min(rows[0][2], dot(ini, u))) : rows[0][1];
-    const paraMax = pr.espalhar ? Math.abs(u0 - rows[0][1]) <= Math.abs(u0 - rows[0][2]) : (rows[0][2] - u0) >= (u0 - rows[0][1]);
-    let path = rows.map((r, i) => ((i % 2 === 0) === paraMax) ? [[r[1], r[0]], [r[2], r[0]]] : [[r[2], r[0]], [r[1], r[0]]]);
-    if (!pr.espalhar && ini && dentro(ini)) path[0][0] = [dot(ini, u), dot(ini, v)];
-    path = path.flat().map(([aa, c]) => [aa * u[0] + c * v[0], aa * u[1] + c * v[1]]);
-    const seg = []; let L = 0;
-    for (let i = 1; i < path.length; i++) { const d = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); seg.push([L, d, path[i - 1], path[i]]); L += d; }
-    if (!seg.length) return [];
-    const passo = pr.espalhar ? L / (n - 1) : Math.min(pr.espaco, L / (n - 1));
-    let semente = 7;
-    const rnd = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647 - .5; };
+  // ----- Transecto em linha reta (protocolo de coleta) -----
+  // n pontos no meio de cada trecho de "intervalo" metros, começando depois de "borda" metros
+  // a partir do início, na direção "rumo". Lavoura: 200 m, a cada 20 m. Mata: 250 m, a cada 25 m, após 10 m de borda.
+  function transecto(inicio, rumoGraus, n, intervalo, borda) {
     const out = [];
-    for (let i = 0; i < n; i++) {
-      const alvo = Math.min(L, i * passo);
-      const sg = seg.find(x => alvo <= x[0] + x[1] + 1e-6) || seg[seg.length - 1];
-      const k = sg[1] ? (alvo - sg[0]) / sg[1] : 0;
-      const base = [sg[2][0] + k * (sg[3][0] - sg[2][0]), sg[2][1] + k * (sg[3][1] - sg[2][1])];
-      const dir = [(sg[3][0] - sg[2][0]) / (sg[1] || 1), (sg[3][1] - sg[2][1]) / (sg[1] || 1)], perp = [-dir[1], dir[0]];
-      let q = base;
-      for (let tent = 0; tent < 12; tent++) {
-        const f = 1 - tent / 12;
-        const lado = (i % 2 ? 1 : -1) * pr.largura / 2 * f + rnd() * 2 * pr.variacao * f;
-        const cand = [base[0] + perp[0] * lado + dir[0] * rnd() * pr.variacao * f, base[1] + perp[1] * lado + dir[1] * rnd() * pr.variacao * f];
-        if (ok(cand)) { q = cand; break; }
-      }
-      out.push(toLL(q));
-    }
-    if (inicio && pr.fixar_inicio && dentro(toXY(inicio))) out[0] = [inicio[0], inicio[1]];
+    for (let k = 0; k < n; k++) out.push(destino(inicio[0], inicio[1], rumoGraus, (borda || 0) + intervalo * (k + 0.5)));
     return out;
+  }
+  function dentroPoligono(poly, c) {
+    let d = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a[0] > c[0]) !== (b[0] > c[0]) && c[1] < (b[1] - a[1]) * (c[0] - a[0]) / (b[0] - a[0]) + a[1]) d = !d;
+    }
+    return d;
+  }
+  // Escolhe a direção (de 5 em 5 graus) em que todos os pontos caem dentro da área, o mais longe possível da borda
+  function melhorRumo(poly, inicio, n, intervalo, borda, preferido) {
+    let melhor = null;
+    for (let r = 0; r < 360; r += 5) {
+      const pts = transecto(inicio, r, n, intervalo, borda);
+      if (!pts.every(c => dentroPoligono(poly, c))) continue;
+      const folga = Math.min(...pts.map(c => Math.min(...poly.map(v => distM(c, v)))));
+      const pena = preferido == null ? 0 : Math.abs(((r - preferido + 540) % 360) - 180) / 1000;
+      if (!melhor || folga - pena > melhor.f) melhor = { r, f: folga - pena };
+    }
+    return melhor ? melhor.r : null;
   }
   // Direção do maior comprimento da área (para começar com faixas ao longo dela)
   function rumoArea(poly) {
@@ -324,5 +274,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, zigueArea, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
+    codigo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, transecto, dentroPoligono, melhorRumo, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
 })();

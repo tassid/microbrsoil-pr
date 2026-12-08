@@ -11,7 +11,7 @@
   "hora": "08:30",
   "coleta_status": "agendada",
   "equipe": "Tassiane Anzolin",
-  "protocolo_campo": "Zigue-zague em 50 m, 4 subpontos por amostra, 0 a 10 cm",
+  "protocolo_campo": "Transecto reto: lavoura 200 m com ponto a cada 20 m; mata 250 m com ponto a cada 25 m após 10 m de borda; 4 subamostras de 0 a 10 cm (retângulo de 60 × 30 cm), alternando direita e esquerda",
   "referencias": {
     "propriedade": {
       "lat": -24.813417,
@@ -19,7 +19,7 @@
     }
   },
   "ambientes": {
-    "L": 20,
+    "L": 10,
     "M": 10
   },
   "pontos": [
@@ -105,7 +105,7 @@
     },
     {
       "seq": 11,
-      "amb": "L",
+      "amb": "M",
       "lat": null,
       "lon": null,
       "hora": null,
@@ -113,7 +113,7 @@
     },
     {
       "seq": 12,
-      "amb": "L",
+      "amb": "M",
       "lat": null,
       "lon": null,
       "hora": null,
@@ -121,7 +121,7 @@
     },
     {
       "seq": 13,
-      "amb": "L",
+      "amb": "M",
       "lat": null,
       "lon": null,
       "hora": null,
@@ -129,7 +129,7 @@
     },
     {
       "seq": 14,
-      "amb": "L",
+      "amb": "M",
       "lat": null,
       "lon": null,
       "hora": null,
@@ -137,7 +137,7 @@
     },
     {
       "seq": 15,
-      "amb": "L",
+      "amb": "M",
       "lat": null,
       "lon": null,
       "hora": null,
@@ -145,7 +145,7 @@
     },
     {
       "seq": 16,
-      "amb": "L",
+      "amb": "M",
       "lat": null,
       "lon": null,
       "hora": null,
@@ -153,7 +153,7 @@
     },
     {
       "seq": 17,
-      "amb": "L",
+      "amb": "M",
       "lat": null,
       "lon": null,
       "hora": null,
@@ -161,7 +161,7 @@
     },
     {
       "seq": 18,
-      "amb": "L",
+      "amb": "M",
       "lat": null,
       "lon": null,
       "hora": null,
@@ -169,7 +169,7 @@
     },
     {
       "seq": 19,
-      "amb": "L",
+      "amb": "M",
       "lat": null,
       "lon": null,
       "hora": null,
@@ -177,86 +177,6 @@
     },
     {
       "seq": 20,
-      "amb": "L",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 21,
-      "amb": "M",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 22,
-      "amb": "M",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 23,
-      "amb": "M",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 24,
-      "amb": "M",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 25,
-      "amb": "M",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 26,
-      "amb": "M",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 27,
-      "amb": "M",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 28,
-      "amb": "M",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 29,
-      "amb": "M",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
-    },
-    {
-      "seq": 30,
       "amb": "M",
       "lat": null,
       "lon": null,

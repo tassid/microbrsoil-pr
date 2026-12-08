@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=17">
+<link rel="stylesheet" href="assets/style.css?v=18">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -17,7 +17,7 @@
     <a id="lnk-etq" href="etiquetas.html">Etiquetas</a>
     <a href="caixa.html">Caixas</a>
     <a id="lnk-coord" href="coordenadas.html">Coordenadas</a>
-    <a href="planejar.html">Zigue-zague</a>
+    <a href="planejar.html">Transectos</a>
   </nav>
 </header>
 <main>
@@ -45,7 +45,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=17"></script>
+<script src="assets/app.js?v=18"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -72,7 +72,7 @@
       '</select></label> <span class="pequeno">Etapa no quadro: <strong>' + ((MBS.ETAPAS.find(e => e.id === MBS.etapaLote(cfg, l)) || { nome: 'Cancelada' }).nome) + '</strong></span></div>' +
     '<div class="acoes"><a class="btn" href="etiquetas.html?lote=' + l.id + '&tipo=campo">Etiquetas dos sacos de campo (1 kg)</a>' +
     '<a class="btn" href="etiquetas.html?lote=' + l.id + '">Etiquetas dos saquinhos de envio</a>' +
-    '<a class="btn secundario" href="planejar.html?lote=' + encodeURIComponent(l.id) + '">Planejar zigue-zague da lavoura</a></div>';
+    '<a class="btn secundario" href="planejar.html?lote=' + encodeURIComponent(l.id) + '">Planejar transectos</a></div>';
 
   document.getElementById('coleta-status').onchange = e => {
     l.coleta_status = e.target.value;
@@ -169,7 +169,7 @@
     if (todos.length) mapa.fitBounds(todos, { padding: [30, 30], maxZoom: 18 });
     else mapa.setView([-25.15, -53.85], 11);
     document.getElementById('mapa-nota').textContent = pts.length
-      ? pts.length + ' pontos no mapa. Marrom = lavoura, verde = mata. Pontos claros com borda tracejada são aproximados (planejamento do zigue-zague).'
+      ? pts.length + ' pontos no mapa. Marrom = lavoura, verde = mata. Pontos claros com borda tracejada são aproximados (planejamento dos transectos).'
       : 'Nenhum ponto com coordenada ainda. Use a aba Coordenadas para importar das fotos do celular.';
   }
   desenharMapa();
@@ -182,7 +182,7 @@
         '<td><strong>' + MBS.pad(p.seq) + '</strong></td>' +
         '<td class="mono">' + MBS.codigo(cfg, l, p) + '</td>' +
         '<td><span class="cor" style="background:' + cfg.ambientes[p.amb].cor + '"></span>' + cfg.ambientes[p.amb].nome +
-          (p.aprox ? ' <span class="pill" style="background:#8a979b" title="Calculada no planejamento do zigue-zague">aprox.</span>' : '') + '</td>' +
+          (p.aprox ? ' <span class="pill" style="background:#8a979b" title="Calculada no planejamento dos transectos">aprox.</span>' : '') + '</td>' +
         '<td><input class="num mono" data-i="' + i + '" data-c="lat" value="' + MBS.coord(p.lat) + '" placeholder="-25.123456"></td>' +
         '<td><input class="num mono" data-i="' + i + '" data-c="lon" value="' + MBS.coord(p.lon) + '" placeholder="-53.123456"></td>' +
         '<td class="opc"><input style="width:80px" data-i="' + i + '" data-c="hora" value="' + MBS.esc(p.hora || '') + '" placeholder="16:30"></td>' +
