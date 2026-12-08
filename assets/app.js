@@ -249,6 +249,37 @@ const MBS = (() => {
     return Math.round((90 - deg(ang) + 360) % 180);
   }
 
+  // ----- Etapa do lote no quadro -----
+  // coleta: "agendada" | "realizada" | "cancelada" (sem o campo: data no futuro = agendada)
+  function statusColeta(l) {
+    if (l.coleta_status) return l.coleta_status;
+    return l.data > hojeISO() ? 'agendada' : 'realizada';
+  }
+  const ETAPAS = [
+    { id: 'agendada', nome: 'Agendada' },
+    { id: 'coletada', nome: 'Coletada' },
+    { id: 'aguardando', nome: 'Aguardando envio' },
+    { id: 'enviado', nome: 'Enviado' },
+    { id: 'recebido', nome: 'Recebido' }
+  ];
+  function etapaLote(cfg, l) {
+    const sc = statusColeta(l);
+    if (sc === 'cancelada') return 'cancelada';
+    if (sc === 'agendada') return 'agendada';
+    const st = cfg.protocolos.filter(p => p.ativo).map(p => ((l.envios || {})[p.id] || {}).status || 'pendente');
+    if (st.length && st.every(s => s === 'recebido')) return 'recebido';
+    if (st.some(s => s === 'enviado' || s === 'recebido')) return 'enviado';
+    if (st.some(s => s === 'preparado')) return 'aguardando';
+    return 'coletada';
+  }
+  const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  function diaSemana(iso) { return DIAS[new Date(iso + 'T12:00:00').getDay()]; }
+  function quando(iso) {
+    const d = diasEntre(hojeISO(), iso);
+    if (d === 0) return 'hoje'; if (d === 1) return 'amanhã'; if (d === -1) return 'ontem';
+    return d > 0 ? 'em ' + d + ' dias' : 'há ' + (-d) + ' dias';
+  }
+
   function param(nome) { return new URLSearchParams(location.search).get(nome); }
 
   function esc(s) {
@@ -293,5 +324,5 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, zigueArea, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
+    codigo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, zigueArea, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink };
 })();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MicroBRSoil PR · Lotes de coleta</title>
-<link rel="stylesheet" href="assets/style.css?v=16">
+<link rel="stylesheet" href="assets/style.css?v=17">
 </head>
 <body>
 <header class="topo">
@@ -19,16 +19,19 @@
     <a href="planejar.html">Zigue-zague</a>
   </nav>
 </header>
-<main>
+<main class="largo">
+  <div id="aviso"></div>
   <h2>Lotes</h2>
-  <div id="lotes" class="grade"></div>
+  <div id="resumo-semana" class="meta" style="margin:-4px 0 12px"></div>
+  <div id="lotes" class="quadro"></div>
+  <div id="canceladas" class="canceladas"></div>
 
   <a class="cartao" href="protocolo.html" style="display:block;text-decoration:none;color:inherit;margin-top:18px">
     <strong>Coleta e envio</strong>
     <div class="meta">Esquema de coleta no campo, separação de cada ponto nos saquinhos, mapa do envio e endereços</div>
   </a>
 </main>
-<script src="assets/app.js?v=16"></script>
+<script src="assets/app.js?v=17"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -36,26 +39,70 @@
   const lotes = await Promise.all(ids.map(MBS.lote));
   const ativos = cfg.protocolos.filter(p => p.ativo);
 
-  // Cartões dos lotes
-  document.getElementById('lotes').innerHTML = lotes.map(l => {
-    const c = MBS.resumoCoords(l);
-    const pills = ativos.map(p => {
+  // ----- Quadro (kanban) -----
+  const hoje = MBS.hojeISO();
+  function prazoTxt(l) {
+    // envio com prazo (ex.: ESALQ 7 dias) ainda não despachado
+    const out = [];
+    ativos.filter(p => p.prazo_dias).forEach(p => {
+      const e = (l.envios || {})[p.id] || {};
+      if (e.status === 'enviado' || e.status === 'recebido') return;
+      const lim = MBS.somaDias(l.data, p.prazo_dias), resta = MBS.diasEntre(hoje, lim);
+      if (resta < 0) out.push('<div class="alerta">' + MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + ': prazo passou há ' + (-resta) + ' dia(s)</div>');
+      else out.push('<div class="' + (resta <= 2 ? 'atencao' : 'meta') + '" style="margin-top:5px">' + MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + ': enviar até ' + MBS.dataBR(lim).slice(0, 5) + ' (' + MBS.quando(lim) + ')</div>');
+    });
+    return out.join('');
+  }
+  function cartao(l) {
+    const et = MBS.etapaLote(cfg, l), c = MBS.resumoCoords(l);
+    const chips = et === 'agendada' ? '' : '<div class="chips">' + ativos.map(p => {
       const e = (l.envios || {})[p.id] || { status: 'pendente' };
-      return '<span class="pill ' + e.status + '" title="' + MBS.esc(p.destino + ' · ' + p.analise) + '">' +
-        MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + ': ' + e.status + '</span>';
-    }).join(' ');
-    return '<div class="cartao lote-card"><a href="lote.html?id=' + l.id + '">' +
-      '<h3>' + MBS.esc(l.id) + ' · ' + MBS.esc(l.cidade) + '</h3>' +
-      '<div class="meta">Propriedade ' + MBS.esc(MBS.propId(l)) + ' · coleta ' + MBS.pad(MBS.coletaNum(l), 3) + '</div>' +
-      (l.cultivar ? '<div class="meta">Cultivar ' + MBS.esc(l.cultivar) + '</div>' : '') +
-      '<div class="meta">' + MBS.dataBR(l.data) + ' às ' + MBS.esc(l.hora) + ' · ' +
-      (l.ambientes.L || 0) + ' lavoura + ' + (l.ambientes.M || 0) + ' mata</div>' +
-      '<div class="meta" style="margin:8px 0 4px">Coordenadas: ' + c.com + ' de ' + c.total + '</div>' +
-      '<div class="barra"><span style="width:' + (100 * c.com / c.total) + '%"></span></div>' +
-      '<div style="margin-top:10px;display:flex;gap:4px;flex-wrap:wrap">' + pills + '</div>' +
-      (l._local ? '<div class="pequeno" style="margin-top:8px">Com alterações locais não publicadas</div>' : '') +
-      '</a>' + ativos.map(p => { const e = (l.envios || {})[p.id]; return e && e.rastreio ? '<div class="pequeno" style="margin-top:6px">' + MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + ': ' + MBS.linkRastreio(e.rastreio) + '</div>' : ''; }).join('') + '</div>';
-  }).join('');
+      return '<span class="pill ' + e.status + '" title="' + MBS.esc(p.destino + ' · ' + p.analise + ': ' + e.status) + '">' + MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + '</span>';
+    }).join('') + '</div>';
+    const rastreios = ativos.map(p => { const e = (l.envios || {})[p.id]; return e && e.rastreio && e.status === 'enviado' ? '<div class="pequeno" style="margin-top:4px">' + MBS.linkRastreio(e.rastreio) + '</div>' : ''; }).join('');
+    const acoes = [];
+    if (et === 'agendada') {
+      acoes.push('<a class="btn secundario" href="etiquetas.html?lote=' + encodeURIComponent(l.id) + '&tipo=campo">Etiquetas de campo</a>');
+      acoes.push('<button data-coletada="' + l.id + '">Marcar como coletada</button>');
+    } else if (et === 'coletada' || et === 'aguardando') {
+      acoes.push('<a class="btn secundario" href="etiquetas.html?lote=' + encodeURIComponent(l.id) + '">Etiquetas de envio</a>');
+      if (c.com < c.total || l.pontos.some(p => p.aprox)) acoes.push('<a class="btn secundario" href="coordenadas.html?lote=' + encodeURIComponent(l.id) + '">Coordenadas</a>');
+    }
+    return '<div class="kcard' + (l.data === hoje && et === 'agendada' ? ' hoje' : '') + '" style="border-left-color:' + (et === 'agendada' ? '#8a979b' : 'var(--verde)') + '">' +
+      '<a class="tit" href="lote.html?id=' + encodeURIComponent(l.id) + '">' + MBS.esc(l.cidade) + ' <span class="pequeno" style="font-weight:400">' + MBS.esc(l.id) + '</span></a>' +
+      '<div class="meta">' + MBS.diaSemana(l.data) + ', ' + MBS.dataBR(l.data).slice(0, 5) + ' às ' + MBS.esc(l.hora) + ' · <strong>' + MBS.quando(l.data) + '</strong></div>' +
+      (et !== 'agendada' ? '<div class="meta">Coordenadas ' + c.com + '/' + c.total + (l.pontos.some(p => p.aprox && p.lat != null) ? ' (com aproximadas)' : '') + '</div>' : '') +
+      chips + (et === 'agendada' ? '' : prazoTxt(l)) + rastreios +
+      (l._local ? '<div class="pequeno" style="margin-top:4px">Alterações só neste navegador</div>' : '') +
+      (acoes.length ? '<div class="acoes">' + acoes.join('') + '</div>' : '') + '</div>';
+  }
+  function desenhar() {
+    const ord = lotes.slice().sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
+    document.getElementById('lotes').innerHTML = MBS.ETAPAS.map(et => {
+      const ls = ord.filter(l => MBS.etapaLote(cfg, l) === et.id);
+      return '<div class="coluna"><h3>' + et.nome + '<span class="n">' + ls.length + '</span></h3>' +
+        (ls.length ? ls.map(cartao).join('') : '<div class="pequeno" style="padding:6px">Nenhum lote</div>') + '</div>';
+    }).join('');
+    const canc = ord.filter(l => MBS.etapaLote(cfg, l) === 'cancelada');
+    document.getElementById('canceladas').innerHTML = canc.length ? '<details><summary class="pequeno">' + canc.length + ' coleta(s) cancelada(s)</summary><div class="grade" style="margin-top:8px">' + canc.map(cartao).join('') + '</div></details>' : '';
+    const prox = ord.find(l => MBS.etapaLote(cfg, l) === 'agendada');
+    const ag = ord.filter(l => MBS.etapaLote(cfg, l) === 'agendada').length;
+    document.getElementById('resumo-semana').innerHTML = prox ? 'Próxima coleta: <strong>' + MBS.esc(prox.cidade) + '</strong>, ' + MBS.diaSemana(prox.data) + ' ' + MBS.dataBR(prox.data).slice(0, 5) + ' às ' + MBS.esc(prox.hora) + ' (' + MBS.quando(prox.data) + ') · ' + ag + ' agendada(s)' : 'Nenhuma coleta agendada.';
+    document.querySelectorAll('[data-coletada]').forEach(b => b.onclick = () => {
+      const l = lotes.find(x => x.id === b.dataset.coletada);
+      if (!confirm('Marcar a coleta de ' + l.cidade + ' (' + l.id + ') como feita?')) return;
+      l.coleta_status = 'realizada';
+      if (MBS.salvarLocal(l)) { l._local = true; mostrarAviso(); desenhar(); }
+    });
+  }
+  function mostrarAviso() {
+    const loc = lotes.filter(l => l._local);
+    const av = document.getElementById('aviso');
+    av.innerHTML = loc.length ? '<div class="aviso"><strong>' + loc.length + ' lote(s) com alterações só neste navegador.</strong> Abra cada um para baixar o JSON e publicar, ou me mande as mudanças por aqui. ' +
+      loc.map(l => '<a class="btn secundario" href="lote.html?id=' + encodeURIComponent(l.id) + '">' + MBS.esc(l.id) + '</a>').join(' ') + '</div>' : '';
+  }
+  mostrarAviso();
+  desenhar();
 
 })().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
 </script>

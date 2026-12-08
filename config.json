@@ -50,7 +50,7 @@
       "preparo": "Peneirado",
       "conservacao": "Refrigerado até o despacho",
       "embalagem": "Isopor",
-      "prazo_dias": 7,
+      "prazo_dias": null,
       "cor": "#2f8a5a",
       "obs": "Se não for possível peneirar, confirmar com a Janaína quanto a mais enviar. Podem esperar e ir juntas na próxima semana."
     },

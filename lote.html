@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=16">
+<link rel="stylesheet" href="assets/style.css?v=17">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -45,7 +45,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=16"></script>
+<script src="assets/app.js?v=17"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -67,9 +67,17 @@
     '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
     '<div class="meta">Coordenadas registradas: <strong>' + c.com + ' de ' + c.total + '</strong>' + (nAprox ? ' (' + nAprox + ' aproximadas)' : '') +
     (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +
+    '<div class="linha-form"><label class="pequeno">Coleta <select id="coleta-status">' +
+      [['agendada', 'Agendada'], ['realizada', 'Realizada'], ['cancelada', 'Cancelada']].map(([v, t]) => '<option value="' + v + '"' + (MBS.statusColeta(l) === v ? ' selected' : '') + '>' + t + '</option>').join('') +
+      '</select></label> <span class="pequeno">Etapa no quadro: <strong>' + ((MBS.ETAPAS.find(e => e.id === MBS.etapaLote(cfg, l)) || { nome: 'Cancelada' }).nome) + '</strong></span></div>' +
     '<div class="acoes"><a class="btn" href="etiquetas.html?lote=' + l.id + '&tipo=campo">Etiquetas dos sacos de campo (1 kg)</a>' +
     '<a class="btn" href="etiquetas.html?lote=' + l.id + '">Etiquetas dos saquinhos de envio</a>' +
     '<a class="btn secundario" href="planejar.html?lote=' + encodeURIComponent(l.id) + '">Planejar zigue-zague da lavoura</a></div>';
+
+  document.getElementById('coleta-status').onchange = e => {
+    l.coleta_status = e.target.value;
+    if (MBS.salvarLocal(l)) { l._local = true; location.reload(); }
+  };
 
   // ----- Produtor (privado) -----
   const veioDoLink = MBS.importarPrivadoDoLink(l.id);

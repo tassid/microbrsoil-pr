@@ -87,3 +87,22 @@ button:disabled { opacity: .5; cursor: default; }
 .fluxo .destino .endereco { font-size: .7rem; }
 .enderecos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .enderecos .endereco { font-size: .88rem; color: var(--texto); }
+
+/* Quadro de lotes (kanban) */
+main.largo { max-width: 1400px; }
+.quadro { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+.coluna { background: #e6eeee; border-radius: 12px; padding: 10px; min-height: 120px; }
+.coluna > h3 { margin: 2px 4px 10px; font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; color: var(--escuro); display: flex; justify-content: space-between; }
+.coluna > h3 .n { background: #fff; border-radius: 99px; padding: 0 8px; font-size: .78rem; }
+.kcard { background: #fff; border-radius: 10px; padding: 10px 11px; margin-bottom: 9px; box-shadow: 0 1px 2px rgba(0,0,0,.07); font-size: .85rem; border-left: 4px solid var(--verde); }
+.kcard a.tit { color: inherit; text-decoration: none; font-weight: 700; font-size: .95rem; display: block; }
+.kcard .meta { font-size: .8rem; }
+.kcard .chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 7px; }
+.kcard .chips .pill { font-size: .68rem; padding: 1px 7px; }
+.kcard .acoes { margin: 8px 0 0; gap: 6px; }
+.kcard .acoes button, .kcard .acoes .btn { font-size: .76rem; padding: 4px 9px; }
+.kcard.hoje { border-left-color: #e8590c; }
+.kcard .alerta { color: var(--alerta); font-weight: 600; font-size: .78rem; margin-top: 5px; }
+.kcard .atencao { color: var(--atencao); font-weight: 600; font-size: .78rem; margin-top: 5px; }
+.canceladas { margin-top: 14px; }
+@media (max-width: 900px) { .quadro { grid-template-columns: repeat(5, 78vw); scroll-snap-type: x mandatory; } .coluna { scroll-snap-align: start; } }
