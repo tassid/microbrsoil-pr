@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zigue-zague · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
   .plano { display: grid; grid-template-columns: 320px 1fr; gap: 14px; align-items: start; }
@@ -75,7 +75,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=12"></script>
+<script src="assets/app.js?v=13"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -182,13 +182,14 @@
     $('aviso').innerHTML = ''; MBS.bannerLocal(l, $('aviso'));
     const ref = l.referencias || {};
     const z = Object.assign({}, PADRAO, l.zigue || {});
-    $('inicio').value = ref.lavoura ? ref.lavoura.lat + ', ' + ref.lavoura.lon : '';
+    const iniRef = ref.lavoura || ref.propriedade;
+    $('inicio').value = iniRef ? iniRef.lat + ', ' + iniRef.lon : '';
     $('mata').value = ref.mata ? ref.mata.lat + ', ' + ref.mata.lon : '';
     area = (ref.area_lavoura || []).map(c => [c[0], c[1]]); desenhando = false; desenharArea();
     $('modo').value = z.modo || 'area'; $('borda').value = z.borda; $('variacao').value = z.variacao;
     $('rumo').value = z.rumo; $('espaco').value = z.espaco; $('largura').value = z.largura;
     $('porfaixa').value = z.por_faixa; $('entre').value = z.entre_faixas; $('lado').value = z.lado;
-    if (!ref.lavoura) mapa.setView([-25.15, -53.85], 12);
+    if (!iniRef) mapa.setView([-25.15, -53.85], 12);
     calcular(true);
   }
   $('lote').onchange = carregar;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -45,7 +45,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=12"></script>
+<script src="assets/app.js?v=13"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -149,7 +149,7 @@
     const refs = l.referencias || {};
     const extras = [];
     if (refs.area_lavoura && refs.area_lavoura.length >= 3) { L.polygon(refs.area_lavoura, { color: '#e03131', weight: 2, fill: false }).bindTooltip('Área da lavoura').addTo(camada); extras.push(...refs.area_lavoura); }
-    [['lavoura', 'L', 'Ponto de coleta da lavoura'], ['mata', 'M', 'Ponto de referência da mata']].forEach(([k, a, nome]) => {
+    [['propriedade', '', 'Localização da propriedade'], ['lavoura', 'L', 'Ponto de coleta da lavoura'], ['mata', 'M', 'Ponto de referência da mata']].forEach(([k, a, nome]) => {
       const r = refs[k]; if (!r) return;
       L.marker([r.lat, r.lon], { title: nome }).bindPopup(nome + '<br>' + MBS.coord(r.lat) + ', ' + MBS.coord(r.lon)).addTo(camada);
       extras.push([r.lat, r.lon]);
