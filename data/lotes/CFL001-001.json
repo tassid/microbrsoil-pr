@@ -11,7 +11,7 @@
   "hora": "08:30",
   "coleta_status": "agendada",
   "equipe": "Tassiane Anzolin",
-  "protocolo_campo": "Transecto reto: lavoura 200 m com ponto a cada 20 m; mata 250 m com ponto a cada 25 m após 10 m de borda; 4 subamostras de 0 a 10 cm (retângulo de 60 × 30 cm), alternando direita e esquerda",
+  "protocolo_campo": "Zigue-zague ao longo do transecto, alternando direita e esquerda: lavoura 200 m com ponto a cada 20 m; mata 250 m com ponto a cada 25 m após 10 m de borda; 4 subamostras de 0 a 10 cm (retângulo de 60 × 30 cm)",
   "referencias": {
     "propriedade": {
       "lat": -24.583672,

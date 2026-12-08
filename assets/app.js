@@ -161,12 +161,16 @@ const MBS = (() => {
     return null;
   }
 
-  // ----- Transecto em linha reta (protocolo de coleta) -----
+  // ----- Transecto em zigue-zague (protocolo de coleta) -----
   // n pontos no meio de cada trecho de "intervalo" metros, começando depois de "borda" metros
   // a partir do início, na direção "rumo". Lavoura: 200 m, a cada 20 m. Mata: 250 m, a cada 25 m, após 10 m de borda.
-  function transecto(inicio, rumoGraus, n, intervalo, borda) {
+  // Zigue-zague: cada ponto alterna para a esquerda e a direita da linha central, a "lateral" metros dela
+  function transecto(inicio, rumoGraus, n, intervalo, borda, lateral) {
     const out = [];
-    for (let k = 0; k < n; k++) out.push(destino(inicio[0], inicio[1], rumoGraus, (borda || 0) + intervalo * (k + 0.5)));
+    for (let k = 0; k < n; k++) {
+      const c = destino(inicio[0], inicio[1], rumoGraus, (borda || 0) + intervalo * (k + 0.5));
+      out.push(lateral ? destino(c[0], c[1], (rumoGraus + (k % 2 ? 90 : 270)) % 360, lateral) : c);
+    }
     return out;
   }
   function dentroPoligono(poly, c) {
@@ -178,10 +182,10 @@ const MBS = (() => {
     return d;
   }
   // Escolhe a direção (de 5 em 5 graus) em que todos os pontos caem dentro da área, o mais longe possível da borda
-  function melhorRumo(poly, inicio, n, intervalo, borda, preferido) {
+  function melhorRumo(poly, inicio, n, intervalo, borda, preferido, lateral) {
     let melhor = null;
     for (let r = 0; r < 360; r += 5) {
-      const pts = transecto(inicio, r, n, intervalo, borda);
+      const pts = transecto(inicio, r, n, intervalo, borda, lateral);
       if (!pts.every(c => dentroPoligono(poly, c))) continue;
       const folga = Math.min(...pts.map(c => Math.min(...poly.map(v => distM(c, v)))));
       const pena = preferido == null ? 0 : Math.abs(((r - preferido + 540) % 360) - 180) / 1000;

@@ -128,10 +128,10 @@
   "campo": {
     "passos": [
       "Marcar os pontos com as bandeirinhas antes de começar.",
-      "Lavoura: {L} pontos (10 repetições biológicas por cultivar) num transecto reto de 200 m, um ponto a cada 20 m.",
-      "Mata (vegetação nativa): {M} pontos num transecto reto de 250 m, um ponto a cada 25 m, começando depois dos 10 m de borda.",
+      "Lavoura: {L} pontos (10 repetições biológicas por cultivar) em zigue-zague ao longo de um transecto de 200 m, um ponto a cada 20 m.",
+      "Mata (vegetação nativa): {M} pontos em zigue-zague ao longo de um transecto de 250 m, um ponto a cada 25 m, começando depois dos 10 m de borda.",
       "Em cada ponto, 4 subamostras de 0 a 10 cm, perto das raízes, nos cantos de um retângulo de 60 × 30 cm, misturadas numa amostra composta.",
-      "Alternar entre a direita e a esquerda do transecto de um ponto para o outro.",
+      "Zigue-zague: alternar entre a direita e a esquerda da linha do transecto de um ponto para o outro.",
       "Georreferenciar todos os pontos (obrigatório): foto no celular com a localização ligada em cada ponto. As coordenadas entram pela aba Coordenadas.",
       "Guardar as amostras no isopor com gelo durante o dia e na geladeira no fim do dia."
     ],
@@ -161,14 +161,16 @@
       "comprimento": 200,
       "intervalo": 20,
       "borda": 0,
-      "pontos": 10
+      "pontos": 10,
+      "lateral": 10
     },
     "M": {
       "nome": "Mata",
       "comprimento": 250,
       "intervalo": 25,
       "borda": 10,
-      "pontos": 10
+      "pontos": 10,
+      "lateral": 10
     }
   }
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transectos · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=19">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <style>
   .plano { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
@@ -23,7 +23,7 @@
 <body>
 <header class="topo">
   <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
-  <p>Transectos de coleta: lavoura 200 m (ponto a cada 20 m) e mata 250 m (a cada 25 m, após 10 m de borda)</p>
+  <p>Zigue-zague ao longo do transecto: lavoura 200 m (ponto a cada 20 m) e mata 250 m (a cada 25 m, após 10 m de borda), alternando direita e esquerda</p>
   <nav class="abas">
     <a href="index.html">Lotes</a>
     <a href="protocolo.html">Coleta e envio</a>
@@ -45,6 +45,8 @@
         <input type="text" id="iniL" placeholder="-25.1213, -53.8346 ou 25°07'16.6&quot;S 53°50'04.4&quot;W">
         <label>Direção: <strong id="rumoL-txt"></strong> <button type="button" id="autoL" class="secundario mini">automática, dentro da área</button></label>
         <input type="range" id="rumoL" min="0" max="355" step="5">
+        <label>Afastamento para cada lado do zigue-zague: <strong id="latL-txt"></strong></label>
+        <input type="range" id="latL" min="0" max="40" step="1">
         <label>Área da lavoura (opcional, para conferir)</label>
         <div class="acoes" style="margin:2px 0">
           <button type="button" id="desenhar" class="secundario mini">Desenhar área</button>
@@ -59,6 +61,8 @@
         <input type="text" id="iniM" placeholder="-25.117468, -53.838389">
         <label>Direção, para dentro da mata: <strong id="rumoM-txt"></strong></label>
         <input type="range" id="rumoM" min="0" max="355" step="5">
+        <label>Afastamento para cada lado do zigue-zague: <strong id="latM-txt"></strong></label>
+        <input type="range" id="latM" min="0" max="40" step="1">
       </fieldset>
 
       <div id="stats" style="margin-top:12px"></div>
@@ -68,13 +72,13 @@
         <button id="kml" class="secundario">Baixar KML para o celular</button>
         <span id="msg" class="pequeno"></span>
       </div>
-      <p class="pequeno">Arraste os marcadores de início no mapa. Em campo, alterne direita e esquerda da linha de um ponto para o outro. As coordenadas daqui ficam marcadas como aproximadas até serem trocadas pelas reais (foto ou GPS) na aba Coordenadas.</p>
+      <p class="pequeno">Arraste os marcadores de início no mapa. As coordenadas daqui ficam marcadas como aproximadas até serem trocadas pelas reais (foto ou GPS) na aba Coordenadas.</p>
     </div>
     <div class="cartao" style="padding:8px"><div id="mapa"></div></div>
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="assets/app.js?v=18"></script>
+<script src="assets/app.js?v=19"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -113,14 +117,15 @@
   $('autoL').onclick = () => {
     const ini = MBS.lerCoord($('iniL').value);
     if (!ini || area.length < 3) { $('msg').innerHTML = '<span class="erro">Desenhe a área da lavoura e informe o início para usar a direção automática.</span>'; return; }
-    const r = MBS.melhorRumo(area, ini, T.L.pontos, T.L.intervalo, T.L.borda, +$('rumoL').value);
+    const r = MBS.melhorRumo(area, ini, T.L.pontos, T.L.intervalo, T.L.borda, +$('rumoL').value, +$('latL').value);
     if (r == null) { $('msg').innerHTML = '<span class="erro">Nenhuma direção cabe inteira na área a partir desse início. Mude o início.</span>'; return; }
     $('rumoL').value = r; $('msg').textContent = ''; calcular(false);
   };
 
   function desenharLinha(ini, pts, cor, primeiro) {
     const fim = pts.length ? MBS.destino(ini[0], ini[1], MBS.rumo(ini, pts[pts.length - 1]), MBS.distM(ini, pts[pts.length - 1]) + 10) : ini;
-    L.polyline([ini, fim], { color: '#fff', weight: 2, dashArray: '6 6', opacity: .9 }).addTo(camada);
+    L.polyline([ini, fim], { color: '#fff', weight: 1, dashArray: '4 6', opacity: .6 }).addTo(camada);
+    L.polyline([ini].concat(pts), { color: cor, weight: 3, opacity: .95 }).addTo(camada);
     pts.forEach((c, i) => L.circleMarker(c, { radius: 9, color: '#fff', weight: 2, fillColor: cor, fillOpacity: 1 })
       .bindTooltip(MBS.pad(primeiro + i), { permanent: true, direction: 'center', className: 'rotulo' }).addTo(camada));
   }
@@ -128,12 +133,13 @@
   function calcular(enquadrar) {
     camada.clearLayers();
     const iL = MBS.lerCoord($('iniL').value), iM = MBS.lerCoord($('iniM').value);
-    const rL = +$('rumoL').value, rM = +$('rumoM').value;
+    const rL = +$('rumoL').value, rM = +$('rumoM').value, aL = +$('latL').value, aM = +$('latM').value;
+    $('latL-txt').textContent = aL + ' m'; $('latM-txt').textContent = aM + ' m';
     $('rumoL-txt').textContent = rL + '° (' + PONTOS[Math.round(rL / 45) % 8] + ')';
     $('rumoM-txt').textContent = rM + '° (' + PONTOS[Math.round(rM / 45) % 8] + ')';
     const nL = l.pontos.filter(p => p.amb === 'L').length, nM = l.pontos.filter(p => p.amb === 'M').length;
-    ptsL = iL ? MBS.transecto(iL, rL, nL, T.L.intervalo, T.L.borda) : [];
-    ptsM = iM ? MBS.transecto(iM, rM, nM, T.M.intervalo, T.M.borda) : [];
+    ptsL = iL ? MBS.transecto(iL, rL, nL, T.L.intervalo, T.L.borda, aL) : [];
+    ptsM = iM ? MBS.transecto(iM, rM, nM, T.M.intervalo, T.M.borda, aM) : [];
     if (iL) { mkL.setLatLng(iL).addTo(mapa); desenharLinha(iL, ptsL, corL, 1); } else mapa.removeLayer(mkL);
     if (iM) { mkM.setLatLng(iM).addTo(mapa); desenharLinha(iM, ptsM, corM, nL + 1); } else mapa.removeLayer(mkM);
     const prop = (l.referencias || {}).propriedade;
@@ -144,11 +150,11 @@
     const linhas = [];
     if (!iL) linhas.push('<div class="stat erro">Informe o início do transecto da lavoura.</div>');
     else {
-      linhas.push('<div class="stat"><span class="cor" style="background:' + corL + '"></span>Lavoura: ' + nL + ' pontos em ' + T.L.comprimento + ' m, a cada ' + T.L.intervalo + ' m</div>');
+      linhas.push('<div class="stat"><span class="cor" style="background:' + corL + '"></span>Lavoura: ' + nL + ' pontos em zigue-zague, ' + T.L.comprimento + ' m, a cada ' + T.L.intervalo + ' m, ' + aL + ' m para cada lado</div>');
       if (area.length >= 3) { const fora = ptsL.filter(c => !MBS.dentroPoligono(area, c)).length; if (fora) linhas.push('<div class="stat erro">' + fora + ' ponto(s) de lavoura fora da área. Gire ou use a direção automática.</div>'); }
     }
     if (!iM) linhas.push('<div class="stat atencao">Informe a entrada na mata para planejar os pontos de mata.</div>');
-    else linhas.push('<div class="stat"><span class="cor" style="background:' + corM + '"></span>Mata: ' + nM + ' pontos em ' + T.M.comprimento + ' m, a cada ' + T.M.intervalo + ' m, após ' + T.M.borda + ' m de borda</div>');
+    else linhas.push('<div class="stat"><span class="cor" style="background:' + corM + '"></span>Mata: ' + nM + ' pontos em zigue-zague, ' + T.M.comprimento + ' m, a cada ' + T.M.intervalo + ' m após ' + T.M.borda + ' m de borda, ' + aM + ' m para cada lado</div>');
     if (area.length >= 3 && ptsM.some(c => MBS.dentroPoligono(area, c))) linhas.push('<div class="stat erro">Há ponto de mata dentro da área da lavoura.</div>');
     $('stats').innerHTML = linhas.join('');
     if (enquadrar) {
@@ -167,11 +173,12 @@
     $('ref-prop').textContent = !ref.lavoura && ref.propriedade ? 'Início da lavoura provisório: localização da propriedade. Ajuste para a entrada do talhão.' : '';
     const rM = tr.M ? tr.M.rumo : (ref.lavoura && ref.mata ? Math.round(MBS.rumo([ref.lavoura.lat, ref.lavoura.lon], [ref.mata.lat, ref.mata.lon]) / 5) * 5 % 360 : 0);
     $('rumoL').value = tr.L ? tr.L.rumo : 0; $('rumoM').value = rM;
+    $('latL').value = tr.L && tr.L.lateral != null ? tr.L.lateral : T.L.lateral; $('latM').value = tr.M && tr.M.lateral != null ? tr.M.lateral : T.M.lateral;
     area = (ref.area_lavoura || []).map(c => [c[0], c[1]]); desenhando = false; desenharArea();
     calcular(true);
   }
   $('lote').onchange = carregar;
-  ['rumoL', 'rumoM'].forEach(k => $(k).addEventListener('input', () => calcular(false)));
+  ['rumoL', 'rumoM', 'latL', 'latM'].forEach(k => $(k).addEventListener('input', () => calcular(false)));
   ['iniL', 'iniM'].forEach(k => $(k).addEventListener('change', () => calcular(true)));
   await carregar();
 
@@ -189,7 +196,7 @@
     if (iL) l.referencias.lavoura = { lat: iL[0], lon: iL[1] };
     if (iM) l.referencias.mata = { lat: iM[0], lon: iM[1] };
     if (area.length >= 3) l.referencias.area_lavoura = area; else delete l.referencias.area_lavoura;
-    l.transectos = { L: { rumo: +$('rumoL').value }, M: { rumo: +$('rumoM').value } };
+    l.transectos = { L: { rumo: +$('rumoL').value, lateral: +$('latL').value }, M: { rumo: +$('rumoM').value, lateral: +$('latM').value } };
     if (MBS.salvarLocal(l)) {
       $('msg').innerHTML = '<span class="ok">' + n + ' ponto(s) com coordenada aproximada</span>' + (mantidos ? ', ' + mantidos + ' reais mantidos' : '') +
         '. <a href="lote.html?id=' + encodeURIComponent(l.id) + '">Ver no lote</a>';

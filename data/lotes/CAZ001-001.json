@@ -11,7 +11,7 @@
   "hora": "16:30",
   "coleta_status": "realizada",
   "equipe": "Tassiane Anzolin",
-  "protocolo_campo": "Transecto reto: lavoura 200 m com ponto a cada 20 m; mata 250 m com ponto a cada 25 m após 10 m de borda; 4 subamostras de 0 a 10 cm (retângulo de 60 × 30 cm), alternando direita e esquerda",
+  "protocolo_campo": "Zigue-zague ao longo do transecto, alternando direita e esquerda: lavoura 200 m com ponto a cada 20 m; mata 250 m com ponto a cada 25 m após 10 m de borda; 4 subamostras de 0 a 10 cm (retângulo de 60 × 30 cm)",
   "referencias": {
     "lavoura": {
       "lat": -25.1212778,
@@ -152,8 +152,8 @@
     {
       "seq": 1,
       "amb": "L",
-      "lat": -25.1211909,
-      "lon": -53.8345299,
+      "lat": -25.1211549,
+      "lon": -53.8345193,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -161,8 +161,8 @@
     {
       "seq": 2,
       "amb": "L",
-      "lat": -25.1210172,
-      "lon": -53.8344785,
+      "lat": -25.1212208,
+      "lon": -53.8342478,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -170,8 +170,8 @@
     {
       "seq": 3,
       "amb": "L",
-      "lat": -25.1208435,
-      "lon": -53.8344271,
+      "lat": -25.1209751,
+      "lon": -53.8341752,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -179,8 +179,8 @@
     {
       "seq": 4,
       "amb": "L",
-      "lat": -25.1206697,
-      "lon": -53.8343756,
+      "lat": -25.1210409,
+      "lon": -53.8339038,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -188,8 +188,8 @@
     {
       "seq": 5,
       "amb": "L",
-      "lat": -25.120496,
-      "lon": -53.8343242,
+      "lat": -25.1207952,
+      "lon": -53.8338311,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -197,8 +197,8 @@
     {
       "seq": 6,
       "amb": "L",
-      "lat": -25.1203223,
-      "lon": -53.8342728,
+      "lat": -25.1208611,
+      "lon": -53.8335597,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -206,8 +206,8 @@
     {
       "seq": 7,
       "amb": "L",
-      "lat": -25.1201485,
-      "lon": -53.8342214,
+      "lat": -25.1206153,
+      "lon": -53.833487,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -215,8 +215,8 @@
     {
       "seq": 8,
       "amb": "L",
-      "lat": -25.1199748,
-      "lon": -53.83417,
+      "lat": -25.1206812,
+      "lon": -53.8332156,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -224,8 +224,8 @@
     {
       "seq": 9,
       "amb": "L",
-      "lat": -25.119801,
-      "lon": -53.8341186,
+      "lat": -25.1204355,
+      "lon": -53.833143,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -233,8 +233,8 @@
     {
       "seq": 10,
       "amb": "L",
-      "lat": -25.1196273,
-      "lon": -53.8340672,
+      "lat": -25.1205013,
+      "lon": -53.8328715,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -242,8 +242,8 @@
     {
       "seq": 11,
       "amb": "M",
-      "lat": -25.117313,
-      "lon": -53.8385326,
+      "lat": -25.1173708,
+      "lon": -53.8386087,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -251,8 +251,8 @@
     {
       "seq": 12,
       "amb": "M",
-      "lat": -25.1171408,
-      "lon": -53.8386923,
+      "lat": -25.117083,
+      "lon": -53.8386162,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -260,8 +260,8 @@
     {
       "seq": 13,
       "amb": "M",
-      "lat": -25.1169685,
-      "lon": -53.8388519,
+      "lat": -25.1170263,
+      "lon": -53.838928,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -269,8 +269,8 @@
     {
       "seq": 14,
       "amb": "M",
-      "lat": -25.1167963,
-      "lon": -53.8390115,
+      "lat": -25.1167385,
+      "lon": -53.8389354,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -278,8 +278,8 @@
     {
       "seq": 15,
       "amb": "M",
-      "lat": -25.1166241,
-      "lon": -53.8391711,
+      "lat": -25.1166819,
+      "lon": -53.8392472,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -287,8 +287,8 @@
     {
       "seq": 16,
       "amb": "M",
-      "lat": -25.1164518,
-      "lon": -53.8393307,
+      "lat": -25.116394,
+      "lon": -53.8392546,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -296,8 +296,8 @@
     {
       "seq": 17,
       "amb": "M",
-      "lat": -25.1162796,
-      "lon": -53.8394903,
+      "lat": -25.1163374,
+      "lon": -53.8395664,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -305,8 +305,8 @@
     {
       "seq": 18,
       "amb": "M",
-      "lat": -25.1161074,
-      "lon": -53.8396499,
+      "lat": -25.1160496,
+      "lon": -53.8395738,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -314,8 +314,8 @@
     {
       "seq": 19,
       "amb": "M",
-      "lat": -25.1159351,
-      "lon": -53.8398095,
+      "lat": -25.1159929,
+      "lon": -53.8398856,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -323,8 +323,8 @@
     {
       "seq": 20,
       "amb": "M",
-      "lat": -25.1157629,
-      "lon": -53.8399691,
+      "lat": -25.1157051,
+      "lon": -53.839893,
       "hora": null,
       "obs": "",
       "aprox": true
@@ -358,10 +358,12 @@
   },
   "transectos": {
     "L": {
-      "rumo": 15
+      "rumo": 60,
+      "lateral": 10
     },
     "M": {
-      "rumo": 320
+      "rumo": 320,
+      "lateral": 10
     }
   }
 }
