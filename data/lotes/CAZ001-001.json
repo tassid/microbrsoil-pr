@@ -144,6 +144,60 @@
         -25.117571,
         -53.833554
       ]
+    ],
+    "area_mata": [
+      [
+        -25.1148632,
+        -53.8407096
+      ],
+      [
+        -25.11482,
+        -53.8388171
+      ],
+      [
+        -25.1159703,
+        -53.8387821
+      ],
+      [
+        -25.1164088,
+        -53.8385656
+      ],
+      [
+        -25.1168941,
+        -53.8381356
+      ],
+      [
+        -25.1177259,
+        -53.8380762
+      ],
+      [
+        -25.1177796,
+        -53.8385557
+      ],
+      [
+        -25.1177391,
+        -53.8394091
+      ],
+      [
+        -25.117498,
+        -53.839784
+      ],
+      [
+        -25.1169147,
+        -53.8402148
+      ],
+      [
+        -25.1164762,
+        -53.8404313
+      ],
+      [
+        -25.1159882,
+        -53.8405948
+      ],
+      [
+        -25.1153538,
+        -53.8408126
+      ]
     ]
   },
   "ambientes": {
@@ -252,100 +306,100 @@
     {
       "seq": 11,
       "amb": "M",
-      "lat": -25.1173708,
-      "lon": -53.8386087,
+      "lat": -25.1175767,
+      "lon": -53.8384071,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     },
     {
       "seq": 12,
       "amb": "M",
-      "lat": -25.117083,
-      "lon": -53.8386162,
+      "lat": -25.117219,
+      "lon": -53.8385113,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     },
     {
       "seq": 13,
       "amb": "M",
-      "lat": -25.1170263,
-      "lon": -53.838928,
+      "lat": -25.1170372,
+      "lon": -53.8388672,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     },
     {
       "seq": 14,
       "amb": "M",
-      "lat": -25.1167385,
-      "lon": -53.8389354,
+      "lat": -25.1166795,
+      "lon": -53.8389714,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     },
     {
       "seq": 15,
       "amb": "M",
-      "lat": -25.1166819,
-      "lon": -53.8392472,
+      "lat": -25.1164978,
+      "lon": -53.8393273,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     },
     {
       "seq": 16,
       "amb": "M",
-      "lat": -25.116394,
-      "lon": -53.8392546,
+      "lat": -25.11614,
+      "lon": -53.8394315,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     },
     {
       "seq": 17,
       "amb": "M",
-      "lat": -25.1163374,
-      "lon": -53.8395664,
+      "lat": -25.1159583,
+      "lon": -53.8397874,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     },
     {
       "seq": 18,
       "amb": "M",
-      "lat": -25.1160496,
-      "lon": -53.8395738,
+      "lat": -25.1156006,
+      "lon": -53.8398916,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     },
     {
       "seq": 19,
       "amb": "M",
-      "lat": -25.1159929,
-      "lon": -53.8398856,
+      "lat": -25.1154188,
+      "lon": -53.8402475,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     },
     {
       "seq": 20,
       "amb": "M",
-      "lat": -25.1157051,
-      "lon": -53.839893,
+      "lat": -25.1150611,
+      "lon": -53.8403517,
       "hora": null,
-      "obs": "Coordenada estimada a partir do ponto 1 (GPS) em direção à mata, a cada 25 m; incerteza de cerca de 20 m",
+      "obs": "Coordenada estimada, distribuída de uma extremidade à outra da mata (cerca de 38 m entre pontos); incerteza de cerca de 20 m",
       "origem": "estimada",
       "erro_m": 20
     }
@@ -382,8 +436,8 @@
       "lateral": 10
     },
     "M": {
-      "rumo": 320,
-      "lateral": 10
+      "rumo": 322,
+      "lateral": 8
     }
   },
   "plano": {
@@ -431,44 +485,44 @@
     ],
     "M": [
       [
-        -25.1173708,
-        -53.8386087
+        -25.1175767,
+        -53.8384071
       ],
       [
-        -25.117083,
-        -53.8386162
+        -25.117219,
+        -53.8385113
       ],
       [
-        -25.1170263,
-        -53.838928
+        -25.1170372,
+        -53.8388672
       ],
       [
-        -25.1167385,
-        -53.8389354
+        -25.1166795,
+        -53.8389714
       ],
       [
-        -25.1166819,
-        -53.8392472
+        -25.1164978,
+        -53.8393273
       ],
       [
-        -25.116394,
-        -53.8392546
+        -25.11614,
+        -53.8394315
       ],
       [
-        -25.1163374,
-        -53.8395664
+        -25.1159583,
+        -53.8397874
       ],
       [
-        -25.1160496,
-        -53.8395738
+        -25.1156006,
+        -53.8398916
       ],
       [
-        -25.1159929,
-        -53.8398856
+        -25.1154188,
+        -53.8402475
       ],
       [
-        -25.1157051,
-        -53.839893
+        -25.1150611,
+        -53.8403517
       ]
     ]
   }
