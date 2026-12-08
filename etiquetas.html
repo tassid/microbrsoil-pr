@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiquetas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=14">
+<link rel="stylesheet" href="assets/style.css?v=15">
 <style>
   @page { size: A4; margin: 0; }
   .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px 18px; }
@@ -36,6 +36,19 @@
   .etq.larga .cod { font-size: 3.4mm; }
   .etq.larga .qr { width: 19mm; height: 19mm; }
   .resumo { font-size: .9rem; }
+  .etq.compacta .corpo { padding: 1mm 1.4mm .8mm 1.6mm; }
+  .etq.compacta .t1 { font-size: 2.2mm; }
+  .etq.compacta .num { font-size: 8mm; }
+  .etq.compacta .amb { font-size: 2mm; padding: .2mm 1mm; }
+  .etq.compacta .meio { gap: 1.5mm; }
+  .etq.compacta .qr { width: 12mm; height: 12mm; }
+  .etq.compacta .cod { font-size: 2.6mm; }
+  .etq.compacta .t2 { font-size: 2mm; line-height: 1.2; }
+  .etq.compacta .faixa { width: 4.5mm; }
+  .etq.compacta .meio > div:first-child { display: flex; align-items: center; gap: 1.5mm; }
+  .etq.compacta .t2.extra { display: none; }
+  .etq.compacta .faixa span { font-size: 2.2mm; }
+  .etq.compacta.so-num .num { font-size: 16mm; }
   @media print {
     body { background: #fff; }
     header.topo, .nao-imprimir { display: none !important; }
@@ -95,7 +108,7 @@
     </div>
     <div class="acoes">
       <button onclick="window.print()">Imprimir</button>
-      <button class="secundario" onclick="document.querySelectorAll('.f-p').forEach(e => e.checked = e.value === 'campo'); document.querySelector('.f-p').dispatchEvent(new Event('input', { bubbles: true }))">Só sacos de campo (1 kg)</button>
+      <button class="secundario" onclick="document.querySelectorAll('.f-p').forEach(e => e.checked = e.value === 'campo'); document.getElementById('f-layout').value = 'a4-3x10'; document.querySelector('.f-p').dispatchEvent(new Event('input', { bubbles: true }))">Só sacos de campo (1 kg)</button>
       <span class="resumo" id="resumo"></span>
     </div>
     <p class="pequeno">Na janela de impressão use escala 100% (ou "Tamanho real"), margens "Nenhuma" e ative "Gráficos de fundo" para as cores saírem. Teste primeiro numa folha comum contra a luz, sobre a folha de etiquetas.</p>
@@ -103,10 +116,11 @@
   <div id="folhas"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="assets/app.js?v=14"></script>
+<script src="assets/app.js?v=15"></script>
 <script>
 // Dimensões em mm. Medidas comuns de folhas de etiqueta A4.
 const LAYOUTS = {
+  'a4-3x10': { nome: '30 por folha · 70 × 29,7 mm (3 × 10)', w: 70, h: 29.7, cols: 3, rows: 10, left: 0, top: 0, gx: 0, gy: 0, compacta: true },
   'a4-3x8':  { nome: '24 por folha · 70 × 37 mm (3 × 8)', w: 70, h: 37, cols: 3, rows: 8, left: 0, top: 0.5, gx: 0, gy: 0 },
   'a4-3x7':  { nome: '21 por folha · 63,5 × 38,1 mm (3 × 7)', w: 63.5, h: 38.1, cols: 3, rows: 7, left: 7.2, top: 15.15, gx: 2.5, gy: 0 },
   'a4-2x7':  { nome: '14 por folha · 99,1 × 38,1 mm (2 × 7)', w: 99.1, h: 38.1, cols: 2, rows: 7, left: 4.65, top: 15.15, gx: 2.5, gy: 0 },
@@ -139,6 +153,7 @@ function qrSVG(texto) {
     (p.id === 'campo' ? '<span class="cor" style="background:' + cfg.ambientes.L.cor + '"></span><span class="cor" style="background:' + cfg.ambientes.M.cor + '"></span>' + MBS.esc(p.analise + ' · ' + p.massa) : '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(p.destino + ' · ' + p.analise)) +
     ' × <input type="number" class="f-cop" data-p="' + p.id + '" value="' + (p.copias || 1) + '" min="1" max="5" style="width:44px" title="Etiquetas por ponto"></label>').join('');
   $('f-layout').innerHTML = Object.entries(LAYOUTS).map(([k, v]) => '<option value="' + k + '">' + v.nome + '</option>').join('');
+  $('f-layout').value = soCampo ? 'a4-3x10' : 'a4-3x8';
 
   function gerar() {
     const lay = LAYOUTS[$('f-layout').value];
@@ -182,12 +197,12 @@ function qrSVG(texto) {
         const estilo = 'left:' + x + 'mm;top:' + y + 'mm;width:' + lay.w + 'mm;height:' + lay.h + 'mm;padding:' + pt + 'mm ' + pr2 + 'mm ' + pb + 'mm ' + pl + 'mm';
         const extraCopia = copias[pr.id] > 1 ? (pr.id === 'mol' ? (k === 0 ? ' · amostra' : ' · contraprova') : ' · ' + (k + 1) + '/' + copias[pr.id]) : '';
         if (modo === 'so-num') {
-          html += '<div class="etq so-num" style="' + estilo + '"><div class="faixa" style="background:' + corDe(pr, p) + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
+          html += '<div class="etq so-num' + (lay.compacta ? ' compacta' : '') + '" style="' + estilo + '"><div class="faixa" style="background:' + corDe(pr, p) + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
             '<div class="corpo"><div class="num">' + MBS.pad(p.seq) + '</div></div></div>';
           continue;
         }
         const temCoord = mostraCoord && p.lat != null && p.lon != null;
-        html += '<div class="etq' + (larga ? ' larga' : '') + '" style="' + estilo + '">' +
+        html += '<div class="etq' + (larga ? ' larga' : '') + (lay.compacta ? ' compacta' : '') + '" style="' + estilo + '">' +
           '<div class="faixa" style="background:' + corDe(pr, p) + '"><span>' + MBS.esc(pr.destino) + '</span></div>' +
           '<div class="corpo">' +
             '<div class="t1">' + MBS.esc(MBS.rotulo(pr)) + ' · ' + MBS.esc(pr.massa) + extraCopia + '</div>' +
@@ -197,7 +212,7 @@ function qrSVG(texto) {
             '</div>' + (modo === 'completa' ? '<div class="qr">' + qrSVG(MBS.urlPonto(cfg, l, p)) + '</div>' : '') + '</div>' +
             '<div class="cod">' + cod + '</div>' +
             '<div class="t2">' + MBS.esc(l.cidade) + ' · ' + MBS.dataBR(l.data) + ' ' + MBS.esc(p.hora || l.hora) + '</div>' +
-            '<div class="t2">' + (temCoord ? (p.aprox ? '≈ ' : '') + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon) : MBS.esc([pr.preparo, pr.conservacao].filter(Boolean).join(' · '))) + '</div>' +
+            '<div class="t2' + (temCoord ? '' : ' extra') + '">' + (temCoord ? (p.aprox ? '≈ ' : '') + MBS.coord(p.lat) + ', ' + MBS.coord(p.lon) : MBS.esc([pr.preparo, pr.conservacao].filter(Boolean).join(' · '))) + '</div>' +
           '</div></div>';
       }
       html += '</div>';
