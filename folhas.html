@@ -13,23 +13,28 @@
   .painel label { display: block; font-size: .88rem; margin: 4px 0; }
   #folhas { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 18px; }
   .folha { width: 210mm; height: 297mm; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.15); display: flex; flex-direction: column; color: #111; overflow: hidden; }
-  .metade { height: 148.5mm; box-sizing: border-box; padding: 9mm 11mm; display: flex; flex-direction: column; gap: 3mm; overflow: hidden; }
+  .metade { height: 148.5mm; box-sizing: border-box; padding: 7mm 11mm 6mm; display: flex; flex-direction: column; gap: 2.4mm; overflow: hidden; }
   .metade + .metade { border-top: .4mm dashed #888; position: relative; }
   .metade + .metade::before { content: '✂ recortar aqui'; position: absolute; top: .8mm; left: 0; right: 0; text-align: center; font-size: 7.5pt; color: #777; }
-  .fr-faixa { display: flex; justify-content: space-between; align-items: center; color: #fff; border-radius: 3mm; padding: 3mm 5mm; }
+  .fr-faixa { display: flex; justify-content: space-between; align-items: center; color: #fff; border-radius: 3mm; padding: 2.2mm 5mm; }
   .fr-faixa .t { font-size: 22pt; font-weight: 800; line-height: 1.05; }
   .fr-faixa .d { font-size: 10.5pt; text-align: right; line-height: 1.3; }
-  .amb { display: flex; align-items: baseline; gap: 4mm; border: .8mm solid; border-radius: 3mm; padding: 2.5mm 5mm; }
-  .amb .n { font-size: 30pt; font-weight: 800; letter-spacing: .6mm; line-height: 1; }
+  .amb { display: flex; align-items: baseline; gap: 4mm; border: .8mm solid; border-radius: 3mm; padding: 1.8mm 5mm; }
+  .amb .n { font-size: 26pt; font-weight: 800; letter-spacing: .6mm; line-height: 1; }
   .amb .q { font-size: 14pt; font-weight: 600; }
-  .info { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; font-size: 11pt; line-height: 1.3; }
+  .info { display: grid; grid-template-columns: 1fr 1fr; gap: .6mm 6mm; font-size: 10pt; line-height: 1.3; }
   .info b { font-weight: 700; }
-  .cods { flex: 1; min-height: 0; border: .4mm solid #bbb; border-radius: 2mm; padding: 2.5mm 4mm; }
+  .cods { flex: 1; min-height: 0; border: .4mm solid #bbb; border-radius: 2mm; padding: 2mm 4mm; }
   .cods .rot { font-size: 8.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: .3mm; color: #555; margin-bottom: 1.5mm; }
-  .cods .g { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2mm 3mm; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10pt; }
+  .cods .g { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8mm 3mm; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10pt; }
   .cods .g.duas { grid-template-columns: repeat(4, 1fr); font-size: 9.4pt; }
   .cods .g span { white-space: nowrap; }
   .cods .g input { width: 3.2mm; height: 3.2mm; margin: 0 1mm 0 0; vertical-align: -.4mm; }
+  .end { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3mm; }
+  .end > div { border: .5mm solid #111; border-radius: 2mm; padding: 1.8mm 3mm; font-size: 9pt; line-height: 1.28; }
+  .end .rot { font-size: 7.5pt; font-weight: 800; text-transform: uppercase; letter-spacing: .3mm; color: #555; }
+  .end .dest { font-size: 9.6pt; }
+  .end .cep { font-weight: 800; font-size: 11pt; }
   .rodape { display: flex; justify-content: space-between; font-size: 8.5pt; color: #444; }
   @media print {
     body { background: #fff; }
@@ -67,6 +72,7 @@
       <span id="resumo" class="resumo pequeno"></span>
     </div>
     <p class="pequeno" id="aviso"></p>
+    <p class="pequeno">O remetente e o "aos cuidados de" de cada laboratório vêm do que estiver salvo na aba Caixas neste navegador; sem isso, usa o remetente padrão.</p>
     <p class="pequeno">Imprima em escala 100% com "Gráficos de fundo" ligado. Corte a folha na linha tracejada: a metade de cima vai junto do grupo da lavoura e a de baixo junto do grupo da mata, de cada fração.</p>
   </div>
   <div id="folhas"></div>
@@ -89,6 +95,26 @@
     id + ' · ' + MBS.esc(lotes[id].cidade) + ' · ' + MBS.dataBR(lotes[id].data) + '</label>').join('');
   $('f-prot').innerHTML = ativos.map(p => '<label><input type="checkbox" class="f-p" value="' + p.id + '" checked> ' +
     '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(MBS.rotulo(p) + ' · ' + p.destino) + '</label>').join('');
+
+  let salvo = {};
+  try { salvo = JSON.parse(localStorage.getItem('mbs-remetente') || '{}'); } catch (e) {}
+  if (salvo.end && /UTFPR/.test(salvo.end)) { salvo.end = ''; salvo.fone = ''; }
+  const rp = cfg.remetente || {};
+  const rem = { nome: salvo.nome || rp.nome || '', end: salvo.end || rp.endereco || '', fone: salvo.fone || rp.fone || '' };
+  const acDe = d => (salvo.ac || {})[d] || {};
+
+  function enderecos(pr) {
+    const d = (cfg.destinos || {})[pr.destino] || { nome: pr.destino, endereco: '', cidade: '', cep: '' };
+    const ac = acDe(pr.destino);
+    return '<div class="end">' +
+      '<div class="dest"><div class="rot">Destinatário</div>' +
+        (ac.nome ? '<b>A/C ' + MBS.esc(ac.nome) + '</b><br>' : '') +
+        MBS.esc(d.nome) + '<br>' + MBS.esc(d.endereco) + '<br>' + MBS.esc(d.cidade) + ' · <span class="cep">CEP ' + MBS.esc(d.cep) + '</span>' +
+        (ac.fone ? '<br>Tel. ' + MBS.esc(ac.fone) : '') + '</div>' +
+      '<div><div class="rot">Remetente</div>' + MBS.esc(rem.nome) + '<br>' + MBS.esc(rem.end).replace(/\n/g, '<br>') +
+        (rem.fone ? '<br>Tel. ' + MBS.esc(rem.fone) : '') + '</div>' +
+    '</div>';
+  }
 
   function metade(l, pr, amb) {
     const pts = l.pontos.filter(p => p.amb === amb);
@@ -114,6 +140,7 @@
         '<div><b>Análise:</b> ' + MBS.esc(pr.analise) + '</div>' +
         '<div><b>Por saquinho:</b> ' + MBS.esc(pr.massa + (pr.preparo ? ', ' + pr.preparo.toLowerCase() : '')) + '</div>' +
       '</div>' +
+      enderecos(pr) +
       '<div class="cods"><div class="rot">Códigos (marque ao conferir)</div><div class="g' + (copias > 1 ? ' duas' : '') + '">' +
         cods.map(c => '<span><input type="checkbox">' + MBS.esc(c) + '</span>').join('') + '</div></div>' +
       '<div class="rodape"><span>' + MBS.esc(cfg.projeto + ' · ' + cfg.financiamento) + '</span><span>Conferido por: ____________________</span></div>' +
