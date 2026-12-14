@@ -387,10 +387,10 @@
   ],
   "envios": {
     "enz": {
-      "status": "pendente",
-      "data": null,
-      "rastreio": "",
-      "obs": ""
+      "status": "recebido",
+      "data": "2026-12-10",
+      "rastreio": "AE280877571BR",
+      "obs": "SEDEX entregue em Piracicaba em 14/12/2026 às 13:09"
     },
     "resp": {
       "status": "pendente",
