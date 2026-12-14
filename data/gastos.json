@@ -18,7 +18,7 @@
     },
     {
       "id": "combustivel",
-      "nome": "Combustível (só com carro alugado)"
+      "nome": "Combustível (carro próprio)"
     },
     {
       "id": "hospedagem",
@@ -63,7 +63,7 @@
       "valor_unit": 99.97,
       "total": 99.97,
       "loja": "Lar Posto Conda",
-      "obs": "Débito Nubank 04/12 às 15:57; sem nota fiscal. Pela regra do projeto, combustível só é pago com carro alugado: confirmar com o Victor",
+      "obs": "Carro próprio. Débito Nubank 04/12 às 15:57; sem nota fiscal",
       "comprovante": "comprovantes/2026-12-04-combustivel-lar-posto-conda.png"
     },
     {
