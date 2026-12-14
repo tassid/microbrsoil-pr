@@ -1,7 +1,7 @@
 {
   "projeto": "FAPEMIG APQ-08335-25",
   "nota_fiscal": "Nota em nome da FUNDECC, CNPJ 07.905.127/0001-07. Na observação da nota: FAPEMIG - APQ-08335-25",
-  "reembolso": "Só os descartáveis das notas da MIET & CIA entram no reembolso: mandar ao Victor o valor total e as notas; ele faz o Pix. O resto é custo externo",
+  "reembolso": "Só os descartáveis das notas da MIET & CIA entram no reembolso da FAPEMIG. O resto é custo externo",
   "rubricas": [
     {
       "id": "descartaveis",

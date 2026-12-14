@@ -86,7 +86,7 @@
 (async () => {
   const $ = id => document.getElementById(id);
   const LS = 'mbs-gastos';
-  const PAGADOR = [['fapemig', 'FAPEMIG (Victor reembolsa)'], ['externo', 'Custo externo']];
+  const PAGADOR = [['fapemig', 'FAPEMIG'], ['externo', 'Custo externo']];
   const STATUS = [['orcado', 'Orçado'], ['pago', 'Pago por você'], ['reembolsado', 'Reembolsado']];
   const brl = v => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const r2 = v => Math.round(v * 100) / 100;
@@ -128,7 +128,7 @@
     const cotar = g.itens.filter(it => it.status === 'orcado' && !totalItem(it)).length;
     $('kpis').innerHTML =
       '<div class="kpi total"><div class="rot">Gasto até agora</div><div class="val">' + brl(pago + reemb + externo) + '</div><div class="sub">' + (semValor ? semValor + ' lançamento(s) sem valor' : 'FAPEMIG + custo externo') + '</div></div>' +
-      '<div class="kpi pago"><div class="rot">FAPEMIG: a reembolsar</div><div class="val">' + brl(pago) + '</div><div class="sub">o Victor faz o Pix</div></div>' +
+      '<div class="kpi pago"><div class="rot">FAPEMIG: a reembolsar</div><div class="val">' + brl(pago) + '</div></div>' +
       '<div class="kpi reemb"><div class="rot">FAPEMIG: reembolsado</div><div class="val">' + brl(reemb) + '</div></div>' +
       '<div class="kpi ext"><div class="rot">Custo externo</div><div class="val">' + brl(externo) + '</div><div class="sub">fora do reembolso</div></div>' +
       (orc ? '<div class="kpi orc"><div class="rot">Orçado, ainda não comprado</div><div class="val">' + brl(orc) + '</div><div class="sub">' + (cotar ? cotar + ' item(ns) ainda sem preço' : '&nbsp;') + '</div></div>' : '');
