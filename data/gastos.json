@@ -25,11 +25,105 @@
       "nome": "Hospedagem e diárias"
     },
     {
+      "id": "alimentacao",
+      "nome": "Alimentação"
+    },
+    {
       "id": "outros",
       "nome": "Outros"
     }
   ],
   "itens": [
+    {
+      "id": "g15",
+      "data": "2026-12-01",
+      "descricao": "Super sonda caladora 65 (trado), pedido Mercado Livre 2000019906122242",
+      "rubrica": "equipamentos",
+      "lote": "",
+      "qtd": 1,
+      "unidade": "un",
+      "valor_unit": 389.99,
+      "total": 389.99,
+      "status": "pago",
+      "nf": true,
+      "loja": "Fernando Pereira Neto Comércio Agrícola (NPK Trados), via Mercado Livre",
+      "obs": "NF-e 4847 série 2, emitida no nome e CPF da Tassiane, não da FUNDECC; material permanente, fora da rubrica de descartáveis"
+    },
+    {
+      "qtd": 1,
+      "unidade": "un",
+      "status": "pago",
+      "nf": false,
+      "id": "g16",
+      "data": "2026-12-04",
+      "descricao": "Combustível, coleta de Céu Azul",
+      "rubrica": "combustivel",
+      "lote": "CAZ001-001",
+      "valor_unit": 99.97,
+      "total": 99.97,
+      "loja": "Lar Posto Conda",
+      "obs": "Débito Nubank 04/12 às 15:57; sem nota fiscal. Pela regra do projeto, combustível só é pago com carro alugado: confirmar com o Victor"
+    },
+    {
+      "qtd": 1,
+      "unidade": "compra",
+      "status": "pago",
+      "nf": false,
+      "id": "g17",
+      "data": "2026-12-08",
+      "descricao": "Balança, peneira, funil e espátula",
+      "rubrica": "equipamentos",
+      "lote": "",
+      "valor_unit": 57.0,
+      "total": 57.0,
+      "loja": "Jaiane Pereira Utilidades",
+      "obs": "Débito Nubank 08/12 às 18:22; sem nota fiscal. A espátula estava orçada nos descartáveis e saiu dessa lista"
+    },
+    {
+      "qtd": 1,
+      "unidade": "refeição",
+      "status": "pago",
+      "nf": false,
+      "id": "g18",
+      "data": "2026-12-08",
+      "descricao": "Alimentação na coleta de Foz do Iguaçu",
+      "rubrica": "alimentacao",
+      "lote": "FOZ001-001",
+      "valor_unit": 50.9,
+      "total": 50.9,
+      "loja": "Restaurante Barracão",
+      "obs": "Débito Nubank 08/12 às 14:10; sem nota fiscal"
+    },
+    {
+      "id": "g14",
+      "data": "2026-12-10",
+      "descricao": "SEDEX das enzimas para a ESALQ (Foz e Céu Azul), rastreio AE280877571BR",
+      "rubrica": "correios",
+      "lote": "",
+      "qtd": 1,
+      "unidade": "envio",
+      "valor_unit": 89.2,
+      "total": 89.2,
+      "status": "pago",
+      "nf": false,
+      "loja": "Correios Medianeira",
+      "obs": "Pix pelo Nubank em 10/12/2026 às 12:37; comprovante sem nota fiscal"
+    },
+    {
+      "qtd": 1,
+      "unidade": "un",
+      "status": "pago",
+      "nf": false,
+      "id": "g19",
+      "data": "2026-12-10",
+      "descricao": "Caixa de isopor para o envio das enzimas",
+      "rubrica": "descartaveis",
+      "lote": "",
+      "valor_unit": 11.0,
+      "total": 11.0,
+      "loja": "E. Vila Comércio",
+      "obs": "Débito Nubank 10/12 às 12:14; sem nota fiscal"
+    },
     {
       "id": "g01",
       "data": null,
@@ -121,21 +215,6 @@
       "obs": ""
     },
     {
-      "id": "g07",
-      "data": null,
-      "descricao": "Espátula colher inox",
-      "rubrica": "descartaveis",
-      "lote": "",
-      "qtd": 1,
-      "unidade": "un",
-      "valor_unit": 29.47,
-      "total": 29.47,
-      "status": "orcado",
-      "nf": false,
-      "loja": "",
-      "obs": "Confirmar com o Victor, que pediu nada permanente"
-    },
-    {
       "id": "g08",
       "data": null,
       "descricao": "Luvas grossas para o trado",
@@ -224,36 +303,6 @@
       "nf": false,
       "loja": "",
       "obs": "Comprado no dia; ver se dá para pedir nota"
-    },
-    {
-      "id": "g14",
-      "data": "2026-12-10",
-      "descricao": "SEDEX das enzimas para a ESALQ (Foz e Céu Azul), rastreio AE280877571BR",
-      "rubrica": "correios",
-      "lote": "",
-      "qtd": 1,
-      "unidade": "envio",
-      "valor_unit": 89.2,
-      "total": 89.2,
-      "status": "pago",
-      "nf": false,
-      "loja": "Correios Medianeira",
-      "obs": "Pix pelo Nubank em 10/12/2026 às 12:37; comprovante sem nota fiscal"
-    },
-    {
-      "id": "g15",
-      "data": "2026-12-01",
-      "descricao": "Super sonda caladora 65 (trado), pedido Mercado Livre 2000019906122242",
-      "rubrica": "equipamentos",
-      "lote": "",
-      "qtd": 1,
-      "unidade": "un",
-      "valor_unit": 389.99,
-      "total": 389.99,
-      "status": "pago",
-      "nf": true,
-      "loja": "Fernando Pereira Neto Comércio Agrícola (NPK Trados), via Mercado Livre",
-      "obs": "NF-e 4847 série 2, emitida no nome e CPF da Tassiane, não da FUNDECC; material permanente, fora da rubrica de descartáveis"
     }
   ]
 }
