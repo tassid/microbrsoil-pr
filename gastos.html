@@ -57,7 +57,7 @@
   <div class="cartao">
     <h3 style="margin-top:0">Por rubrica</h3>
     <div id="rubricas"></div>
-    <div class="legenda"><span><i style="background:var(--ok)"></i>Reembolsado</span><span><i style="background:#1f6fb2"></i>Pago, a reembolsar</span><span><i style="background:#b9c4c7"></i>Orçado, ainda não comprado</span></div>
+    <div class="legenda"><span><i style="background:var(--ok)"></i>Reembolsado</span><span><i style="background:#1f6fb2"></i>Pago por você</span><span><i style="background:#b9c4c7"></i>Orçado, ainda não comprado</span></div>
   </div>
 
   <div class="cartao nf" id="nf"></div>
@@ -82,7 +82,7 @@
 (async () => {
   const $ = id => document.getElementById(id);
   const LS = 'mbs-gastos';
-  const STATUS = [['orcado', 'Orçado'], ['pago', 'Pago, a reembolsar'], ['reembolsado', 'Reembolsado']];
+  const STATUS = [['orcado', 'Orçado'], ['pago', 'Pago por você'], ['reembolsado', 'Reembolsado']];
   const brl = v => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const r2 = v => Math.round(v * 100) / 100;
 
