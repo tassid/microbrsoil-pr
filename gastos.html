@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gastos · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=31">
+<link rel="stylesheet" href="assets/style.css?v=32">
 <style>
   .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
   .kpi { background: var(--cartao); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); border-top: 4px solid var(--linha); }
@@ -29,6 +29,8 @@
   #tab tr.st-orcado td { color: var(--suave); }
   #tab tr.st-orcado input, #tab tr.st-orcado select { color: var(--suave); }
   #tab tfoot td { font-weight: 700; border-top: 2px solid var(--linha); }
+  .mini { padding: 2px 8px; font-size: .76rem; }
+  #tab td.comp { white-space: nowrap; font-size: .85rem; }
   .x { background: transparent; color: var(--alerta); padding: 2px 6px; font-size: 1rem; }
   .filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .nf { font-size: .88rem; }
@@ -77,7 +79,7 @@
     <p class="pequeno nao-imprimir">O total de cada linha é a quantidade vezes o valor unitário. Se você digitar o total direto, ele vale. Itens sem valor contam como zero nos totais. As edições ficam salvas neste navegador até você publicar o <span class="mono">gastos.json</span> no GitHub.</p>
   </div>
 </main>
-<script src="assets/app.js?v=31"></script>
+<script src="assets/app.js?v=32"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id);
@@ -150,7 +152,7 @@
     const rubs = g.rubricas.map(r => [r.id, r.nome]);
     const lotes = [['', '']].concat(ids.map(x => [x, x]));
     const num = v => v == null ? '' : v;
-    $('tab').innerHTML = '<thead><tr><th>Data</th><th>Descrição</th><th>Rubrica</th><th>Lote</th><th>Qtd</th><th>Unidade</th><th>Unitário</th><th>Total</th><th>Status</th><th>NF</th><th>Loja</th><th>Obs.</th><th></th></tr></thead><tbody>' +
+    $('tab').innerHTML = '<thead><tr><th>Data</th><th>Descrição</th><th>Rubrica</th><th>Lote</th><th>Qtd</th><th>Unidade</th><th>Unitário</th><th>Total</th><th>Status</th><th>NF</th><th>Comprovante</th><th>Loja</th><th>Obs.</th><th></th></tr></thead><tbody>' +
       lista.map(([it, i]) => '<tr class="st-' + it.status + '" data-i="' + i + '">' +
         '<td class="w-data"><input type="date" data-c="data" value="' + (it.data || '') + '"></td>' +
         '<td style="min-width:220px"><input data-c="descricao" value="' + MBS.esc(it.descricao || '') + '"></td>' +
@@ -162,10 +164,11 @@
         '<td class="w-val"><input type="number" step="0.01" min="0" data-c="total" placeholder="' + (totalItem(it) ? '' : 'R$') + '" value="' + num(it.total) + '"></td>' +
         '<td class="w-st"><select data-c="status">' + opt(STATUS, it.status) + '</select></td>' +
         '<td style="text-align:center"><input type="checkbox" data-c="nf"' + (it.nf ? ' checked' : '') + ' title="Tem nota fiscal em nome da FUNDECC"></td>' +
+        '<td class="comp">' + (it.comprovante ? '<a href="' + MBS.esc(it.comprovante) + '" target="_blank" rel="noopener">ver</a> ' : '') + '<button class="secundario mini" data-comp="' + i + '" title="Colar o link do comprovante">' + (it.comprovante ? 'trocar' : 'anexar link') + '</button></td>' +
         '<td style="min-width:120px"><input data-c="loja" value="' + MBS.esc(it.loja || '') + '"></td>' +
         '<td style="min-width:180px"><input data-c="obs" value="' + MBS.esc(it.obs || '') + '"></td>' +
         '<td><button class="x" data-rm="' + i + '" title="Remover">×</button></td></tr>').join('') +
-      '</tbody><tfoot><tr><td colspan="7">Total ' + (fr || fs ? 'filtrado' : 'geral') + ' (' + lista.length + ' lançamentos)</td><td class="total">' + brl(lista.reduce((s, [it]) => s + totalItem(it), 0)) + '</td><td colspan="5"></td></tr></tfoot>';
+      '</tbody><tfoot><tr><td colspan="7">Total ' + (fr || fs ? 'filtrado' : 'geral') + ' (' + lista.length + ' lançamentos)</td><td class="total">' + brl(lista.reduce((s, [it]) => s + totalItem(it), 0)) + '</td><td colspan="6"></td></tr></tfoot>';
     $('tab').querySelectorAll('[data-c]').forEach(el => el.onchange = () => {
       const it = g.itens[+el.closest('tr').dataset.i], c = el.dataset.c;
       let v = el.type === 'checkbox' ? el.checked : el.value;
@@ -174,6 +177,13 @@
       it[c] = v;
       if ((c === 'qtd' || c === 'valor_unit') && it.qtd != null && it.valor_unit != null) it.total = r2(it.qtd * it.valor_unit);
       salvar(); resumo(); tabela();
+    });
+    $('tab').querySelectorAll('[data-comp]').forEach(b => b.onclick = () => {
+      const it = g.itens[+b.dataset.comp];
+      const v = prompt('Link do comprovante (de preferência da pasta privada no Drive). Deixe vazio para tirar.', it.comprovante || '');
+      if (v === null) return;
+      if (v.trim()) it.comprovante = v.trim(); else delete it.comprovante;
+      salvar(); tabela();
     });
     $('tab').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
       const it = g.itens[+b.dataset.rm];
@@ -185,7 +195,8 @@
   $('f-rub').innerHTML += g.rubricas.map(r => '<option value="' + r.id + '">' + MBS.esc(r.nome) + '</option>').join('');
   $('f-st').innerHTML += STATUS.map(([k, t]) => '<option value="' + k + '">' + t + '</option>').join('');
   $('f-rub').onchange = $('f-st').onchange = tabela;
-  $('nf').innerHTML = '<strong>Nota fiscal:</strong> ' + MBS.esc(g.nota_fiscal) + (g.reembolso ? '<br><strong>Reembolso:</strong> ' + MBS.esc(g.reembolso) : '');
+  $('nf').innerHTML = '<strong>Nota fiscal:</strong> ' + MBS.esc(g.nota_fiscal) + (g.reembolso ? '<br><strong>Reembolso:</strong> ' + MBS.esc(g.reembolso) : '') +
+    (g.pasta_comprovantes ? '<br><strong>Comprovantes:</strong> <a href="' + MBS.esc(g.pasta_comprovantes) + '" target="_blank" rel="noopener">pasta privada no Drive</a> <span class="pequeno">(o site é público; os arquivos ficam só no Drive e abrem para quem tem acesso)</span>' : '');
 
   $('novo').onclick = () => {
     const n = g.itens.reduce((m, it) => Math.max(m, +String(it.id).replace(/\D/g, '') || 0), 0) + 1;
@@ -197,10 +208,10 @@
   $('csv').onclick = () => {
     const nomeRub = id => (g.rubricas.find(r => r.id === id) || {}).nome || id;
     const nomeSt = id => (STATUS.find(s => s[0] === id) || [id, id])[1];
-    const linhas = [['Data', 'Descrição', 'Rubrica', 'Lote', 'Qtd', 'Unidade', 'Valor unitário', 'Total', 'Status', 'Nota fiscal', 'Loja', 'Obs.']].concat(
+    const linhas = [['Data', 'Descrição', 'Rubrica', 'Lote', 'Qtd', 'Unidade', 'Valor unitário', 'Total', 'Status', 'Nota fiscal', 'Comprovante', 'Loja', 'Obs.']].concat(
       g.itens.map(it => [it.data ? MBS.dataBR(it.data) : '', it.descricao, nomeRub(it.rubrica), it.lote || '', it.qtd ?? '', it.unidade || '',
         it.valor_unit == null ? '' : String(it.valor_unit).replace('.', ','), totalItem(it) ? String(totalItem(it).toFixed(2)).replace('.', ',') : '',
-        nomeSt(it.status), it.nf ? 'sim' : 'não', it.loja || '', it.obs || '']));
+        nomeSt(it.status), it.nf ? 'sim' : 'não', it.comprovante || '', it.loja || '', it.obs || '']));
     const csv = '﻿' + linhas.map(l => l.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'gastos-microbrsoil-pr.csv'; a.click();
   };
