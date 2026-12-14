@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gastos · MicroBRSoil PR</title>
+<link rel="stylesheet" href="assets/style.css?v=31">
+<style>
+  .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .kpi { background: var(--cartao); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); border-top: 4px solid var(--linha); }
+  .kpi .rot { font-size: .78rem; color: var(--suave); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  .kpi .val { font-size: 1.55rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi .sub { font-size: .8rem; color: var(--suave); margin-top: 2px; }
+  .kpi.pago { border-top-color: #1f6fb2; } .kpi.reemb { border-top-color: var(--ok); } .kpi.orc { border-top-color: #8a979b; } .kpi.total { border-top-color: var(--escuro); }
+  .rub { display: grid; grid-template-columns: minmax(180px, 260px) 1fr auto; gap: 6px 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--linha); }
+  .rub:last-child { border-bottom: 0; }
+  .rub .nome { font-weight: 600; font-size: .92rem; }
+  .rub .valores { font-size: .85rem; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .barra-g { height: 12px; background: #e9efef; border-radius: 99px; overflow: hidden; display: flex; position: relative; }
+  .barra-g span { display: block; height: 100%; }
+  .barra-g .b-reemb { background: var(--ok); } .barra-g .b-pago { background: #1f6fb2; } .barra-g .b-orc { background: #b9c4c7; }
+  .legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--suave); margin-top: 6px; }
+  .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  #tab input, #tab select { padding: 4px 6px; font-size: .85rem; width: 100%; }
+  #tab td { padding: 4px 4px; }
+  #tab .w-data { min-width: 140px; } #tab .w-num { min-width: 64px; } #tab .w-val { min-width: 96px; } #tab .w-un { min-width: 96px; } #tab .w-st { min-width: 172px; } #tab .w-rub { min-width: 200px; } #tab .w-lote { min-width: 130px; }
+  main { max-width: 1500px; }
+  #tab td.total { font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  #tab tr.st-orcado td { color: var(--suave); }
+  #tab tr.st-orcado input, #tab tr.st-orcado select { color: var(--suave); }
+  #tab tfoot td { font-weight: 700; border-top: 2px solid var(--linha); }
+  .x { background: transparent; color: var(--alerta); padding: 2px 6px; font-size: 1rem; }
+  .filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .nf { font-size: .88rem; }
+  @media print { header.topo, .nao-imprimir, .x { display: none !important; } #tab input, #tab select { border: 0; padding: 0; appearance: none; } }
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
+  <p>Gastos das coletas: orçado, pago e reembolsado, por rubrica</p>
+  <nav class="abas">
+    <a href="index.html">Lotes</a>
+    <a href="protocolo.html">Coleta e envio</a>
+    <a href="etiquetas.html">Etiquetas</a>
+    <a href="folhas.html">Folhas por fração</a>
+    <a href="caixa.html">Caixas</a>
+    <a href="coordenadas.html">Coordenadas</a>
+    <a href="planejar.html">Transectos</a>
+    <a class="ativa" href="gastos.html">Gastos</a>
+  </nav>
+</header>
+<main>
+  <div id="aviso"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="cartao">
+    <h3 style="margin-top:0">Por rubrica</h3>
+    <div id="rubricas"></div>
+    <div class="legenda"><span><i style="background:var(--ok)"></i>Reembolsado</span><span><i style="background:#1f6fb2"></i>Pago, a reembolsar</span><span><i style="background:#b9c4c7"></i>Orçado, ainda não comprado</span></div>
+  </div>
+
+  <div class="cartao nf" id="nf"></div>
+
+  <div class="cartao">
+    <div class="filtros nao-imprimir">
+      <h3 style="margin:0 auto 0 0">Lançamentos</h3>
+      <label class="pequeno">Rubrica <select id="f-rub"><option value="">todas</option></select></label>
+      <label class="pequeno">Status <select id="f-st"><option value="">todos</option></select></label>
+      <button id="novo">Adicionar gasto</button>
+    </div>
+    <div style="overflow-x:auto"><table id="tab"></table></div>
+    <div class="acoes nao-imprimir">
+      <button class="secundario" id="csv">Baixar planilha (CSV) para a prestação de contas</button>
+      <button class="secundario" onclick="window.print()">Imprimir</button>
+    </div>
+    <p class="pequeno nao-imprimir">O total de cada linha é a quantidade vezes o valor unitário. Se você digitar o total direto, ele vale. Itens sem valor contam como zero nos totais. As edições ficam salvas neste navegador até você publicar o <span class="mono">gastos.json</span> no GitHub.</p>
+  </div>
+</main>
+<script src="assets/app.js?v=31"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const LS = 'mbs-gastos';
+  const STATUS = [['orcado', 'Orçado'], ['pago', 'Pago, a reembolsar'], ['reembolsado', 'Reembolsado']];
+  const brl = v => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const r2 = v => Math.round(v * 100) / 100;
+
+  const base = await (await fetch('data/gastos.json?v=' + Date.now())).json();
+  const ids = await (await fetch('data/lotes/index.json?v=' + Date.now())).json();
+  let g = base, local = false;
+  try { const s = localStorage.getItem(LS); if (s) { g = JSON.parse(s); local = true; } } catch (e) {}
+
+  const totalItem = it => it.total != null && it.total !== '' ? +it.total : (it.qtd != null && it.valor_unit != null ? r2(it.qtd * it.valor_unit) : 0);
+
+  function salvar() {
+    try { localStorage.setItem(LS, JSON.stringify(g)); local = true; } catch (e) { alert('O navegador não deixou salvar. Baixe o JSON para não perder.'); }
+    aviso();
+  }
+  function baixarJSON() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(g, null, 2) + '\n'], { type: 'application/json' }));
+    a.download = 'gastos.json'; a.click();
+  }
+  function aviso() {
+    $('aviso').innerHTML = '';
+    if (!local) return;
+    const d = document.createElement('div'); d.className = 'aviso';
+    d.innerHTML = '<strong>Há alterações nos gastos salvas só neste navegador.</strong> Para publicar, baixe o JSON e substitua o arquivo no GitHub. ' +
+      '<button data-a="b">Baixar gastos.json</button> <a class="btn" target="_blank" href="https://github.com/tassid/microbrsoil-pr/edit/main/data/gastos.json">Abrir o arquivo no GitHub</a> ' +
+      '<button data-a="d" class="secundario">Descartar alterações locais</button>';
+    d.querySelector('[data-a=b]').onclick = baixarJSON;
+    d.querySelector('[data-a=d]').onclick = () => { if (confirm('Descartar as alterações locais dos gastos?')) { localStorage.removeItem(LS); location.reload(); } };
+    $('aviso').appendChild(d);
+  }
+
+  function resumo() {
+    const soma = f => r2(g.itens.filter(f).reduce((s, it) => s + totalItem(it), 0));
+    const pago = soma(it => it.status === 'pago'), reemb = soma(it => it.status === 'reembolsado'), orc = soma(it => it.status === 'orcado');
+    const semValor = g.itens.filter(it => it.status !== 'orcado' && !totalItem(it)).length;
+    const cotar = g.itens.filter(it => it.status === 'orcado' && !totalItem(it)).length;
+    $('kpis').innerHTML =
+      '<div class="kpi total"><div class="rot">Gasto até agora</div><div class="val">' + brl(pago + reemb) + '</div><div class="sub">' + (semValor ? semValor + ' lançamento(s) sem valor' : 'pago + reembolsado') + '</div></div>' +
+      '<div class="kpi pago"><div class="rot">A reembolsar</div><div class="val">' + brl(pago) + '</div><div class="sub">pago por você, falta o Pix</div></div>' +
+      '<div class="kpi reemb"><div class="rot">Reembolsado</div><div class="val">' + brl(reemb) + '</div></div>' +
+      '<div class="kpi orc"><div class="rot">Orçado, ainda não comprado</div><div class="val">' + brl(orc) + '</div><div class="sub">' + (cotar ? cotar + ' item(ns) ainda sem preço' : '&nbsp;') + '</div></div>';
+    $('rubricas').innerHTML = g.rubricas.map(rb => {
+      const s = f => r2(g.itens.filter(it => it.rubrica === rb.id && f(it)).reduce((a, it) => a + totalItem(it), 0));
+      const re = s(it => it.status === 'reembolsado'), pa = s(it => it.status === 'pago'), or = s(it => it.status === 'orcado');
+      const n = g.itens.filter(it => it.rubrica === rb.id).length;
+      const escala = Math.max(rb.teto || 0, re + pa + or, 1);
+      const pct = v => (100 * v / escala).toFixed(2) + '%';
+      const gasto = re + pa;
+      let txt = brl(gasto) + ' gasto';
+      if (or) txt += ' · ' + brl(or) + ' orçado';
+      if (rb.teto) {
+        const saldo = r2(rb.teto - gasto - or);
+        txt += '<br><span class="' + (saldo < 0 ? 'erro' : 'pequeno') + '">teto ' + brl(rb.teto) + ' · ' + (saldo < 0 ? 'passa do teto em ' + brl(-saldo) : 'sobram ' + brl(saldo)) + '</span>';
+      }
+      return '<div class="rub"><div class="nome">' + MBS.esc(rb.nome) + ' <span class="pequeno">(' + n + ')</span></div>' +
+        '<div class="barra-g">' + (rb.teto || gasto + or ? '<span class="b-reemb" style="width:' + pct(re) + '"></span><span class="b-pago" style="width:' + pct(pa) + '"></span><span class="b-orc" style="width:' + pct(or) + '"></span>' : '') + '</div>' +
+        '<div class="valores">' + txt + '</div></div>';
+    }).join('');
+  }
+
+  function tabela() {
+    const fr = $('f-rub').value, fs = $('f-st').value;
+    const lista = g.itens.map((it, i) => [it, i]).filter(([it]) => (!fr || it.rubrica === fr) && (!fs || it.status === fs));
+    const opt = (arr, v) => arr.map(([k, t]) => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + MBS.esc(t) + '</option>').join('');
+    const rubs = g.rubricas.map(r => [r.id, r.nome]);
+    const lotes = [['', '']].concat(ids.map(x => [x, x]));
+    const num = v => v == null ? '' : v;
+    $('tab').innerHTML = '<thead><tr><th>Data</th><th>Descrição</th><th>Rubrica</th><th>Lote</th><th>Qtd</th><th>Unidade</th><th>Unitário</th><th>Total</th><th>Status</th><th>NF</th><th>Loja</th><th>Obs.</th><th></th></tr></thead><tbody>' +
+      lista.map(([it, i]) => '<tr class="st-' + it.status + '" data-i="' + i + '">' +
+        '<td class="w-data"><input type="date" data-c="data" value="' + (it.data || '') + '"></td>' +
+        '<td style="min-width:220px"><input data-c="descricao" value="' + MBS.esc(it.descricao || '') + '"></td>' +
+        '<td class="w-rub"><select data-c="rubrica">' + opt(rubs, it.rubrica) + '</select></td>' +
+        '<td class="w-lote"><select data-c="lote">' + opt(lotes, it.lote || '') + '</select></td>' +
+        '<td class="w-num"><input type="number" step="any" min="0" data-c="qtd" value="' + num(it.qtd) + '"></td>' +
+        '<td class="w-un"><input data-c="unidade" value="' + MBS.esc(it.unidade || '') + '"></td>' +
+        '<td class="w-val"><input type="number" step="0.01" min="0" data-c="valor_unit" placeholder="R$" value="' + num(it.valor_unit) + '"></td>' +
+        '<td class="w-val"><input type="number" step="0.01" min="0" data-c="total" placeholder="' + (totalItem(it) ? '' : 'R$') + '" value="' + num(it.total) + '"></td>' +
+        '<td class="w-st"><select data-c="status">' + opt(STATUS, it.status) + '</select></td>' +
+        '<td style="text-align:center"><input type="checkbox" data-c="nf"' + (it.nf ? ' checked' : '') + ' title="Tem nota fiscal em nome da FUNDECC"></td>' +
+        '<td style="min-width:120px"><input data-c="loja" value="' + MBS.esc(it.loja || '') + '"></td>' +
+        '<td style="min-width:180px"><input data-c="obs" value="' + MBS.esc(it.obs || '') + '"></td>' +
+        '<td><button class="x" data-rm="' + i + '" title="Remover">×</button></td></tr>').join('') +
+      '</tbody><tfoot><tr><td colspan="7">Total ' + (fr || fs ? 'filtrado' : 'geral') + ' (' + lista.length + ' lançamentos)</td><td class="total">' + brl(lista.reduce((s, [it]) => s + totalItem(it), 0)) + '</td><td colspan="5"></td></tr></tfoot>';
+    $('tab').querySelectorAll('[data-c]').forEach(el => el.onchange = () => {
+      const it = g.itens[+el.closest('tr').dataset.i], c = el.dataset.c;
+      let v = el.type === 'checkbox' ? el.checked : el.value;
+      if (['qtd', 'valor_unit', 'total'].includes(c)) v = v === '' ? null : +v;
+      if (c === 'data' && !v) v = null;
+      it[c] = v;
+      if ((c === 'qtd' || c === 'valor_unit') && it.qtd != null && it.valor_unit != null) it.total = r2(it.qtd * it.valor_unit);
+      salvar(); resumo(); tabela();
+    });
+    $('tab').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+      const it = g.itens[+b.dataset.rm];
+      if (!confirm('Remover "' + (it.descricao || 'lançamento') + '"?')) return;
+      g.itens.splice(+b.dataset.rm, 1); salvar(); resumo(); tabela();
+    });
+  }
+
+  $('f-rub').innerHTML += g.rubricas.map(r => '<option value="' + r.id + '">' + MBS.esc(r.nome) + '</option>').join('');
+  $('f-st').innerHTML += STATUS.map(([k, t]) => '<option value="' + k + '">' + t + '</option>').join('');
+  $('f-rub').onchange = $('f-st').onchange = tabela;
+  $('nf').innerHTML = '<strong>Nota fiscal:</strong> ' + MBS.esc(g.nota_fiscal) + (g.reembolso ? '<br><strong>Reembolso:</strong> ' + MBS.esc(g.reembolso) : '');
+
+  $('novo').onclick = () => {
+    const n = g.itens.reduce((m, it) => Math.max(m, +String(it.id).replace(/\D/g, '') || 0), 0) + 1;
+    g.itens.push({ id: 'g' + String(n).padStart(2, '0'), data: MBS.hojeISO(), descricao: '', rubrica: $('f-rub').value || 'descartaveis', lote: '', qtd: 1, unidade: 'un', valor_unit: null, total: null, status: 'pago', nf: false, loja: '', obs: '' });
+    $('f-st').value = ''; salvar(); resumo(); tabela();
+    const ult = $('tab').querySelector('tbody tr:last-child [data-c=descricao]'); if (ult) ult.focus();
+  };
+
+  $('csv').onclick = () => {
+    const nomeRub = id => (g.rubricas.find(r => r.id === id) || {}).nome || id;
+    const nomeSt = id => (STATUS.find(s => s[0] === id) || [id, id])[1];
+    const linhas = [['Data', 'Descrição', 'Rubrica', 'Lote', 'Qtd', 'Unidade', 'Valor unitário', 'Total', 'Status', 'Nota fiscal', 'Loja', 'Obs.']].concat(
+      g.itens.map(it => [it.data ? MBS.dataBR(it.data) : '', it.descricao, nomeRub(it.rubrica), it.lote || '', it.qtd ?? '', it.unidade || '',
+        it.valor_unit == null ? '' : String(it.valor_unit).replace('.', ','), totalItem(it) ? String(totalItem(it).toFixed(2)).replace('.', ',') : '',
+        nomeSt(it.status), it.nf ? 'sim' : 'não', it.loja || '', it.obs || '']));
+    const csv = '﻿' + linhas.map(l => l.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'gastos-microbrsoil-pr.csv'; a.click();
+  };
+
+  aviso(); resumo(); tabela();
+})().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
+</script>
+</body>
+</html>

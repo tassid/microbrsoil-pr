@@ -13,6 +13,10 @@ Site: https://tassid.github.io/microbrsoil-pr/
 5. `planejar.html?lote=CAZ001-001` (aba Transectos) calcula os pontos em zigue-zague ao longo do transecto, alternando direita e esquerda da linha (afastamento lateral ajustável, 10 m por padrão): lavoura com 10 pontos em 200 m (um a cada 20 m) e mata com 10 pontos em 250 m (um a cada 25 m, após 10 m de borda), conforme o Direcionamento Operacional de Coletas. É só um guia de campo, salvo em `plano` no JSON do lote; as coordenadas dos pontos (`pontos[].lat/lon`) são sempre as do GPS de cada ponto coletado, vindas das fotos ou do GPS do celular.
 4. `coordenadas.html?lote=CAZ001-001` preenche latitude e longitude pelas fotos do celular (lê o GPS gravado na foto e, se a etiqueta aparecer na foto, o QR dela para saber o ponto), pelo GPS no campo ou colando uma lista.
 
+## Gastos
+
+`gastos.html` lê `data/gastos.json`: rubricas (descartáveis com teto de R$ 800, Correios, combustível, hospedagem, outros) e lançamentos com quantidade, valor, status (orçado, pago e a reembolsar, reembolsado), nota fiscal, loja e lote. Mostra o total gasto, o que falta reembolsar, o orçado e o saldo do teto. Edições ficam no navegador até publicar o JSON; "Baixar planilha (CSV)" gera a lista para a prestação de contas.
+
 ## Álbum de fotos
 
 Na página do lote, a seção Álbum da coleta aceita fotos (inclusive HEIC do iPhone). Cada foto é convertida para JPEG de até 2000 px no navegador; GPS, hora e o QR da etiqueta (quando aparece) são lidos dela. Toque numa foto para ampliar, navegar e escolher a capa, que aparece no quadro de lotes. Na aba Coordenadas, depois de ler as fotos, o botão "Adicionar estas fotos ao álbum" aproveita as mesmas fotos.

@@ -1,0 +1,28 @@
+{
+  "projeto": "FAPEMIG APQ-08335-25",
+  "nota_fiscal": "Nota em nome da FUNDECC, CNPJ 07.905.127/0001-07. Na observação da nota: FAPEMIG - APQ-08335-25",
+  "reembolso": "Mandar ao Victor o valor total e as notas; ele faz o Pix de reembolso",
+  "rubricas": [
+    { "id": "descartaveis", "nome": "Materiais descartáveis", "teto": 800 },
+    { "id": "correios", "nome": "Correios (envio de amostras)" },
+    { "id": "combustivel", "nome": "Combustível (só com carro alugado)" },
+    { "id": "hospedagem", "nome": "Hospedagem e diárias" },
+    { "id": "outros", "nome": "Outros" }
+  ],
+  "itens": [
+    { "id": "g01", "data": null, "descricao": "Saco plástico bobina picotada 30x40 cm, até 3 kg (amostra composta)", "rubrica": "descartaveis", "lote": "", "qtd": 3, "unidade": "pct 100", "valor_unit": 52.00, "total": 156.00, "status": "orcado", "nf": false, "loja": "", "obs": "300 sacos" },
+    { "id": "g02", "data": null, "descricao": "Saco 500 g (alíquotas)", "rubrica": "descartaveis", "lote": "", "qtd": 12, "unidade": "pct 100", "valor_unit": 29.56, "total": 354.72, "status": "orcado", "nf": false, "loja": "", "obs": "1.200 sacos" },
+    { "id": "g03", "data": null, "descricao": "Saco sacolé 4x24 cm (subamostras)", "rubrica": "descartaveis", "lote": "", "qtd": 2, "unidade": "pct 500", "valor_unit": 19.90, "total": 39.80, "status": "orcado", "nf": false, "loja": "", "obs": "1.000 sacos" },
+    { "id": "g04", "data": null, "descricao": "Luvas nitrílicas M", "rubrica": "descartaveis", "lote": "", "qtd": 1, "unidade": "cx 100", "valor_unit": 35.29, "total": 35.29, "status": "orcado", "nf": false, "loja": "", "obs": "" },
+    { "id": "g05", "data": null, "descricao": "Luvas nitrílicas P", "rubrica": "descartaveis", "lote": "", "qtd": 1, "unidade": "cx 100", "valor_unit": 34.93, "total": 34.93, "status": "orcado", "nf": false, "loja": "", "obs": "" },
+    { "id": "g06", "data": null, "descricao": "Luvas nitrílicas G", "rubrica": "descartaveis", "lote": "", "qtd": 1, "unidade": "cx 100", "valor_unit": 34.93, "total": 34.93, "status": "orcado", "nf": false, "loja": "", "obs": "" },
+    { "id": "g07", "data": null, "descricao": "Espátula colher inox", "rubrica": "descartaveis", "lote": "", "qtd": 1, "unidade": "un", "valor_unit": 29.47, "total": 29.47, "status": "orcado", "nf": false, "loja": "", "obs": "Confirmar com o Victor, que pediu nada permanente" },
+    { "id": "g08", "data": null, "descricao": "Luvas grossas para o trado", "rubrica": "descartaveis", "lote": "", "qtd": 2, "unidade": "par", "valor_unit": null, "total": null, "status": "orcado", "nf": false, "loja": "", "obs": "Cotar; confirmar com o Victor se entra como descartável" },
+    { "id": "g09", "data": null, "descricao": "Papel resistente à chuva ou etiqueta adesiva", "rubrica": "descartaveis", "lote": "", "qtd": 1, "unidade": "pct", "valor_unit": null, "total": null, "status": "orcado", "nf": false, "loja": "", "obs": "Cotar" },
+    { "id": "g10", "data": null, "descricao": "Caneta marcador permanente", "rubrica": "descartaveis", "lote": "", "qtd": 3, "unidade": "un", "valor_unit": null, "total": null, "status": "orcado", "nf": false, "loja": "", "obs": "Cotar" },
+    { "id": "g11", "data": null, "descricao": "Fita crepe", "rubrica": "descartaveis", "lote": "", "qtd": 2, "unidade": "rolo", "valor_unit": null, "total": null, "status": "orcado", "nf": false, "loja": "", "obs": "Cotar" },
+    { "id": "g12", "data": null, "descricao": "Arame e retalho de tecido (bandeirinhas)", "rubrica": "descartaveis", "lote": "", "qtd": 1, "unidade": "kit", "valor_unit": null, "total": null, "status": "orcado", "nf": false, "loja": "", "obs": "Cotar" },
+    { "id": "g13", "data": null, "descricao": "Gelo", "rubrica": "descartaveis", "lote": "", "qtd": 1, "unidade": "por dia de coleta", "valor_unit": null, "total": null, "status": "orcado", "nf": false, "loja": "", "obs": "Comprado no dia; ver se dá para pedir nota" },
+    { "id": "g14", "data": "2026-12-10", "descricao": "SEDEX das enzimas para a ESALQ (Céu Azul e Foz), rastreio AE280877571BR", "rubrica": "correios", "lote": "CAZ001-001", "qtd": 1, "unidade": "envio", "valor_unit": null, "total": null, "status": "pago", "nf": false, "loja": "Correios Medianeira", "obs": "Preencher o valor do comprovante" }
+  ]
+}
