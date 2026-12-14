@@ -11,7 +11,7 @@
   h2.etapa { font-size:1.1rem; text-transform:none; letter-spacing:0; color:var(--escuro); margin-top:34px; }
   @media print { header.topo, .nao-imprimir { display:none !important; } body { background:#fff; } .cartao { box-shadow:none; border:1px solid #ccc; break-inside: avoid; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
-<link rel="stylesheet" href="assets/style.css?v=35">
+<link rel="stylesheet" href="assets/style.css?v=36">
 </head>
 <body>
 <header class="topo">
@@ -19,14 +19,19 @@
   <p>Esquema de coleta, separação e envio das amostras</p>
   <nav class="abas">
     <a href="index.html">Lotes</a>
-    <a class="ativa" href="protocolo.html">Coleta e envio</a>
-    <a href="etiquetas.html">Etiquetas</a>
-    <a href="folhas.html">Folhas por fração</a>
-    <a href="caixa.html">Caixas</a>
-    <a href="coordenadas.html">Coordenadas</a>
-    <a href="planejar.html">Transectos</a>
     <a href="rastreios.html">Rastreios</a>
     <a href="gastos.html">Gastos</a>
+    <div class="menu-ferr ativa">
+      <button type="button" class="menu-btn" aria-haspopup="true">Ferramentas ▾</button>
+      <div class="menu-lista">
+        <a class="ativa" href="protocolo.html">Coleta e envio</a>
+        <a href="etiquetas.html">Etiquetas</a>
+        <a href="folhas.html">Folhas por fração</a>
+        <a href="caixa.html">Caixas</a>
+        <a href="coordenadas.html">Coordenadas</a>
+        <a href="planejar.html">Transectos</a>
+      </div>
+    </div>
   </nav>
 </header>
 <main>
@@ -49,7 +54,7 @@
   <h2>Código das amostras</h2>
   <div class="cartao" id="codigo"></div>
 </main>
-<script src="assets/app.js?v=35"></script>
+<script src="assets/app.js?v=36"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();

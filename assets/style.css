@@ -135,3 +135,15 @@ main.largo { max-width: 1400px; }
 .visor .palco img { max-height: calc(100vh - 70px); }
 .alerta-chuva { background: #e3eefb; color: #17467a; border-left: 4px solid #3b7dd8; border-radius: 6px; padding: 5px 9px; margin: 6px 0; font-size: .85rem; font-weight: 600; }
 .alerta-chuva::before { content: "🌧 "; }
+/* Menu suspenso "Ferramentas" (abre ao passar o mouse; no celular, ao tocar) */
+nav.abas .menu-ferr { position: relative; }
+nav.abas .menu-btn { font: inherit; font-size: .9rem; background: rgba(255,255,255,.12); color: #fff; border: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+nav.abas .menu-ferr.ativa .menu-btn { background: #fff; color: var(--escuro); }
+nav.abas .menu-lista { display: none; position: absolute; top: 100%; left: 0; padding-top: 6px; z-index: 3000; min-width: 210px; }
+nav.abas .menu-ferr:hover .menu-lista, nav.abas .menu-ferr:focus-within .menu-lista { display: flex; flex-direction: column; }
+nav.abas .menu-lista a { background: #fff; color: var(--texto); border-radius: 0; padding: 9px 14px; border-bottom: 1px solid var(--linha); }
+nav.abas .menu-lista a:first-child { border-radius: 8px 8px 0 0; }
+nav.abas .menu-lista a:last-child { border-radius: 0 0 8px 8px; border-bottom: 0; }
+nav.abas .menu-lista a:hover { background: #eef4f4; }
+nav.abas .menu-lista a.ativa { background: #e3ecec; color: var(--escuro); font-weight: 700; }
+nav.abas .menu-lista { filter: drop-shadow(0 6px 14px rgba(0,0,0,.22)); }
