@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rastreios · MicroBRSoil PR</title>
+<link rel="stylesheet" href="assets/style.css?v=35">
+<style>
+  .rast { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .vol { background: var(--cartao); border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); border-left: 5px solid #1f6fb2; }
+  .vol.recebido { border-left-color: var(--ok); }
+  .vol .topo-v { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .vol .cod { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.25rem; font-weight: 800; letter-spacing: .04em; }
+  .vol .dest { font-weight: 700; }
+  .vol .linhas { margin-top: 8px; font-size: .9rem; }
+  .vol .linhas div { margin: 3px 0; }
+  .vol .acoes { margin: 8px 0 0; }
+  .copiar { background: #e3ecec; color: var(--texto); padding: 4px 10px; font-size: .8rem; }
+  .vazio { padding: 22px; text-align: center; color: var(--suave); }
+  #pend td, #pend th { font-size: .88rem; }
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1><a href="index.html">MicroBRSoil Soja PR</a></h1>
+  <p>Rastreios dos envios de amostras: um cartão por código, com os lotes e as análises que foram juntos</p>
+  <nav class="abas">
+    <a href="index.html">Lotes</a>
+    <a href="protocolo.html">Coleta e envio</a>
+    <a href="etiquetas.html">Etiquetas</a>
+    <a href="folhas.html">Folhas por fração</a>
+    <a href="caixa.html">Caixas</a>
+    <a href="coordenadas.html">Coordenadas</a>
+    <a href="planejar.html">Transectos</a>
+    <a class="ativa" href="rastreios.html">Rastreios</a>
+    <a href="gastos.html">Gastos</a>
+  </nav>
+</header>
+<main>
+  <div class="linha-form" style="margin:0 0 12px">
+    <label class="pequeno">Mostrar <select id="filtro"><option value="">todos</option><option value="enviado">a caminho</option><option value="recebido">entregues</option></select></label>
+    <span class="pequeno" id="resumo"></span>
+  </div>
+  <div class="rast" id="lista"></div>
+
+  <h2>Envios sem rastreio</h2>
+  <div class="cartao">
+    <p class="pequeno" style="margin-top:0">Análises de coletas já feitas que ainda não têm código de rastreio. O código é registrado na página do lote, no envio correspondente.</p>
+    <div style="overflow-x:auto"><table id="pend"></table></div>
+  </div>
+</main>
+<script src="assets/app.js?v=35"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const cfg = await MBS.config();
+  const ids = await MBS.listaLotes();
+  const lotes = await Promise.all(ids.map(MBS.lote));
+  const ativos = cfg.protocolos.filter(p => p.ativo);
+  const nomeSt = { pendente: 'Pendente', preparado: 'Preparado', enviado: 'A caminho', recebido: 'Entregue' };
+
+  // agrupa por código de rastreio
+  const grupos = {};
+  const pend = [];
+  for (const l of lotes) {
+    for (const p of ativos) {
+      const e = (l.envios || {})[p.id] || { status: 'pendente' };
+      const cod = String(e.rastreio || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (cod) {
+        const g = grupos[cod] = grupos[cod] || { cod, itens: [], datas: new Set(), obs: new Set(), status: new Set(), destinos: new Set() };
+        g.itens.push({ l, p, e }); if (e.data) g.datas.add(e.data); if (e.obs) g.obs.add(e.obs);
+        g.status.add(e.status); g.destinos.add(p.destino);
+      } else if (MBS.etapaLote(cfg, l) !== 'agendada' && MBS.etapaLote(cfg, l) !== 'cancelada' && e.status !== 'recebido') {
+        pend.push({ l, p, e });
+      }
+    }
+  }
+  const lista = Object.values(grupos).map(g => {
+    g.st = [...g.status].every(s => s === 'recebido') ? 'recebido' : 'enviado';
+    g.data = [...g.datas].sort()[0] || '';
+    return g;
+  }).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
+
+  function desenhar() {
+    const f = $('filtro').value;
+    const vis = lista.filter(g => !f || g.st === f);
+    const aCaminho = lista.filter(g => g.st === 'enviado').length;
+    $('resumo').textContent = lista.length + ' código(s) · ' + aCaminho + ' a caminho · ' + (lista.length - aCaminho) + ' entregue(s)';
+    $('lista').innerHTML = vis.length ? vis.map(g => {
+      const porLote = {};
+      g.itens.forEach(({ l, p }) => { (porLote[l.id] = porLote[l.id] || { l, ps: [] }).ps.push(p); });
+      const correios = MBS.ehCorreios(g.cod);
+      return '<div class="vol ' + g.st + '">' +
+        '<div class="topo-v"><span class="cod">' + MBS.esc(g.cod) + '</span>' +
+          '<span class="pill ' + g.st + '">' + nomeSt[g.st] + '</span>' +
+          '<span class="dest">' + MBS.esc([...g.destinos].join(' e ')) + '</span>' +
+          (g.data ? '<span class="pequeno">postado em ' + MBS.dataBR(g.data) + '</span>' : '') + '</div>' +
+        '<div class="linhas">' + Object.values(porLote).map(({ l, ps }) =>
+          '<div><a href="lote.html?id=' + encodeURIComponent(l.id) + '"><strong>' + MBS.esc(l.cidade) + '</strong> ' + MBS.esc(l.id) + '</a> · ' +
+          ps.map(p => MBS.esc(p.destino + ' ' + MBS.rotulo(p))).join(', ') + '</div>').join('') +
+          [...g.obs].map(o => '<div class="pequeno">' + MBS.esc(o) + '</div>').join('') + '</div>' +
+        '<div class="acoes">' + (correios ? '<a class="btn" target="_blank" rel="noopener" href="https://rastreamento.correios.com.br/app/index.php?objetos=' + g.cod + '">Rastrear nos Correios</a>' : '') +
+          '<button class="copiar" data-cod="' + MBS.esc(g.cod) + '">Copiar código</button></div>' +
+      '</div>';
+    }).join('') : '<div class="cartao vazio">Nenhum código de rastreio ' + (f ? 'nesse filtro' : 'registrado ainda') + '.</div>';
+    document.querySelectorAll('[data-cod]').forEach(b => b.onclick = () => {
+      const t = b.dataset.cod;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copiado'; setTimeout(() => b.textContent = 'Copiar código', 1500); }).catch(() => prompt('Copie o código:', t));
+    });
+  }
+  $('filtro').onchange = desenhar;
+  desenhar();
+
+  $('pend').innerHTML = pend.length
+    ? '<tr><th>Lote</th><th>Coleta</th><th>Envio</th><th>Status</th></tr>' + pend.map(({ l, p, e }) =>
+        '<tr><td><a href="lote.html?id=' + encodeURIComponent(l.id) + '">' + MBS.esc(l.cidade) + ' ' + MBS.esc(l.id) + '</a></td><td>' + MBS.dataBR(l.data) + '</td><td>' + MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + '</td><td><span class="pill ' + e.status + '">' + (nomeSt[e.status] || e.status) + '</span></td></tr>').join('')
+    : '<tr><td class="pequeno">Nenhum envio pendente de rastreio.</td></tr>';
+})().catch(e => document.querySelector('main').insertAdjacentHTML('afterbegin', '<p class="erro">' + e.message + '</p>'));
+</script>
+</body>
+</html>
