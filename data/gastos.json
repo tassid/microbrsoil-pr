@@ -69,24 +69,44 @@
       "pagador": "externo"
     },
     {
-      "id": "g20",
       "data": "2026-12-04",
-      "descricao": "Descartáveis: sacos de amostra 30x40, sacos de 500 g, sacolés e luvas nitrílicas P, M e G (NF-e 10560 e 10561)",
       "rubrica": "descartaveis",
       "lote": "",
       "qtd": 1,
-      "unidade": "compra",
-      "valor_unit": 650.0,
-      "total": 650.0,
+      "unidade": "nota",
       "status": "pago",
+      "pagador": "fapemig",
       "nf": true,
       "loja": "MIET & CIA LTDA, Medianeira",
-      "obs": "Notas em nome da FUNDECC com FAPEMIG - APQ-08335-25 (carta de correção de 04/12). Juntar as duas DANFE para o reembolso",
-      "comprovante": "comprovantes/2026-12-04-miet-nfe-10560-carta-correcao.pdf",
+      "id": "g20",
+      "descricao": "NF-e 10560: 3 pct saco plástico 24x36x10 c/100 (R$ 115,50), saco plástico 06x24x06 c/1000 (R$ 30,00) e saco picotado 23x35 3 kg c/500 (R$ 20,00)",
+      "valor_unit": 165.5,
+      "total": 165.5,
+      "obs": "Nota em nome da FUNDECC; carta de correção de 04/12 com FAPEMIG - APQ-08335-25",
+      "comprovante": "comprovantes/2026-12-04-miet-nfe-10560-danfe.pdf",
+      "comprovantes_extra": [
+        "comprovantes/2026-12-04-miet-nfe-10560-carta-correcao.pdf"
+      ]
+    },
+    {
+      "data": "2026-12-04",
+      "rubrica": "descartaveis",
+      "lote": "",
+      "qtd": 1,
+      "unidade": "nota",
+      "status": "pago",
+      "pagador": "fapemig",
+      "nf": true,
+      "loja": "MIET & CIA LTDA, Medianeira",
+      "id": "g21",
+      "descricao": "NF-e 10561: luva nitrílica XG c/100 (R$ 19,90) e fita crepe 18x40 m (R$ 7,50)",
+      "valor_unit": 27.4,
+      "total": 27.4,
+      "obs": "Nota em nome da FUNDECC; carta de correção de 04/12 com FAPEMIG - APQ-08335-25",
+      "comprovante": "comprovantes/2026-12-04-miet-nfe-10561-danfe.pdf",
       "comprovantes_extra": [
         "comprovantes/2026-12-04-miet-nfe-10561-carta-correcao.pdf"
-      ],
-      "pagador": "fapemig"
+      ]
     },
     {
       "qtd": 1,
