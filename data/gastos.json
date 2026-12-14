@@ -6,11 +6,11 @@
     {
       "id": "descartaveis",
       "nome": "Materiais descartáveis (FAPEMIG)",
-      "teto": 800
+      "teto": 650
     },
     {
       "id": "equipamentos",
-      "nome": "Equipamentos (fora dos R$ 800)"
+      "nome": "Equipamentos"
     },
     {
       "id": "correios",

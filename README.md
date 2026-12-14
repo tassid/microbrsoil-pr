@@ -15,7 +15,7 @@ Site: https://tassid.github.io/microbrsoil-pr/
 
 ## Gastos
 
-`gastos.html` lê `data/gastos.json`: rubricas (descartáveis com teto de R$ 800, Correios, combustível, hospedagem, outros) e lançamentos com quantidade, valor, status (orçado, pago e a reembolsar, reembolsado), nota fiscal, loja e lote. Mostra o total gasto, o que falta reembolsar, o orçado e o saldo do teto. Edições ficam no navegador até publicar o JSON; "Baixar planilha (CSV)" gera a lista para a prestação de contas. Os comprovantes ficam em `comprovantes/` (campo `comprovante` de cada lançamento); como o site é público, CPF completo e endereço são cobertos antes de publicar, e os originais ficam na pasta do Drive.
+`gastos.html` lê `data/gastos.json`: rubricas (descartáveis da FAPEMIG com teto de R$ 650, Correios, combustível, hospedagem, outros) e lançamentos com quantidade, valor, status (orçado, pago e a reembolsar, reembolsado), nota fiscal, loja e lote. Mostra o total gasto, o que falta reembolsar, o orçado e o saldo do teto. Edições ficam no navegador até publicar o JSON; "Baixar planilha (CSV)" gera a lista para a prestação de contas. Os comprovantes ficam em `comprovantes/` (campo `comprovante` de cada lançamento); como o site é público, CPF completo e endereço são cobertos antes de publicar, e os originais ficam na pasta do Drive.
 
 ## Álbum de fotos
 
