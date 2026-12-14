@@ -164,7 +164,7 @@
         '<td class="w-val"><input type="number" step="0.01" min="0" data-c="total" placeholder="' + (totalItem(it) ? '' : 'R$') + '" value="' + num(it.total) + '"></td>' +
         '<td class="w-st"><select data-c="status">' + opt(STATUS, it.status) + '</select></td>' +
         '<td style="text-align:center"><input type="checkbox" data-c="nf"' + (it.nf ? ' checked' : '') + ' title="Tem nota fiscal em nome da FUNDECC"></td>' +
-        '<td class="comp">' + (it.comprovante ? '<a href="' + MBS.esc(it.comprovante) + '" target="_blank" rel="noopener">ver</a> ' : '') + '<button class="secundario mini" data-comp="' + i + '" title="Colar o link do comprovante">' + (it.comprovante ? 'trocar' : 'anexar link') + '</button></td>' +
+        '<td class="comp">' + (it.comprovante ? '<a href="' + MBS.esc(it.comprovante) + '" target="_blank" rel="noopener">ver</a> ' : '') + (it.comprovantes_extra || []).map((c, k) => '<a href="' + MBS.esc(c) + '" target="_blank" rel="noopener">' + (k + 2) + '</a> ').join('') + '<button class="secundario mini" data-comp="' + i + '" title="Colar o link do comprovante">' + (it.comprovante ? 'trocar' : 'anexar link') + '</button></td>' +
         '<td style="min-width:120px"><input data-c="loja" value="' + MBS.esc(it.loja || '') + '"></td>' +
         '<td style="min-width:180px"><input data-c="obs" value="' + MBS.esc(it.obs || '') + '"></td>' +
         '<td><button class="x" data-rm="' + i + '" title="Remover">×</button></td></tr>').join('') +
@@ -211,7 +211,7 @@
     const linhas = [['Data', 'Descrição', 'Rubrica', 'Lote', 'Qtd', 'Unidade', 'Valor unitário', 'Total', 'Status', 'Nota fiscal', 'Comprovante', 'Loja', 'Obs.']].concat(
       g.itens.map(it => [it.data ? MBS.dataBR(it.data) : '', it.descricao, nomeRub(it.rubrica), it.lote || '', it.qtd ?? '', it.unidade || '',
         it.valor_unit == null ? '' : String(it.valor_unit).replace('.', ','), totalItem(it) ? String(totalItem(it).toFixed(2)).replace('.', ',') : '',
-        nomeSt(it.status), it.nf ? 'sim' : 'não', it.comprovante || '', it.loja || '', it.obs || '']));
+        nomeSt(it.status), it.nf ? 'sim' : 'não', [it.comprovante].concat(it.comprovantes_extra || []).filter(Boolean).join(' '), it.loja || '', it.obs || '']));
     const csv = '﻿' + linhas.map(l => l.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'gastos-microbrsoil-pr.csv'; a.click();
   };
