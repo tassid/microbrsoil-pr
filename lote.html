@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=28">
+<link rel="stylesheet" href="assets/style.css?v=29">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -30,6 +30,7 @@
     <div id="album"></div>
     <div class="acoes">
       <label class="btn">Adicionar fotos <input type="file" id="album-in" accept="image/*,.heic,.heif" multiple hidden></label>
+      <a class="btn secundario" id="album-coord" href="#">Usar o GPS das fotos nos pontos</a>
       <a class="btn secundario" target="_blank" href="https://github.com/tassid/microbrsoil-pr/upload/main/entrada">Subir originais no GitHub</a>
       <button id="album-zip" class="secundario" hidden>Baixar pacote para publicar</button>
       <span class="pequeno" id="album-msg"></span>
@@ -60,7 +61,7 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="assets/app.js?v=28"></script>
+<script src="assets/app.js?v=29"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -81,7 +82,7 @@
       (l.plantio ? ' · plantio ' + MBS.dataBR(l.plantio) + ' (' + MBS.diasEntre(l.plantio, l.data) + ' dias até a coleta)' : '') +
       ' · código ' + '<span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[0])) + '</span> a <span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[l.pontos.length - 1])) + '</span></div>' +
     '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
-    '<div class="meta">Pontos com GPS: <strong>' + c.com + ' de ' + c.total + '</strong> (' + l.ambientes.L + ' lavoura + ' + l.ambientes.M + ' mata)' +
+    '<div class="meta">Pontos com coordenada: <strong>' + c.com + ' de ' + c.total + '</strong> (' + l.ambientes.L + ' lavoura + ' + l.ambientes.M + ' mata)' +
       (c.est ? ' · ' + c.est + ' pelo guia (±' + Math.max(...l.pontos.filter(MBS.ehEstimada).map(p => p.erro_m || 0)) + ' m)' : '') +
     (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +
     '<div class="linha-form"><label class="pequeno">Coleta <select id="coleta-status">' +
@@ -170,6 +171,7 @@
     const n = await MBS.baixarPacoteAlbum(l);
     $a('album-msg').textContent = 'Pacote baixado com ' + n + ' foto(s) e o JSON do lote. Descompacte e suba as pastas fotos e data no GitHub (Add file › Upload files).';
   };
+  $a('album-coord').href = 'coordenadas.html?lote=' + encodeURIComponent(l.id) + '&album=1';
   desenharAlbum();
 
   // ----- Produtor (privado) -----
@@ -319,7 +321,7 @@
     lerTabela();
     const linhas = [['lote', 'codigo', 'seq', 'ambiente', 'cidade', 'data', 'hora', 'latitude', 'longitude', 'origem_coordenada', 'precisao_m']];
     l.pontos.forEach(p => linhas.push([l.id, MBS.codigo(cfg, l, p), p.seq, cfg.ambientes[p.amb].nome, l.cidade, l.data,
-      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), p.lat == null ? '' : (MBS.ehEstimada(p) ? 'guia' : 'gps'), p.erro_m || '']));
+      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), p.lat == null ? '' : (MBS.ehEstimada(p) ? 'guia' : p.origem === 'revisada' ? 'revisada' : 'gps'), p.erro_m || '']));
     const csv = linhas.map(r => r.map(v => /[",;\n]/.test(String(v)) ? '"' + v + '"' : v).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));

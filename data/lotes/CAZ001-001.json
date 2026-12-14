@@ -219,7 +219,7 @@
       "lat": -25.1211609,
       "lon": -53.834588,
       "hora": "17:09",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -228,7 +228,7 @@
       "lat": -25.1211153,
       "lon": -53.8348742,
       "hora": "17:14",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -237,7 +237,7 @@
       "lat": -25.1209322,
       "lon": -53.8348379,
       "hora": "17:20",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -246,7 +246,7 @@
       "lat": -25.1209027,
       "lon": -53.8351536,
       "hora": "17:24",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -255,7 +255,7 @@
       "lat": -25.1206468,
       "lon": -53.8351192,
       "hora": "17:31",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -264,7 +264,7 @@
       "lat": -25.1205888,
       "lon": -53.8353953,
       "hora": "17:35",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -273,7 +273,7 @@
       "lat": -25.120336,
       "lon": -53.8354195,
       "hora": "17:41",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -282,7 +282,7 @@
       "lat": -25.1203271,
       "lon": -53.8356376,
       "hora": "17:46",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -291,7 +291,7 @@
       "lat": -25.1200339,
       "lon": -53.8356551,
       "hora": "17:52",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -300,7 +300,7 @@
       "lat": -25.1173478,
       "lon": -53.8380903,
       "hora": "17:59",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -309,7 +309,7 @@
       "lat": -25.1173702,
       "lon": -53.8380957,
       "hora": "18:02",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -318,7 +318,7 @@
       "lat": -25.117393,
       "lon": -53.838092,
       "hora": "18:04",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -327,7 +327,7 @@
       "lat": -25.1174193,
       "lon": -53.8380922,
       "hora": "18:07",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -336,7 +336,7 @@
       "lat": -25.117441,
       "lon": -53.8380835,
       "hora": "18:09",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -345,7 +345,7 @@
       "lat": -25.1174636,
       "lon": -53.8380831,
       "hora": "18:12",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -354,7 +354,7 @@
       "lat": -25.1174871,
       "lon": -53.8380879,
       "hora": "18:13",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -363,7 +363,7 @@
       "lat": -25.1175062,
       "lon": -53.8380772,
       "hora": "18:16",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -372,7 +372,7 @@
       "lat": -25.1175287,
       "lon": -53.8380757,
       "hora": "18:18",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     },
     {
@@ -381,7 +381,7 @@
       "lat": -25.1175525,
       "lon": -53.8380771,
       "hora": "18:20",
-      "origem": "estimada",
+      "origem": "revisada",
       "erro_m": 5
     }
   ],

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coordenadas · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=28">
+<link rel="stylesheet" href="assets/style.css?v=29">
 <style>
   .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; background: #e3ecec; display: block; }
   .metodos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
@@ -40,6 +40,7 @@
       <p class="pequeno">Selecione as fotos tiradas em cada ponto (JPG ou HEIC, com localização ligada na câmera). A posição e a hora saem dos dados da própria foto. Se a etiqueta do saco aparecer na foto com o QR legível, o ponto é reconhecido sozinho. As fotos ficam só no seu aparelho, nada é enviado.</p>
       <input type="file" id="fotos" accept="image/*,.heic,.heif" multiple>
       <p class="pequeno" id="fotos-msg"></p>
+      <div class="acoes"><button class="secundario" id="usar-album">Usar as fotos do álbum deste lote</button><span class="pequeno" id="usar-album-msg"></span></div>
       <div class="acoes" id="fotos-album" hidden><button class="secundario" id="fotos-album-btn">Adicionar estas fotos ao álbum da coleta</button><span class="pequeno" id="fotos-album-msg"></span></div>
     </div>
     <div class="cartao">
@@ -61,7 +62,7 @@
 
   <h2>Conferir antes de aplicar</h2>
   <div class="cartao">
-    <p class="pequeno">Confira a qual ponto cada coordenada vai. Fotos com o QR da etiqueta vão direto para o ponto lido. As demais são ordenadas pela hora em que foram tiradas e distribuídas, a partir do ponto escolhido, entre os pontos que sobraram.</p>
+    <p class="pequeno">Confira a qual ponto cada coordenada vai. Fotos com o QR da etiqueta vão direto para o ponto lido. As demais seguem a ordem em que foram tiradas e são encaixadas entre esses pontos: fotos tiradas a menos de 3 m da anterior contam como repetidas, e onde a distância entre duas fotos é bem maior que a de costume fica um ponto sem foto. Marque "não usar" nas fotos que não são de ponto (chegada, estrada) e clique em Redistribuir.</p>
     <div class="linha-form" id="dist" style="display:none">
       <label>Começar a distribuir as fotos no ponto <select id="inicio"></select></label>
       <button id="redist" class="secundario">Redistribuir</button>
@@ -70,13 +71,14 @@
     <div class="acoes">
       <button id="aplicar" disabled>Aplicar ao lote</button>
       <label class="pequeno"><input type="checkbox" id="sobrescrever"> Substituir coordenadas que já existem</label>
+      <label class="pequeno"><input type="checkbox" id="completar" checked> Completar pelo meio do caminho os pontos que ficarem sem foto (marcados como estimados)</label>
       <span class="pequeno" id="aplicar-msg"></span>
     </div>
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="assets/app.js?v=28"></script>
+<script src="assets/app.js?v=29"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -103,6 +105,7 @@
   }
   $('lote').onchange = carregar;
   await carregar();
+  if (MBS.param('album')) setTimeout(() => $('usar-album').click(), 0);
 
   const opcoesPonto = sel => '<option value="">não usar</option>' + l.pontos.map(p =>
     '<option value="' + p.seq + '"' + (p.seq === sel ? ' selected' : '') + '>' + MBS.pad(p.seq) + ' · ' + cfg.ambientes[p.amb].nome + '</option>').join('');
@@ -124,6 +127,7 @@
         if (c.qrOutro) avisos.push('QR de outro lote (' + c.qrOutro + ')');
         const dup = c.seq && candidatos.filter(o => o.seq === c.seq).length > 1;
         if (dup) avisos.push('ponto repetido');
+        if (!c.seq && c.repetida) avisos.push('mesmo lugar da foto anterior');
         return '<tr><td>' + (c.thumb ? '<img class="thumb" src="' + c.thumb + '">' : '') + '</td>' +
           '<td class="pequeno">' + MBS.esc(c.origem) + (c.qrSeq ? ' <span class="pill" style="background:#2f7d4a">QR ' + MBS.pad(c.qrSeq) + '</span>' : '') + '</td>' +
           '<td class="pequeno">' + (c.data ? MBS.dataBR(c.data) + ' ' : '') + MBS.esc(c.hora || '') + '</td>' +
@@ -131,17 +135,51 @@
           '<td><select data-i="' + i + '">' + opcoesPonto(c.seq) + '</select></td>' +
           '<td class="opc pequeno ' + (avisos.length ? 'erro' : '') + '">' + avisos.join('; ') + '</td></tr>';
       }).join('');
-    document.querySelectorAll('#prev select').forEach(s => s.onchange = () => { candidatos[+s.dataset.i].seq = s.value ? +s.value : null; desenhar(); });
+    document.querySelectorAll('#prev select').forEach(s => s.onchange = () => { const c = candidatos[+s.dataset.i]; c.seq = s.value ? +s.value : null; c.ignorar = !s.value; desenhar(); });
     $('aplicar').disabled = !candidatos.some(c => c.seq && c.lat != null);
   }
 
+  // Distribui as fotos pela ordem em que foram tiradas, ancoradas nos pontos lidos pelo QR.
+  // Entre duas âncoras: sobra foto -> sai a mais próxima da anterior; falta foto -> o ponto sem foto fica onde a distância é maior.
   function distribuir() {
     const ini = +$('inicio').value;
     const seqs = l.pontos.map(p => p.seq).filter(s => s >= ini);
-    let k = 0;
-    const doQR = new Set(candidatos.filter(c => c.qrSeq).map(c => c.qrSeq));
-    const livres = seqs.filter(s => !doQR.has(s));
-    candidatos.forEach(c => { c.seq = c.qrSeq || (c.lat != null && k < livres.length ? livres[k++] : null); });
+    const ord = candidatos.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    let ant = null;
+    ord.forEach(c => {
+      c.seq = null; c.repetida = false;
+      if (c.ignorar && !c.qrSeq) return;
+      if (c.lat != null && !c.qrSeq && ant && distanciaM(ant, c) < 3) { c.repetida = true; return; }
+      if (c.lat != null) ant = c;
+    });
+    // âncoras (QR) e trechos entre elas
+    const usar = ord.filter(c => !c.repetida && !(c.ignorar && !c.qrSeq) && (c.qrSeq || c.lat != null));
+    const trechos = []; let atual = { de: ini - 1, fotos: [] };
+    usar.forEach(c => {
+      if (c.qrSeq) { c.seq = c.qrSeq; atual.ate = c.qrSeq; atual.ancFim = c; trechos.push(atual); atual = { de: c.qrSeq, ancIni: c, fotos: [] }; }
+      else atual.fotos.push(c);
+    });
+    atual.ate = Math.max(...seqs) + 1; trechos.push(atual);
+    const doQR = new Set(usar.filter(c => c.qrSeq).map(c => c.qrSeq));
+    for (const t of trechos) {
+      const vagas = seqs.filter(s => s > t.de && s < t.ate && !doQR.has(s));
+      let fotos = t.fotos.slice();
+      const passo = (lista) => lista.map((c, i) => { const a = i ? lista[i - 1] : t.ancIni; return a && a.lat != null && c.lat != null ? distanciaM(a, c) : 0; });
+      while (fotos.length > vagas.length) {
+        const d = passo(fotos); let m = 0;
+        d.forEach((x, i) => { if (x < d[m] || (i && d[m] === 0)) m = i; });
+        fotos[m].repetida = true; fotos.splice(m, 1);
+      }
+      // pontos sem foto: entram antes das fotos com os maiores saltos
+      let pular = vagas.length - fotos.length;
+      const saltos = new Set();
+      if (pular > 0 && t.ate <= Math.max(...seqs)) {
+        const d = passo(fotos);
+        d.map((x, i) => [x, i]).filter(([x, i]) => i > 0 || t.ancIni).sort((a, b) => b[0] - a[0]).slice(0, pular).forEach(([, i]) => saltos.add(i));
+      }
+      let k = 0;
+      fotos.forEach((c, i) => { if (saltos.has(i)) k++; c.seq = vagas[k++] ?? null; });
+    }
     desenhar();
   }
   $('redist').onclick = distribuir;
@@ -246,6 +284,22 @@
     desenhar();
   };
 
+  // ----- Fotos do álbum -----
+  $('usar-album').onclick = async () => {
+    const fs = (l.album || []);
+    if (!fs.length) { $('usar-album-msg').textContent = 'Este lote ainda não tem fotos no álbum.'; return; }
+    const novos = [];
+    for (const a of fs) {
+      const ts = a.ts || (a.data && a.hora ? new Date(a.data + 'T' + a.hora + ':00').getTime() : 0);
+      novos.push({ origem: (a.origem || a.arquivo.split('/').pop()), nome: a.arquivo, lat: a.lat, lon: a.lon, ts, data: a.data, hora: a.hora, thumb: await MBS.fotoURL(a.arquivo), qrSeq: a.ponto || null, seq: null });
+    }
+    novos.sort((a, b) => a.ts - b.ts);
+    candidatos = novos;
+    $('usar-album-msg').textContent = fs.length + ' foto(s) do álbum, ' + fs.filter(a => a.lat != null).length + ' com localização.';
+    $('dist').style.display = '';
+    distribuir();
+  };
+
   // ----- Aplicar -----
   $('aplicar').onclick = () => {
     const sobrescrever = $('sobrescrever').checked;
@@ -256,6 +310,24 @@
       if (p.lat != null && !p.aprox && p.origem !== 'estimada' && !sobrescrever && !(Math.abs(p.lat - c.lat) < 1e-9)) { pulados++; continue; }
       p.lat = c.lat; p.lon = c.lon; delete p.aprox; delete p.origem; if (c.hora) p.hora = c.hora; n++;
     }
+    let completados = 0;
+    if ($('completar').checked) {
+      for (const amb of Object.keys(l.ambientes || {})) {
+        const ps = l.pontos.filter(p => p.amb === amb);
+        const real = p => p.lat != null && p.origem !== 'estimada' && !p.aprox;
+        ps.forEach((p, i) => {
+          if (real(p)) return;
+          let a = i - 1; while (a >= 0 && !real(ps[a])) a--;
+          let z = i + 1; while (z < ps.length && !real(ps[z])) z++;
+          if (a < 0 || z >= ps.length) return;
+          const f = (i - a) / (z - a);
+          p.lat = +(ps[a].lat + (ps[z].lat - ps[a].lat) * f).toFixed(7);
+          p.lon = +(ps[a].lon + (ps[z].lon - ps[a].lon) * f).toFixed(7);
+          p.origem = 'estimada'; p.erro_m = Math.max(ps[a].erro_m || 5, ps[z].erro_m || 5);
+          completados++;
+        });
+      }
+    }
     // aviso de pontos muito próximos (provável foto repetida)
     const com = l.pontos.filter(p => p.lat != null);
     let proximos = 0;
@@ -263,6 +335,7 @@
     if (MBS.salvarLocal(l)) {
       $('aplicar-msg').innerHTML = '<span class="ok">' + n + ' ponto(s) atualizados</span>' +
         (pulados ? ', ' + pulados + ' já tinham coordenada (marque "Substituir" para trocar)' : '') +
+        (completados ? ', ' + completados + ' completado(s) pelo meio do caminho' : '') +
         (proximos ? ' · <span class="erro">' + proximos + ' par(es) de pontos a menos de 3 m um do outro, confira</span>' : '') +
         ' · <a href="lote.html?id=' + l.id + '">ver no mapa do lote</a>';
       $('aviso').innerHTML = ''; l._local = true; MBS.bannerLocal(l, $('aviso'));
