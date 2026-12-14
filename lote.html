@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=29">
+<link rel="stylesheet" href="assets/style.css?v=30">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -61,7 +61,7 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="assets/app.js?v=29"></script>
+<script src="assets/app.js?v=30"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -77,6 +77,7 @@
 
   const c = MBS.resumoCoords(l);
   document.getElementById('info').innerHTML =
+    (l.alerta ? '<div class="alerta-chuva" style="margin-bottom:8px">' + MBS.esc(l.alerta) + '</div>' : '') +
     '<div class="meta">Propriedade <strong>' + MBS.esc(MBS.propId(l)) + '</strong> · coleta <strong>' + MBS.pad(MBS.coletaNum(l), 3) + '</strong> · ' + MBS.esc(l.propriedade) + ' · ' + MBS.esc(l.cidade) + '/' + MBS.esc(l.uf) + '</div>' +
     '<div class="meta">' + MBS.esc(l.cultura || 'Soja') + ' · cultivar ' + (l.cultivar ? '<strong>' + MBS.esc(l.cultivar) + '</strong>' : '<strong class="erro">pendente, perguntar ao produtor</strong>') +
       (l.plantio ? ' · plantio ' + MBS.dataBR(l.plantio) + ' (' + MBS.diasEntre(l.plantio, l.data) + ' dias até a coleta)' : '') +
@@ -87,13 +88,20 @@
     (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +
     '<div class="linha-form"><label class="pequeno">Coleta <select id="coleta-status">' +
       [['agendada', 'Agendada'], ['realizada', 'Realizada'], ['cancelada', 'Cancelada']].map(([v, t]) => '<option value="' + v + '"' + (MBS.statusColeta(l) === v ? ' selected' : '') + '>' + t + '</option>').join('') +
-      '</select></label> <span class="pequeno">Etapa no quadro: <strong>' + ((MBS.ETAPAS.find(e => e.id === MBS.etapaLote(cfg, l)) || { nome: 'Cancelada' }).nome) + '</strong></span></div>' +
+      '</select></label> <label class="pequeno">Alerta <input id="alerta" size="38" placeholder="ex.: choveu, aguardando remarcar" value="' + MBS.esc(l.alerta || '') + '"></label>' +
+      ' <span class="pequeno">Etapa no quadro: <strong>' + ((MBS.ETAPAS.find(e => e.id === MBS.etapaLote(cfg, l)) || { nome: 'Cancelada' }).nome) + '</strong></span></div>' +
     '<div class="acoes"><a class="btn" href="etiquetas.html?lote=' + l.id + '&tipo=campo">Etiquetas dos sacos de campo (1 kg)</a>' +
     '<a class="btn" href="etiquetas.html?lote=' + l.id + '">Etiquetas dos saquinhos de envio</a>' +
     '<a class="btn secundario" href="planejar.html?lote=' + encodeURIComponent(l.id) + '">Planejar transectos</a></div>';
 
   document.getElementById('coleta-status').onchange = e => {
     l.coleta_status = e.target.value;
+    if (MBS.salvarLocal(l)) { l._local = true; location.reload(); }
+  };
+
+  document.getElementById('alerta').onchange = e => {
+    const v = e.target.value.trim();
+    if (v) l.alerta = v; else delete l.alerta;
     if (MBS.salvarLocal(l)) { l._local = true; location.reload(); }
   };
 

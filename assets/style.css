@@ -133,3 +133,5 @@ main.largo { max-width: 1400px; }
 [hidden] { display: none !important; }
 .visor .palco { overflow: hidden; }
 .visor .palco img { max-height: calc(100vh - 70px); }
+.alerta-chuva { background: #e3eefb; color: #17467a; border-left: 4px solid #3b7dd8; border-radius: 6px; padding: 5px 9px; margin: 6px 0; font-size: .85rem; font-weight: 600; }
+.alerta-chuva::before { content: "🌧 "; }
