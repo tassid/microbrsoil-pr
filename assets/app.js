@@ -281,6 +281,21 @@ const MBS = (() => {
       if (confirm('Descartar as alterações locais de ' + l.id + '? Isso não pode ser desfeito.')) { descartarLocal(l.id); location.reload(); }
     };
     (alvo || document.body).prepend(div);
+    // Com fotos novas no álbum, só o JSON deixaria imagens quebradas: troca pelo pacote (fotos + JSON)
+    (async () => {
+      let n = 0;
+      for (const a of l.album || []) if (await fotoLer(a.arquivo)) n++;
+      if (!n) return;
+      div.innerHTML = '<strong>Há alterações salvas só neste navegador, incluindo ' + n + ' foto' + (n > 1 ? 's' : '') + ' do álbum.</strong> ' +
+        'Para publicar, baixe o pacote, descompacte e, no GitHub, arraste as pastas <span class="mono">fotos</span> e <span class="mono">data</span> de uma vez. Só o JSON não basta: as fotos ficariam quebradas. ' +
+        '<button data-a="pacote">Baixar pacote (' + n + ' foto' + (n > 1 ? 's' : '') + ' + JSON)</button> ' +
+        '<a class="btn" target="_blank" href="https://github.com/tassid/microbrsoil-pr/upload/main">Abrir o envio no GitHub</a> ' +
+        '<button data-a="descartar" class="secundario">Descartar alterações locais</button>';
+      div.querySelector('[data-a=pacote]').onclick = () => baixarPacoteAlbum(l);
+      div.querySelector('[data-a=descartar]').onclick = () => {
+        if (confirm('Descartar as alterações locais de ' + l.id + '? As fotos novas do álbum também serão perdidas. Isso não pode ser desfeito.')) { descartarLocal(l.id); location.reload(); }
+      };
+    })().catch(() => {});
   }
 
   // ===== Álbum de fotos =====
