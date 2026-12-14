@@ -12,7 +12,7 @@
   "sigla_genotipo": "AS",
   "data": "2026-12-08",
   "hora": "08:30",
-  "coleta_status": "agendada",
+  "coleta_status": "realizada",
   "equipe": "Tassiane Anzolin",
   "protocolo_campo": "Zigue-zague ao longo do transecto, alternando direita e esquerda: lavoura 200 m com ponto a cada 20 m; mata 250 m com ponto a cada 25 m após 10 m de borda; 4 subamostras de 0 a 10 cm (retângulo de 60 × 30 cm)",
   "referencias": {
@@ -189,10 +189,10 @@
   ],
   "envios": {
     "enz": {
-      "status": "pendente",
-      "data": null,
-      "rastreio": "",
-      "obs": ""
+      "status": "recebido",
+      "data": "2026-12-10",
+      "rastreio": "AE280877571BR",
+      "obs": "Mesma caixa de Céu Azul: SEDEX entregue em Piracicaba em 14/12/2026 às 13:09"
     },
     "resp": {
       "status": "pendente",
