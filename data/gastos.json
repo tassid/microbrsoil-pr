@@ -1,11 +1,11 @@
 {
   "projeto": "FAPEMIG APQ-08335-25",
   "nota_fiscal": "Nota em nome da FUNDECC, CNPJ 07.905.127/0001-07. Na observação da nota: FAPEMIG - APQ-08335-25",
-  "reembolso": "Mandar ao Victor o valor total e as notas; ele faz o Pix de reembolso",
+  "reembolso": "Só os descartáveis das notas da MIET & CIA entram no reembolso: mandar ao Victor o valor total e as notas; ele faz o Pix. O resto é custo externo",
   "rubricas": [
     {
       "id": "descartaveis",
-      "nome": "Materiais descartáveis",
+      "nome": "Materiais descartáveis (FAPEMIG)",
       "teto": 800
     },
     {
@@ -14,7 +14,7 @@
     },
     {
       "id": "correios",
-      "nome": "Correios (envio de amostras)"
+      "nome": "Envio de amostras (Correios e embalagem)"
     },
     {
       "id": "combustivel",
@@ -48,7 +48,8 @@
       "nf": true,
       "loja": "Fernando Pereira Neto Comércio Agrícola (NPK Trados), via Mercado Livre",
       "obs": "NF-e 4847 série 2, emitida no nome e CPF da Tassiane, não da FUNDECC; material permanente, fora da rubrica de descartáveis",
-      "comprovante": "comprovantes/2026-12-01-sonda-caladora-nfe-4847.pdf"
+      "comprovante": "comprovantes/2026-12-01-sonda-caladora-nfe-4847.pdf",
+      "pagador": "externo"
     },
     {
       "qtd": 1,
@@ -64,7 +65,8 @@
       "total": 99.97,
       "loja": "Lar Posto Conda",
       "obs": "Carro próprio. Débito Nubank 04/12 às 15:57; sem nota fiscal",
-      "comprovante": "comprovantes/2026-12-04-combustivel-lar-posto-conda.png"
+      "comprovante": "comprovantes/2026-12-04-combustivel-lar-posto-conda.png",
+      "pagador": "externo"
     },
     {
       "id": "g20",
@@ -83,7 +85,8 @@
       "comprovante": "comprovantes/2026-12-04-miet-nfe-10560-carta-correcao.pdf",
       "comprovantes_extra": [
         "comprovantes/2026-12-04-miet-nfe-10561-carta-correcao.pdf"
-      ]
+      ],
+      "pagador": "fapemig"
     },
     {
       "qtd": 1,
@@ -99,7 +102,8 @@
       "total": 57.0,
       "loja": "Jaiane Pereira Utilidades",
       "obs": "Débito Nubank 08/12 às 18:22; sem nota fiscal. A espátula estava orçada nos descartáveis e saiu dessa lista",
-      "comprovante": "comprovantes/2026-12-08-balanca-peneira-funil-espatula.png"
+      "comprovante": "comprovantes/2026-12-08-balanca-peneira-funil-espatula.png",
+      "pagador": "externo"
     },
     {
       "qtd": 1,
@@ -115,7 +119,8 @@
       "total": 50.9,
       "loja": "Restaurante Barracão",
       "obs": "Débito Nubank 08/12 às 14:10; sem nota fiscal",
-      "comprovante": "comprovantes/2026-12-08-alimentacao-foz-restaurante-barracao.png"
+      "comprovante": "comprovantes/2026-12-08-alimentacao-foz-restaurante-barracao.png",
+      "pagador": "externo"
     },
     {
       "id": "g14",
@@ -131,7 +136,8 @@
       "nf": false,
       "loja": "Correios Medianeira",
       "obs": "Pix pelo Nubank em 10/12/2026 às 12:37; comprovante sem nota fiscal",
-      "comprovante": "comprovantes/2026-12-10-sedex-enzimas-pix-correios.png"
+      "comprovante": "comprovantes/2026-12-10-sedex-enzimas-pix-correios.png",
+      "pagador": "externo"
     },
     {
       "qtd": 1,
@@ -141,13 +147,14 @@
       "id": "g19",
       "data": "2026-12-10",
       "descricao": "Caixa de isopor para o envio das enzimas",
-      "rubrica": "descartaveis",
+      "rubrica": "correios",
       "lote": "",
       "valor_unit": 11.0,
       "total": 11.0,
       "loja": "E. Vila Comércio",
       "obs": "Débito Nubank 10/12 às 12:14; sem nota fiscal",
-      "comprovante": "comprovantes/2026-12-10-isopor-e-vila-comercio.png"
+      "comprovante": "comprovantes/2026-12-10-isopor-e-vila-comercio.png",
+      "pagador": "externo"
     }
   ],
   "pasta_comprovantes": "https://drive.google.com/drive/folders/1_AGlvPK34rtXsAqGWaMbQrmcM3oFlKPX"
