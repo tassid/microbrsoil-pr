@@ -101,10 +101,11 @@
     {
       "seq": 10,
       "amb": "L",
-      "lat": null,
-      "lon": null,
-      "hora": null,
-      "obs": ""
+      "lat": -25.3614472,
+      "lon": -54.4820333,
+      "hora": "11:24",
+      "obs": "",
+      "erro_m": 5
     },
     {
       "seq": 11,
@@ -192,7 +193,7 @@
       "status": "recebido",
       "data": "2026-12-10",
       "rastreio": "AE280877571BR",
-      "obs": "Mesma caixa de Céu Azul: SEDEX entregue em Piracicaba em 14/12/2026 às 13:09"
+      "obs": "SEDEX entregue em Piracicaba em 14/12/2026 às 13:09"
     },
     "resp": {
       "status": "pendente",
@@ -212,5 +213,258 @@
       "rastreio": "",
       "obs": ""
     }
-  }
+  },
+  "album": [
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6408.jpg",
+      "origem": "IMG_6408.HEIC",
+      "data": "2026-12-08",
+      "hora": "09:50",
+      "lat": -25.3635833,
+      "lon": -54.4781944,
+      "ponto": null,
+      "ts": 1796734251000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6409.jpg",
+      "origem": "IMG_6409.HEIC",
+      "data": "2026-12-08",
+      "hora": "09:50",
+      "lat": -25.3635861,
+      "lon": -54.4781944,
+      "ponto": null,
+      "ts": 1796734253000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6412.jpg",
+      "origem": "IMG_6412.HEIC",
+      "data": "2026-12-08",
+      "hora": "10:21",
+      "lat": -25.3613139,
+      "lon": -54.4798611,
+      "ponto": null,
+      "ts": 1796736078000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6413.jpg",
+      "origem": "IMG_6413.HEIC",
+      "data": "2026-12-08",
+      "hora": "10:21",
+      "lat": -25.361325,
+      "lon": -54.4798472,
+      "ponto": null,
+      "ts": 1796736081000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6414.jpg",
+      "origem": "IMG_6414.HEIC",
+      "data": "2026-12-08",
+      "hora": "10:30",
+      "lat": -25.3612667,
+      "lon": -54.4804111,
+      "ponto": null,
+      "ts": 1796736602000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6415.jpg",
+      "origem": "IMG_6415.HEIC",
+      "data": "2026-12-08",
+      "hora": "10:36",
+      "lat": -25.3611556,
+      "lon": -54.48075,
+      "ponto": null,
+      "ts": 1796736977000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6416.jpg",
+      "origem": "IMG_6416.HEIC",
+      "data": "2026-12-08",
+      "hora": "10:43",
+      "lat": null,
+      "lon": null,
+      "ponto": 5,
+      "ts": 1796737393000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6417.jpg",
+      "origem": "IMG_6417.HEIC",
+      "data": "2026-12-08",
+      "hora": "10:58",
+      "lat": -25.3611278,
+      "lon": -54.4813417,
+      "ponto": null,
+      "ts": 1796738283000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6418.jpg",
+      "origem": "IMG_6418.HEIC",
+      "data": "2026-12-08",
+      "hora": "11:03",
+      "lat": -25.3612611,
+      "lon": -54.4815833,
+      "ponto": null,
+      "ts": 1796738635000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6419.jpg",
+      "origem": "IMG_6419.HEIC",
+      "data": "2026-12-08",
+      "hora": "11:09",
+      "lat": -25.3612639,
+      "lon": -54.481875,
+      "ponto": null,
+      "ts": 1796738974000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6420.jpg",
+      "origem": "IMG_6420.HEIC",
+      "data": "2026-12-08",
+      "hora": "11:16",
+      "lat": -25.3610583,
+      "lon": -54.4821028,
+      "ponto": null,
+      "ts": 1796739378000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6421.jpg",
+      "origem": "IMG_6421.HEIC",
+      "data": "2026-12-08",
+      "hora": "11:16",
+      "lat": -25.3611306,
+      "lon": -54.4821278,
+      "ponto": null,
+      "ts": 1796739388000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6422.jpg",
+      "origem": "IMG_6422.HEIC",
+      "data": "2026-12-08",
+      "hora": "11:24",
+      "lat": -25.3614472,
+      "lon": -54.4820333,
+      "ponto": 10,
+      "ts": 1796739852000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6425.jpg",
+      "origem": "IMG_6425.HEIC",
+      "data": "2026-12-08",
+      "hora": "11:44",
+      "lat": -25.3613194,
+      "lon": -54.4794417,
+      "ponto": null,
+      "ts": 1796741040000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6426.jpg",
+      "origem": "IMG_6426.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:18",
+      "lat": -25.3618278,
+      "lon": -54.4800222,
+      "ponto": null,
+      "ts": 1796743127000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6427.jpg",
+      "origem": "IMG_6427.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:18",
+      "lat": -25.3617556,
+      "lon": -54.4799889,
+      "ponto": null,
+      "ts": 1796743134000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6428.jpg",
+      "origem": "IMG_6428.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:19",
+      "lat": -25.361625,
+      "lon": -54.4798861,
+      "ponto": null,
+      "ts": 1796743146000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6429.jpg",
+      "origem": "IMG_6429.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:19",
+      "lat": -25.3615833,
+      "lon": -54.4798472,
+      "ponto": null,
+      "ts": 1796743151000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6430.jpg",
+      "origem": "IMG_6430.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:19",
+      "lat": -25.3615389,
+      "lon": -54.4798083,
+      "ponto": null,
+      "ts": 1796743156000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6431.jpg",
+      "origem": "IMG_6431.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:19",
+      "lat": -25.36145,
+      "lon": -54.4797556,
+      "ponto": null,
+      "ts": 1796743166000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6432.jpg",
+      "origem": "IMG_6432.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:19",
+      "lat": -25.3614056,
+      "lon": -54.4796667,
+      "ponto": null,
+      "ts": 1796743175000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6433.jpg",
+      "origem": "IMG_6433.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:20",
+      "lat": -25.3613139,
+      "lon": -54.4795,
+      "ponto": null,
+      "ts": 1796743203000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6434.jpg",
+      "origem": "IMG_6434.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:20",
+      "lat": -25.3612833,
+      "lon": -54.4794722,
+      "ponto": null,
+      "ts": 1796743214000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6435.jpg",
+      "origem": "IMG_6435.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:20",
+      "lat": -25.3612583,
+      "lon": -54.4794167,
+      "ponto": null,
+      "ts": 1796743222000
+    },
+    {
+      "arquivo": "fotos/FOZ001-001/IMG_6436.jpg",
+      "origem": "IMG_6436.HEIC",
+      "data": "2026-12-08",
+      "hora": "12:20",
+      "lat": -25.36125,
+      "lon": -54.4793806,
+      "ponto": null,
+      "ts": 1796743225000
+    }
+  ],
+  "capa": "fotos/FOZ001-001/IMG_6436.jpg"
 }
