@@ -393,22 +393,22 @@
       "obs": "SEDEX entregue em Piracicaba em 14/12/2026 às 13:09"
     },
     "resp": {
-      "status": "pendente",
-      "data": null,
-      "rastreio": "",
-      "obs": ""
+      "status": "enviado",
+      "data": "2026-12-15",
+      "rastreio": "AE306063109BR",
+      "obs": "SEDEX refrigerado para a UFLA, Lavras"
     },
     "mol": {
-      "status": "pendente",
-      "data": null,
-      "rastreio": "",
-      "obs": ""
+      "status": "enviado",
+      "data": "2026-12-15",
+      "rastreio": "AE306063109BR",
+      "obs": "SEDEX refrigerado para a UFLA, Lavras"
     },
     "fq": {
-      "status": "pendente",
-      "data": null,
-      "rastreio": "",
-      "obs": ""
+      "status": "enviado",
+      "data": "2026-12-15",
+      "rastreio": "AP909180919BR",
+      "obs": "PAC para a UFLA, Lavras"
     }
   },
   "transectos": {

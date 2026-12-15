@@ -175,6 +175,40 @@
       "obs": "Débito Nubank 10/12 às 12:14; sem nota fiscal",
       "comprovante": "comprovantes/2026-12-10-isopor-e-vila-comercio.png",
       "pagador": "externo"
+    },
+    {
+      "data": "2026-12-15",
+      "rubrica": "correios",
+      "lote": "",
+      "qtd": 1,
+      "status": "pago",
+      "nf": false,
+      "pagador": "externo",
+      "comprovante": "",
+      "id": "g22",
+      "descricao": "Envios para a UFLA (Foz e Céu Azul): PAC da físico-química, rastreio AP909180919BR, e SEDEX refrigerado de molecular e respiração, rastreio AE306063109BR",
+      "unidade": "postagem",
+      "valor_unit": 532.9,
+      "total": 532.9,
+      "loja": "Correios",
+      "obs": "Valor total dos dois envios; falta o comprovante"
+    },
+    {
+      "data": "2026-12-15",
+      "rubrica": "correios",
+      "lote": "",
+      "qtd": 1,
+      "status": "pago",
+      "nf": false,
+      "pagador": "externo",
+      "comprovante": "",
+      "id": "g23",
+      "descricao": "Caixa de isopor para o envio de molecular e respiração",
+      "unidade": "un",
+      "valor_unit": 61.0,
+      "total": 61.0,
+      "loja": "",
+      "obs": "Falta o comprovante"
     }
   ],
   "pasta_comprovantes": "https://drive.google.com/drive/folders/1_AGlvPK34rtXsAqGWaMbQrmcM3oFlKPX"
