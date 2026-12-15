@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Etiqueta de caixa · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=36">
+<link rel="stylesheet" href="assets/style.css?v=37">
 <style>
   @page { size: A4; margin: 0; }
   .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 18px; }
@@ -99,7 +99,7 @@
   </div>
   <div id="folhas"></div>
 </main>
-<script src="assets/app.js?v=36"></script>
+<script src="assets/app.js?v=37"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -115,7 +115,7 @@
     '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(p.destino + ' · ' + p.analise) + '</label>').join('');
   const loteIni = MBS.param('lote');
   $('f-lotes').innerHTML = ids.map(id => '<label><input type="checkbox" class="f-l" value="' + id + '"' + (!loteIni || loteIni === id ? ' checked' : '') + '> ' +
-    id + ' · ' + MBS.esc(lotes[id].cidade) + ' · ' + MBS.dataBR(lotes[id].data) + '</label>').join('');
+    id + ' · ' + MBS.esc(lotes[id].cidade) + ' · ' + MBS.dataColeta(lotes[id]) + '</label>').join('');
   $('f-data').value = MBS.hojeISO();
 
   let rem = {};
@@ -171,7 +171,7 @@
       const n = lotSel.reduce((s, l) => s + l.pontos.length, 0) * (pr.copias || 1);
       return n + ' saquinhos de ' + pr.analise.toLowerCase() + ' (' + pr.massa + (pr.copias > 1 ? ', amostra e contraprova' : '') + ')';
     }).join('; ');
-    const resumoLotes = lotSel.map(l => l.id + ' (' + l.cidade + ', coleta em ' + MBS.dataBR(l.data) + ')').join(', ');
+    const resumoLotes = lotSel.map(l => l.id + ' (' + l.cidade + (MBS.suspensa(l) ? ', coleta suspensa' : ', coleta em ' + MBS.dataBR(l.data)) + ')').join(', ');
     const densa = itens.length > 90 ? ' dens' : itens.length > 45 ? ' media' : '';
 
     const nVol = Math.max(1, +$('f-vol').value || 1);

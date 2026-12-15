@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MicroBRSoil PR · Lotes de coleta</title>
-<link rel="stylesheet" href="assets/style.css?v=36">
+<link rel="stylesheet" href="assets/style.css?v=37">
 </head>
 <body>
 <header class="topo">
@@ -39,7 +39,7 @@
     <div class="meta">Esquema de coleta no campo, separação de cada ponto nos saquinhos, mapa do envio e endereços</div>
   </a>
 </main>
-<script src="assets/app.js?v=36"></script>
+<script src="assets/app.js?v=37"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -63,33 +63,38 @@
   }
   function cartao(l) {
     const et = MBS.etapaLote(cfg, l), c = MBS.resumoCoords(l);
-    const chips = et === 'agendada' ? '' : '<div class="chips">' + ativos.map(p => {
+    const antes = et === 'agendada' || et === 'suspensa';
+    const chips = antes ? '' : '<div class="chips">' + ativos.map(p => {
       const e = (l.envios || {})[p.id] || { status: 'pendente' };
       return '<span class="pill ' + e.status + '" title="' + MBS.esc(p.destino + ' · ' + p.analise + ': ' + e.status) + '">' + MBS.esc(p.destino + ' ' + MBS.rotulo(p)) + '</span>';
     }).join('') + '</div>';
     const rastreios = ativos.map(p => { const e = (l.envios || {})[p.id]; return e && e.rastreio && e.status === 'enviado' ? '<div class="pequeno" style="margin-top:4px">' + MBS.linkRastreio(e.rastreio) + '</div>' : ''; }).join('');
     const acoes = [];
-    if (et === 'agendada') {
+    if (antes) {
       acoes.push('<a class="btn secundario" href="etiquetas.html?lote=' + encodeURIComponent(l.id) + '&tipo=campo">Etiquetas de campo</a>');
-      acoes.push('<button data-coletada="' + l.id + '">Marcar como coletada</button>');
+      if (et === 'agendada') acoes.push('<button data-coletada="' + l.id + '">Marcar como coletada</button>');
     } else if (et === 'coletada' || et === 'aguardando') {
       acoes.push('<a class="btn secundario" href="etiquetas.html?lote=' + encodeURIComponent(l.id) + '">Etiquetas de envio</a>');
       if (c.com < c.total) acoes.push('<a class="btn secundario" href="coordenadas.html?lote=' + encodeURIComponent(l.id) + '">Coordenadas</a>');
     }
-    return '<div class="kcard' + (l.data === hoje && et === 'agendada' ? ' hoje' : '') + '" style="border-left-color:' + (et === 'agendada' ? '#8a979b' : 'var(--verde)') + '">' +
+    return '<div class="kcard' + (l.data === hoje && et === 'agendada' ? ' hoje' : '') + '" style="border-left-color:' + (et === 'suspensa' ? '#3b7dd8' : et === 'agendada' ? '#8a979b' : 'var(--verde)') + '">' +
       (l.capa ? '<a class="kcapa" href="lote.html?id=' + encodeURIComponent(l.id) + '#album"><img alt="" data-capa="' + MBS.esc(l.capa) + '"></a>' : '') +
       '<a class="tit" href="lote.html?id=' + encodeURIComponent(l.id) + '">' + MBS.esc(l.cidade) + ' <span class="pequeno" style="font-weight:400">' + MBS.esc(l.id) + '</span></a>' +
-      '<div class="meta">' + MBS.diaSemana(l.data) + ', ' + MBS.dataBR(l.data).slice(0, 5) + ' às ' + MBS.esc(l.hora) + ' · <strong>' + MBS.quando(l.data) + '</strong></div>' +
-      (et !== 'agendada' ? '<div class="' + (c.com < c.total ? 'atencao' : 'meta') + '">Coordenadas dos pontos: ' + c.com + ' de ' + c.total + (c.est ? ' · ' + c.est + ' pelo guia' : '') + '</div>' : '') +
+      (et === 'suspensa' ? '<div class="meta suspensa">Data: aguardando</div>' : '<div class="meta">' + MBS.diaSemana(l.data) + ', ' + MBS.dataBR(l.data).slice(0, 5) + ' às ' + MBS.esc(l.hora) + ' · <strong>' + MBS.quando(l.data) + '</strong></div>') +
+      (!antes ? '<div class="' + (c.com < c.total ? 'atencao' : 'meta') + '">Coordenadas dos pontos: ' + c.com + ' de ' + c.total + (c.est ? ' · ' + c.est + ' pelo guia' : '') + '</div>' : '') +
       (l.alerta ? '<div class="alerta-chuva">' + MBS.esc(l.alerta) + '</div>' : '') +
       (MBS.faltaGenotipo(l) ? '<div class="atencao">Cultivar pendente (perguntar ao produtor)</div>' : '') +
-      chips + (et === 'agendada' ? '' : prazoTxt(l)) + rastreios +
+      chips + (antes ? '' : prazoTxt(l)) + rastreios +
       (l._local ? '<div class="pequeno" style="margin-top:4px">Alterações só neste navegador</div>' : '') +
       (acoes.length ? '<div class="acoes">' + acoes.join('') + '</div>' : '') + '</div>';
   }
   function desenhar() {
     const ord = lotes.slice().sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora));
-    document.getElementById('lotes').innerHTML = MBS.ETAPAS.map(et => {
+    // Suspensa só aparece quando há lote suspenso; sem nenhum agendado, ela ocupa o lugar dessa coluna
+    const n = id => ord.filter(l => MBS.etapaLote(cfg, l) === id).length;
+    const colunas = MBS.ETAPAS.filter(et => et.id === 'suspensa' ? n('suspensa') : et.id === 'agendada' ? n('agendada') || !n('suspensa') : true);
+    document.getElementById('lotes').style.setProperty('--colunas', colunas.length);
+    document.getElementById('lotes').innerHTML = colunas.map(et => {
       const ls = ord.filter(l => MBS.etapaLote(cfg, l) === et.id);
       return '<div class="coluna"><h3>' + et.nome + '<span class="n">' + ls.length + '</span></h3>' +
         (ls.length ? ls.map(cartao).join('') : '<div class="pequeno" style="padding:6px">Nenhum lote</div>') + '</div>';
@@ -99,7 +104,7 @@
     document.getElementById('canceladas').innerHTML = canc.length ? '<details><summary class="pequeno">' + canc.length + ' coleta(s) cancelada(s)</summary><div class="grade" style="margin-top:8px">' + canc.map(cartao).join('') + '</div></details>' : '';
     const prox = ord.find(l => MBS.etapaLote(cfg, l) === 'agendada');
     const ag = ord.filter(l => MBS.etapaLote(cfg, l) === 'agendada').length;
-    document.getElementById('resumo-semana').innerHTML = prox ? 'Próxima coleta: <strong>' + MBS.esc(prox.cidade) + '</strong>, ' + MBS.diaSemana(prox.data) + ' ' + MBS.dataBR(prox.data).slice(0, 5) + ' às ' + MBS.esc(prox.hora) + ' (' + MBS.quando(prox.data) + ') · ' + ag + ' agendada(s)' : 'Nenhuma coleta agendada.';
+    document.getElementById('resumo-semana').innerHTML = prox ? 'Próxima coleta: <strong>' + MBS.esc(prox.cidade) + '</strong>, ' + MBS.diaSemana(prox.data) + ' ' + MBS.dataBR(prox.data).slice(0, 5) + ' às ' + MBS.esc(prox.hora) + ' (' + MBS.quando(prox.data) + ') · ' + ag + ' agendada(s)' + (n('suspensa') ? ' · ' + n('suspensa') + ' suspensa(s)' : '') : n('suspensa') ? '<strong>' + n('suspensa') + ' coleta(s) suspensa(s)</strong>, aguardando nova data' : 'Nenhuma coleta agendada.';
     document.querySelectorAll('[data-coletada]').forEach(b => b.onclick = () => {
       const l = lotes.find(x => x.id === b.dataset.coletada);
       if (!confirm('Marcar a coleta de ' + l.cidade + ' (' + l.id + ') como feita?')) return;

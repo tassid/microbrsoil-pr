@@ -90,7 +90,7 @@ button:disabled { opacity: .5; cursor: default; }
 
 /* Quadro de lotes (kanban) */
 main.largo { max-width: 1400px; }
-.quadro { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+.quadro { display: grid; grid-template-columns: repeat(var(--colunas, 5), minmax(220px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
 .coluna { background: #e6eeee; border-radius: 12px; padding: 10px; min-height: 120px; }
 .coluna > h3 { margin: 2px 4px 10px; font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; color: var(--escuro); display: flex; justify-content: space-between; }
 .coluna > h3 .n { background: #fff; border-radius: 99px; padding: 0 8px; font-size: .78rem; }
@@ -105,7 +105,7 @@ main.largo { max-width: 1400px; }
 .kcard .alerta { color: var(--alerta); font-weight: 600; font-size: .78rem; margin-top: 5px; }
 .kcard .atencao { color: var(--atencao); font-weight: 600; font-size: .78rem; margin-top: 5px; }
 .canceladas { margin-top: 14px; }
-@media (max-width: 900px) { .quadro { grid-template-columns: repeat(5, 78vw); scroll-snap-type: x mandatory; } .coluna { scroll-snap-align: start; } }
+@media (max-width: 900px) { .quadro { grid-template-columns: repeat(var(--colunas, 5), 78vw); scroll-snap-type: x mandatory; } .coluna { scroll-snap-align: start; } }
 
 /* Álbum de fotos do lote */
 .album-capa { position: relative; border-radius: 12px; overflow: hidden; background: #dfe6e6; aspect-ratio: 16 / 7; margin-bottom: 12px; cursor: zoom-in; }
@@ -134,6 +134,7 @@ main.largo { max-width: 1400px; }
 .visor .palco { overflow: hidden; }
 .visor .palco img { max-height: calc(100vh - 70px); }
 .alerta-chuva { background: #e3eefb; color: #17467a; border-left: 4px solid #3b7dd8; border-radius: 6px; padding: 5px 9px; margin: 6px 0; font-size: .85rem; font-weight: 600; }
+.meta.suspensa { color: #17467a; font-weight: 600; }
 .alerta-chuva::before { content: "🌧 "; }
 /* Menu suspenso "Ferramentas" (abre ao passar o mouse; no celular, ao tocar) */
 nav.abas .menu-ferr { position: relative; }

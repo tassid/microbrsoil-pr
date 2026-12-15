@@ -207,12 +207,16 @@ const MBS = (() => {
   }
 
   // ----- Etapa do lote no quadro -----
-  // coleta: "agendada" | "realizada" | "cancelada" (sem o campo: data no futuro = agendada)
+  // coleta: "agendada" | "suspensa" | "realizada" | "cancelada" (sem o campo: data no futuro = agendada)
   function statusColeta(l) {
     if (l.coleta_status) return l.coleta_status;
     return l.data > hojeISO() ? 'agendada' : 'realizada';
   }
+  // Coleta suspensa não tem data valendo: l.data guarda só a última data combinada
+  function suspensa(l) { return statusColeta(l) === 'suspensa'; }
+  function dataColeta(l) { return suspensa(l) ? 'aguardando' : dataBR(l.data); }
   const ETAPAS = [
+    { id: 'suspensa', nome: 'Suspensa' },
     { id: 'agendada', nome: 'Agendada' },
     { id: 'coletada', nome: 'Coletada' },
     { id: 'aguardando', nome: 'Aguardando envio' },
@@ -222,6 +226,7 @@ const MBS = (() => {
   function etapaLote(cfg, l) {
     const sc = statusColeta(l);
     if (sc === 'cancelada') return 'cancelada';
+    if (sc === 'suspensa') return 'suspensa';
     if (sc === 'agendada') return 'agendada';
     const st = cfg.protocolos.filter(p => p.ativo).map(p => ((l.envios || {})[p.id] || {}).status || 'pendente');
     if (st.length && st.every(s => s === 'recebido')) return 'recebido';
@@ -409,6 +414,6 @@ const MBS = (() => {
   }
 
   return { config, listaLotes, lote, salvarLocal, descartarLocal, baixarJSON, urlEdicaoGitHub,
-    codigo, ehEstimada, faltaGenotipo, statusColeta, ETAPAS, etapaLote, diaSemana, quando, transecto, dentroPoligono, melhorRumo, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink,
+    codigo, ehEstimada, faltaGenotipo, statusColeta, suspensa, dataColeta, ETAPAS, etapaLote, diaSemana, quando, transecto, dentroPoligono, melhorRumo, rumoArea, destino, distM, rumo, lerCoord, descProt, enderecoHTML, rotulo, propId, coletaNum, ehCorreios, linkRastreio, dataBR, somaDias, hojeISO, diasEntre, coord, urlPonto, param, esc, pad, resumoCoords, bannerLocal, lerPrivado, salvarPrivado, importarPrivadoDoLink,
     fotoURL, fotoApagar, fotoLer, abrirImagem, lerQRImagem, metaFoto, adicionarFotoAlbum, baixarPacoteAlbum, ehHEIC };
 })();

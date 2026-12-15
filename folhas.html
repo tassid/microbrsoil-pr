@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Folhas por fração · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=36">
+<link rel="stylesheet" href="assets/style.css?v=37">
 <style>
   @page { size: A4; margin: 0; }
   .painel { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px 18px; }
@@ -84,7 +84,7 @@
   </div>
   <div id="folhas"></div>
 </main>
-<script src="assets/app.js?v=36"></script>
+<script src="assets/app.js?v=37"></script>
 <script>
 (async () => {
   const cfg = await MBS.config();
@@ -99,7 +99,7 @@
   const hoje = MBS.hojeISO();
   const loteIni = MBS.param('lote') || (ids.find(id => lotes[id].data === hoje) || '');
   $('f-lotes').innerHTML = ids.map(id => '<label><input type="checkbox" class="f-l" value="' + id + '"' + (!loteIni || loteIni === id ? ' checked' : '') + '> ' +
-    id + ' · ' + MBS.esc(lotes[id].cidade) + ' · ' + MBS.dataBR(lotes[id].data) + '</label>').join('');
+    id + ' · ' + MBS.esc(lotes[id].cidade) + ' · ' + MBS.dataColeta(lotes[id]) + '</label>').join('');
   $('f-prot').innerHTML = ativos.map(p => '<label><input type="checkbox" class="f-p" value="' + p.id + '" checked> ' +
     '<span class="cor" style="background:' + p.cor + '"></span>' + MBS.esc(MBS.rotulo(p) + ' · ' + p.destino) + '</label>').join('');
 
@@ -142,7 +142,7 @@
       '<div class="info">' +
         '<div><b>Local:</b> ' + MBS.esc(l.cidade + ' (' + (l.uf || 'PR') + ')') + '</div>' +
         '<div><b>Lote:</b> ' + MBS.esc(l.id) + '</div>' +
-        '<div><b>Coleta:</b> ' + MBS.dataBR(l.data) + '</div>' +
+        '<div><b>Coleta:</b> ' + (MBS.suspensa(l) ? '___/___/_____' : MBS.dataBR(l.data)) + '</div>' +
         '<div><b>' + (amb === 'M' ? 'Ambiente' : 'Cultivar') + ':</b> ' + MBS.esc(cultivar) + '</div>' +
         '<div><b>Análise:</b> ' + MBS.esc(pr.analise) + '</div>' +
         '<div><b>Por saquinho:</b> ' + MBS.esc(pr.massa + (pr.preparo ? ', ' + pr.preparo.toLowerCase() : '')) + '</div>' +

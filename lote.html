@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lote · MicroBRSoil PR</title>
-<link rel="stylesheet" href="assets/style.css?v=36">
+<link rel="stylesheet" href="assets/style.css?v=37">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
@@ -68,7 +68,7 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
-<script src="assets/app.js?v=36"></script>
+<script src="assets/app.js?v=37"></script>
 <script>
 (async () => {
   const id = MBS.param('id');
@@ -76,7 +76,7 @@
   const cfg = await MBS.config();
   const l = await MBS.lote(id);
   document.title = l.id + ' · ' + l.cidade + ' · MicroBRSoil PR';
-  document.getElementById('sub').textContent = l.id + ' · ' + l.cidade + ' · coleta em ' + MBS.dataBR(l.data) + ' às ' + l.hora;
+  document.getElementById('sub').textContent = l.id + ' · ' + l.cidade + (MBS.suspensa(l) ? ' · coleta suspensa, data: aguardando' : ' · coleta em ' + MBS.dataBR(l.data) + ' às ' + l.hora);
   document.getElementById('lnk-etq').href = 'etiquetas.html?lote=' + l.id;
   document.getElementById('lnk-coord').href = 'coordenadas.html?lote=' + l.id;
   MBS.bannerLocal(l, document.getElementById('aviso'));
@@ -87,14 +87,14 @@
     (l.alerta ? '<div class="alerta-chuva" style="margin-bottom:8px">' + MBS.esc(l.alerta) + '</div>' : '') +
     '<div class="meta">Propriedade <strong>' + MBS.esc(MBS.propId(l)) + '</strong> · coleta <strong>' + MBS.pad(MBS.coletaNum(l), 3) + '</strong> · ' + MBS.esc(l.propriedade) + ' · ' + MBS.esc(l.cidade) + '/' + MBS.esc(l.uf) + '</div>' +
     '<div class="meta">' + MBS.esc(l.cultura || 'Soja') + ' · cultivar ' + (l.cultivar ? '<strong>' + MBS.esc(l.cultivar) + '</strong>' : '<strong class="erro">pendente, perguntar ao produtor</strong>') +
-      (l.plantio ? ' · plantio ' + MBS.dataBR(l.plantio) + ' (' + MBS.diasEntre(l.plantio, l.data) + ' dias até a coleta)' : '') +
+      (l.plantio ? ' · plantio ' + MBS.dataBR(l.plantio) + (MBS.suspensa(l) ? '' : ' (' + MBS.diasEntre(l.plantio, l.data) + ' dias até a coleta)') : '') +
       ' · código ' + '<span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[0])) + '</span> a <span class="mono">' + MBS.esc(MBS.codigo(cfg, l, l.pontos[l.pontos.length - 1])) + '</span></div>' +
     '<div class="meta">' + l.ambientes.L + ' pontos de lavoura + ' + l.ambientes.M + ' pontos de mata · ' + MBS.esc(l.protocolo_campo) + '</div>' +
     '<div class="meta">Pontos com coordenada: <strong>' + c.com + ' de ' + c.total + '</strong> (' + l.ambientes.L + ' lavoura + ' + l.ambientes.M + ' mata)' +
       (c.est ? ' · ' + c.est + ' pelo guia (±' + Math.max(...l.pontos.filter(MBS.ehEstimada).map(p => p.erro_m || 0)) + ' m)' : '') +
     (c.com < c.total ? ' · <a href="coordenadas.html?lote=' + l.id + '">importar das fotos ou do GPS</a>' : '') + '</div>' +
     '<div class="linha-form"><label class="pequeno">Coleta <select id="coleta-status">' +
-      [['agendada', 'Agendada'], ['realizada', 'Realizada'], ['cancelada', 'Cancelada']].map(([v, t]) => '<option value="' + v + '"' + (MBS.statusColeta(l) === v ? ' selected' : '') + '>' + t + '</option>').join('') +
+      [['agendada', 'Agendada'], ['suspensa', 'Suspensa'], ['realizada', 'Realizada'], ['cancelada', 'Cancelada']].map(([v, t]) => '<option value="' + v + '"' + (MBS.statusColeta(l) === v ? ' selected' : '') + '>' + t + '</option>').join('') +
       '</select></label> <label class="pequeno">Alerta <input id="alerta" size="38" placeholder="ex.: choveu, aguardando remarcar" value="' + MBS.esc(l.alerta || '') + '"></label>' +
       ' <span class="pequeno">Etapa no quadro: <strong>' + ((MBS.ETAPAS.find(e => e.id === MBS.etapaLote(cfg, l)) || { nome: 'Cancelada' }).nome) + '</strong></span></div>' +
     '<div class="acoes"><a class="btn" href="etiquetas.html?lote=' + l.id + '&tipo=campo">Etiquetas dos sacos de campo (1 kg)</a>' +
@@ -102,6 +102,19 @@
     '<a class="btn secundario" href="planejar.html?lote=' + encodeURIComponent(l.id) + '">Planejar transectos</a></div>';
 
   document.getElementById('coleta-status').onchange = e => {
+    // Ao sair de suspensa, a data antiga não vale mais: pede a nova
+    if (MBS.suspensa(l) && (e.target.value === 'agendada' || e.target.value === 'realizada')) {
+      const r = prompt('Nova data e hora da coleta (dd/mm/aaaa hh:mm):', '');
+      const m = (r || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})$/);
+      const iso = m && m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+      const dt = m && new Date(iso + 'T12:00:00Z');
+      if (!m || isNaN(dt) || dt.toISOString().slice(0, 10) !== iso || +m[4] > 23 || +m[5] > 59) {
+        if (r !== null) alert('Data não reconhecida. Use, por exemplo, 18/12/2026 08:30.');
+        e.target.value = 'suspensa'; return;
+      }
+      l.data = iso; l.hora = m[4].padStart(2, '0') + ':' + m[5];
+      delete l.alerta;
+    }
     l.coleta_status = e.target.value;
     if (MBS.salvarLocal(l)) { l._local = true; location.reload(); }
   };
@@ -219,7 +232,7 @@
     document.getElementById('envios').innerHTML = cfg.protocolos.filter(p => p.ativo).map(p => {
       const e = l.envios[p.id] || (l.envios[p.id] = { status: 'pendente', data: null, rastreio: '', obs: '' });
       let prazo = '';
-      if (p.prazo_dias) {
+      if (p.prazo_dias && !MBS.suspensa(l)) {
         const lim = MBS.somaDias(l.data, p.prazo_dias);
         const resta = MBS.diasEntre(hoje, lim);
         const vencido = resta < 0 && (e.status === 'pendente' || e.status === 'preparado');
@@ -335,8 +348,8 @@
   document.getElementById('csv').onclick = () => {
     lerTabela();
     const linhas = [['lote', 'codigo', 'seq', 'ambiente', 'cidade', 'data', 'hora', 'latitude', 'longitude', 'origem_coordenada', 'precisao_m']];
-    l.pontos.forEach(p => linhas.push([l.id, MBS.codigo(cfg, l, p), p.seq, cfg.ambientes[p.amb].nome, l.cidade, l.data,
-      p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), p.lat == null ? '' : (MBS.ehEstimada(p) ? 'guia' : p.origem === 'revisada' ? 'revisada' : 'gps'), p.erro_m || '']));
+    l.pontos.forEach(p => linhas.push([l.id, MBS.codigo(cfg, l, p), p.seq, cfg.ambientes[p.amb].nome, l.cidade, MBS.suspensa(l) ? 'aguardando' : l.data,
+      MBS.suspensa(l) ? '' : p.hora || l.hora, MBS.coord(p.lat), MBS.coord(p.lon), p.lat == null ? '' : (MBS.ehEstimada(p) ? 'guia' : p.origem === 'revisada' ? 'revisada' : 'gps'), p.erro_m || '']));
     const csv = linhas.map(r => r.map(v => /[",;\n]/.test(String(v)) ? '"' + v + '"' : v).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
